@@ -23,6 +23,14 @@ const sources = [
     note: 'JMdict의 파생 데이터로, 같은 CC BY-SA 4.0으로 제공합니다.',
   },
   {
+    name: 'SudachiDict (형태소 분석 사전)',
+    owner: 'Works Applications Co., Ltd. — UniDic(© 2011-2013 The UniDic Consortium)과 NEologd(© 2015-2019 Toshinori Sato) 일부 포함',
+    href: 'https://github.com/WorksApplications/SudachiDict',
+    license: 'Apache License 2.0 (UniDic 부분은 BSD 3-Clause)',
+    licenseHref: 'https://github.com/WorksApplications/SudachiDict/blob/develop/LEGAL',
+    note: 'NEologd 데이터의 출처: 하테나 키워드, 일본우편 우편번호 데이터, 日本全国駅名一覧(スナフキん氏), 工藤拓 씨의 인명 데이터.',
+  },
+  {
     name: 'Unihan (한국 한자음)',
     owner: 'Unicode, Inc.',
     href: 'https://www.unicode.org/charts/unihan.html',

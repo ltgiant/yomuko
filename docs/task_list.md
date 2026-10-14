@@ -26,7 +26,8 @@
   - 완료 기준: `ko_status = done` 비율 99% 이상.
 - [ ] **1.5 라이선스 고지**: EDRDG, Unicode, Sudachi 고지문. JMdict-ko 공개 방식(CC BY-SA 4.0) 결정.
   - 완료: [NOTICE.md](../NOTICE.md), Unicode 고지 전문(`licenses/`), 웹 `/credits` 페이지, JMdict-ko는 CC BY-SA 4.0으로 제공.
-  - 남음: SudachiDict 라이선스 확인(2.1과 함께), 확장 팝업 하단 출처 표시(3.5).
+  - SudachiDict: Apache-2.0 확인(UniDic BSD-3·NEologd 고지는 NOTICE.md, `/credits`, `licenses/SudachiDict-LEGAL.txt`).
+  - 남음: 확장 팝업 하단 출처 표시(3.5).
 
 ## Phase 2 — 분석 워커 (1주)
 

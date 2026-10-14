@@ -26,5 +26,10 @@ JMdict 항목을 바탕으로 YomuKo가 생성한 한국어 뜻과 sense별 숨�
 
 ## Sudachi 사전 (형태소 분석)
 
-- 출처: [SudachiDict](https://github.com/WorksApplications/SudachiDict), Works Applications
-- 라이선스: 확인 중 (task 2.1에서 저장소의 LICENSE/LEGAL 파일로 확인한 뒤 갱신)
+- 출처: [SudachiDict](https://github.com/WorksApplications/SudachiDict) core 사전 20260723.1 (Copyright (c) 2017-2023 Works Applications Co., Ltd.), 분석기 [SudachiPy](https://github.com/WorksApplications/SudachiPy) 0.7.0
+- 라이선스: Apache License 2.0 (사전과 분석기 모두). 전문은 https://www.apache.org/licenses/LICENSE-2.0
+- 사전에 포함된 데이터 (SudachiDict `LEGAL` 원문: [licenses/SudachiDict-LEGAL.txt](licenses/SudachiDict-LEGAL.txt)):
+  - UniDic: Copyright (c) 2011-2013, The UniDic Consortium. BSD 3-Clause 조건이며 이름을 보증·홍보에 쓰지 않는다.
+  - NEologd: Copyright (C) 2015-2019 Toshinori Sato (@overlast), Apache License 2.0. 하테나 키워드(주식회사 하테나), 일본우편 우편번호 데이터, 日本全国駅名一覧(スナフキん氏), 工藤拓 씨의 인명 엔트리 데이터에서 표기·읽기를 가져왔다.
+- 사용 범위: 기사 본문 토큰화(표층형, 사전형, 읽기, 품사). 사전 파일은 서버(워커 이미지)에서만 쓴다.
+- Apache-2.0 §4의 NOTICE 전달 의무: 저장소와 패키지에 NOTICE 파일이 없어 해당 없음. 워커 이미지를 배포하게 되면 위 LEGAL 원문을 함께 제공한다.

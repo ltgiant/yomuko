@@ -53,7 +53,7 @@
 | 입력 검증 | zod / pydantic | MIT | |
 | SRS | `ts-fsrs` | MIT | ★816, 2026-10 활동 |
 | 워커 | Python 3.13, FastAPI, uv | MIT 등 | |
-| 형태소 분석 | SudachiPy (`sudachi.rs`) + SudachiDict core | Apache-2.0 / Apache-2.0 | SudachiDict는 GitHub API에 라이선스가 표시되지 않음. 저장소 LEGAL 문서로 확인 필요 |
+| 형태소 분석 | SudachiPy 0.7.0 (`sudachi.rs`) + SudachiDict core 20260723.1 | Apache-2.0 / Apache-2.0 (UniDic BSD-3, NEologd Apache-2.0 포함) | LEGAL 문서로 확인함(task 2.1). 사전 wheel 77MB(압축 해제 202MB) |
 | LLM | Anthropic Python SDK | MIT | §4 |
 | DB | Postgres 16 (로컬 개발은 14도 가능) + dbmate 마이그레이션 | PostgreSQL · MIT | CI는 postgres:16 |
 | 테스트 | pytest, vitest, Playwright | MIT·Apache | |
@@ -87,7 +87,7 @@
 |---|---|---|
 | JMdict (EDRDG) | CC BY-SA 4.0 + [EDRDG Licence](https://www.edrdg.org/edrdg/licence.html) | 사전 데이터를 보여주는 화면마다 짧은 출처 표시(확장 팝업 하단, 웹 단어장), 메뉴에서 들어가는 출처 화면(웹 `/credits`). **사전 서버는 최소 월 1회 최신판으로 갱신.** JMdict-ko(파생 데이터)는 CC BY-SA 4.0으로 제공 |
 | Unihan `kHangul` | Unicode License V3 | 저작권·허가 고지 전문 포함 ([licenses/UNICODE-LICENSE-V3.txt](../licenses/UNICODE-LICENSE-V3.txt)), Unicode 이름을 홍보에 쓰지 않음 |
-| SudachiDict | 확인 중 (task 2.1) | 고지문 포함 |
+| SudachiDict 20260723.1 | Apache-2.0 (UniDic 부분 BSD-3-Clause, NEologd 부분 Apache-2.0) | NOTICE.md·`/credits` 고지, 워커 이미지 배포 시 LEGAL 원문 동봉 ([licenses/SudachiDict-LEGAL.txt](../licenses/SudachiDict-LEGAL.txt)) |
 
 고지 모음: 저장소 루트 [NOTICE.md](../NOTICE.md), 웹 [/credits](../apps/web/src/app/credits/page.tsx).
 
