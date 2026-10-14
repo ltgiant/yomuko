@@ -1,0 +1,131 @@
+# Tech Doc
+
+> 상위 문서: [architecture.md](architecture.md) · [system_design.md](system_design.md)
+
+## 1. nhkeasier 분석 결과 (2026-10-14, 커밋 `dce97df`)
+
+소스가 공개돼 있어 바이너리 리버싱 없이 코드를 직접 읽었다. 저장소에 **LICENSE 파일이 없으므로 코드는 재사용하지 않고 기능 개념만 참고한다.**
+
+| 기능 | nhkeasier 구현 | 이 프로젝트 |
+|---|---|---|
+| 수집 | Rust 루프가 1시간마다 `news.web.nhk/news/easy/news-list.json`을 받음. 401·403이면 `build_authorize`(해외 프로필, 도쿄 지역 파라미터)로 재인증 | 수집하지 않음. 사용자가 연 페이지만 분석 |
+| 본문 추출 | `.article-body` 셀렉터 → `<a>`·`<span>` 제거 → `<ruby>` 포함본과 제거본을 둘 다 저장 | 어댑터가 같은 셀렉터로 본문 루트를 찾음(실측 필요). `rt`·`rp`를 뺀 텍스트만 전송 |
+| 이미지·음성 | 이미지 다운로드 후 `mogrify`로 progressive 변환. 음성은 `mediatoken.web.nhk` 토큰으로 HLS(m3u8)를 받아 VLC로 mp3 변환 | 하지 않음. 페이지 자체 미디어 사용 |
+| 후리가나 토글 | 3모드(항상/호버/숨김), `f` 키, localStorage | 같은 UX, `chrome.storage.sync` |
+| 사전 | 서버가 기사 본문에 나오는 EDICT·ENAMDICT 항목만 추려 `<script type=edict>`로 페이지에 넣음. 브라우저 JS가 커서 위치 문자열을 rikaichan식 활용형 규칙으로 찾음 | Sudachi 서버 토큰화 + JMdict-ko + 한자음 + LLM 문맥 뜻 (ADR-2, ADR-6) |
+| 기타 | 날짜별 아카이브, 이전/다음, 랜덤, RSS 2종, EPUB(월·년·전체), 다크모드, 문의 메일 | MVP 제외 |
+
+## 2. NHK Easy 어댑터 메모
+
+| 항목 | 값 | 상태 |
+|---|---|---|
+| 목록 페이지 | `https://news.web.nhk/news/easy/` | 확인 (2026-10-14) |
+| 이용 의향 확인 게이트 | 첫 방문에 "ご利用意向の確認" 화면과 "確認しました" 버튼. 해외 접속 시 텍스트는 볼 수 있고 동영상은 제한될 수 있다는 안내가 있음 | 확인. **게이트는 사용자가 직접 통과해야 함. 확장이 자동으로 누르지 않는다** |
+| 기사 URL 패턴 | `…/news/easy/{news_id}/{news_id}.html` | nhkeasier 코드 기준 추정, 실측 필요 |
+| 본문 셀렉터 | `.article-body` | nhkeasier 코드 기준(2026-05), 실측 필요 |
+| 후리가나 | `<ruby>漢字<rt>かんじ</rt></ruby>` | nhkeasier 테스트 데이터 기준 |
+
+구현 규칙:
+
+- 게이트 화면에서는 아무것도 하지 않는다. `MutationObserver`로 본문 루트가 나타날 때까지 기다린다(최대 10초).
+- 셀렉터는 어댑터 한 곳에만 둔다. fixture HTML로 계약 테스트를 만든다(fixture는 실제 기사 대신 합성 문장 사용).
+
+## 3. 기술 스택과 라이선스
+
+| 영역 | 선택 | 라이선스 | 비고 |
+|---|---|---|---|
+| 확장 프레임워크 | WXT (`wxt-dev/wxt`) | MIT | MV3, Vite 기반, Safari·Firefox 빌드 가능(Safari 앱 래퍼는 별도). ★10.6k, 2026-10 활동 |
+| 웹 | Next.js (App Router) + TypeScript | MIT | BFF + UI |
+| 인증 | Auth.js | ISC | 제공자 미정 (Google / Kakao) |
+| 입력 검증 | zod / pydantic | MIT | |
+| SRS | `ts-fsrs` | MIT | ★816, 2026-10 활동 |
+| 워커 | Python 3.13, FastAPI, uv | MIT 등 | |
+| 형태소 분석 | SudachiPy (`sudachi.rs`) + SudachiDict core | Apache-2.0 / Apache-2.0 | SudachiDict는 GitHub API에 라이선스가 표시되지 않음. 저장소 LEGAL 문서로 확인 필요 |
+| LLM | Anthropic Python SDK | MIT | §4 |
+| DB | Postgres 16 (로컬 개발은 14도 가능) + dbmate 마이그레이션 | PostgreSQL · MIT | CI는 postgres:16 |
+| 테스트 | pytest, vitest, Playwright | MIT·Apache | |
+
+### 데이터 라이선스와 고지 의무
+
+| 데이터 | 라이선스 | 의무 |
+|---|---|---|
+| JMdict (EDRDG) | CC BY-SA 4.0 | 출처 표기. **JMdict-ko(한국어화 결과)도 CC BY-SA 4.0으로 공개해야 함** |
+| Unihan `kHangul` | Unicode License v3 | 고지문 포함 |
+| SudachiDict | Apache-2.0 (확인 필요) | 고지문 포함 |
+
+참고만 하고 코드를 가져오지 않는 것:
+
+- nhkeasier: 라이선스 없음
+- Yomitan: GPL-3.0. 가져오면 확장 전체가 GPL이 됨
+
+## 4. LLM 사용
+
+### 4.1 용도별 설정
+
+| 용도 | 호출 방식 | 모델 | 설정 |
+|---|---|---|---|
+| JMdict-ko 생성(약 21만 항목) | Message Batches API(50% 할인), 요청당 50항목 | `claude-opus-5-5` (기본) | structured outputs, effort `low` 파일럿 후 결정 |
+| 기사 문맥 풀이·번역 | 일반 Messages API, 잡 워커 | `claude-opus-5-5` (기본) | structured outputs, effort `medium`(Opus 5.5 기본값), 시스템 프롬프트 캐시 |
+
+구현 메모 (Claude API 현행 규칙):
+
+- Opus 5.5는 thinking을 끌 수 없다(`disabled`, `budget_tokens` 모두 400). 깊이는 `output_config.effort`로만 조절하고, 기본값이 `medium`이므로 명시한다.
+- JSON은 `output_config.format`(structured outputs)으로 받는다. assistant prefill은 400이다.
+- `tool_choice`의 `any`/`tool` 강제는 400이다. 도구를 쓰더라도 `auto` + `strict: true`를 쓴다.
+- `stop_reason == "refusal"`을 먼저 확인한다. 서버 측 fallback(`fallbacks: "default"`)을 켠다.
+- Batch 결과는 순서가 보장되지 않으므로 `custom_id`(= JMdict `ent_seq` 범위)로 매칭한다.
+
+### 4.2 비용 추정 (대략, 정가 기준)
+
+가정: JMdict 약 21.5만 항목, 항목당 입력 약 60토큰·출력 약 40토큰, thinking으로 출력 +30%, 요청당 시스템 프롬프트 800토큰. 기사는 NHK Easy 하루 4~6건, 기사당 입력 약 3k·출력 약 4k 토큰.
+
+| 작업 | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|---|
+| JMdict-ko 1회 생성 (배치) | 약 $140 | 약 $70 | 약 $4 |
+| 기사 1건 풀이 | 약 $0.09 | 약 $0.05 | 약 $0.003 |
+| 기사 풀이 월간 (150건, 공유 캐시) | 약 $14 | 약 $7 | 약 $0.5 |
+
+- 사용자별 비공유 캐시로 후퇴하면(ADR-4) 기사 풀이 비용은 사용자 수에 비례해 늘어난다.
+- 모델은 Opus 5.5가 기본이다. 더 싼 모델로 내릴지는 파일럿 품질 비교 후 사용자가 결정한다(task_list 1.3).
+
+### 4.3 JMdict-ko 프롬프트 원칙
+
+- 영어 뜻만 번역하지 않는다. 표제어, 읽기, 품사, 영어 뜻을 함께 주고 "일본어 단어의 한국어 뜻"을 쓰게 한다(이중 번역 손실 방지).
+- 한자어가 한국어 한자어와 그대로 대응하면 그 단어를 먼저 쓴다(地区 → 지구).
+- sense 순서와 개수는 원본과 같게 유지한다. 검증 스크립트로 개수가 다르면 재요청한다.
+
+## 5. Safari 대응
+
+ADR-8 참고. 2026-10-14 기준으로 확인한 내용이다.
+
+| 항목 | 내용 |
+|---|---|
+| 빌드 | `pnpm --filter @yomuko/extension build:safari` → `.output/safari-mv3` (현재 스캐폴드로 빌드 확인) |
+| 패키징 | `xcrun safari-web-extension-packager .output/safari-mv3` → Xcode 프로젝트(macOS·iOS 앱 래퍼). 소스 폴더가 아니라 빌드 결과물을 넘긴다 |
+| Xcode 없이 패키징 | App Store Connect 웹 패키저가 생겼지만, 업로드 메뉴가 보이지 않는다는 개발자 보고가 있다. 기본 경로로 삼지 않는다 |
+| 개인 사용 | 로컬 빌드를 무료로 실행할 수 있다. 서명 없는 확장은 Safari 재시작 때마다 개발자 설정에서 "서명되지 않은 확장 허용"을 다시 켜야 한다 |
+| 배포·iOS | Apple Developer Program(연 $99) + App Store 심사. 무료 계정으로 iPhone에 설치한 개발 빌드는 7일 뒤 만료된다 |
+
+| API | Safari 상황 | 이 프로젝트의 대응 |
+|---|---|---|
+| `externally_connectable` | 15.4+, `matches`만 지원, https·사용자 허락 필요, 전달 실패 보고 있음 | 쓰지 않음. 연결 페이지 content script + `postMessage` ([system_design.md](system_design.md) §3) |
+| `storage.sync` | 저장은 되지만 동기화 안 됨 | 기기별 설정으로 취급 |
+| `caretPositionFromPoint` | 지원 버전 확인 필요 | `caretRangeFromPoint`(WebKit) 대체 경로 |
+| CSS Custom Highlight API | 17.2+로 알고 있음(확인 필요) | 기능 감지 후 오버레이 박스 대체 경로 |
+| 호버 | iOS에는 없음 | iOS 지원 시 탭 UX 추가 (Post-MVP) |
+
+## 6. 테스트 전략
+
+목표 커버리지 80% 이상, TDD(테스트 먼저 실패 → 구현 → 리팩터).
+
+| 계층 | 도구 | 핵심 케이스 |
+|---|---|---|
+| 워커 단위 | pytest | 토큰 UTF-16 오프셋(이모지·서로게이트 포함), 히라가나 변환, 사전 조인 우선순위, 문장 분할(괄호 내 `。`), LLM 응답 스키마·인덱스 범위 검증(모의 클라이언트) |
+| 워커 통합 | pytest + 테스트 Postgres | 캐시 히트·미스, 같은 해시 중복 요청 시 분석 1회, 잡 재시도·실패 전이 |
+| 스키마 | `infra/tests/schema_test.sql` (psql, 트랜잭션 후 ROLLBACK) | 유일성·CHECK·FK 삭제 동작(사전 재적재, 단어 삭제 시 로그 보존 등) |
+| 웹 단위 | vitest | SRS 상태 전이, `clientReviewId` 중복 방지, 단어 중복 병합, 토큰 해시·만료 |
+| 웹 통합 | vitest + 테스트 Postgres | API 봉투 형식, 401·403·429, 입력 검증 거부 |
+| 확장 단위 | vitest + happy-dom | 오프셋 맵(ruby 포함 fixture), 어댑터 셀렉터 계약, 후리가나 모드 순환 |
+| E2E | Playwright (unpacked 확장 로드) | fixture 페이지에서 호버 → 팝업, 번역 토글, 단어 저장 → 복습 화면 반영 (API는 모의 서버) |
+
+CI에서 NHK에 실제로 접속하지 않는다.

@@ -1,0 +1,74 @@
+# Task List
+
+> 1인 기준 대략 6~7주. 각 작업은 테스트를 먼저 쓰고(RED) 구현한다(GREEN). "완료 기준"을 만족해야 체크한다.
+
+## Phase 0 — 준비 (0.5주)
+
+- [ ] **0.1 법률 검토 요청 (PRD R1)**: 분석 캐시(토큰·번역) 서버 저장과 사용자 간 공유가 허용되는지. 공개 출시만 막고 개발은 병행한다.
+- [ ] **0.2 NHK DOM 실측** *(사용자 작업 필요)*: 사용자가 이용 의향 확인을 직접 통과한 뒤 기사 1건의 URL 패턴, 본문 셀렉터, ruby 구조를 기록한다.
+  - 완료 기준: [tech_doc.md](tech_doc.md) §2의 "실측 필요" 항목이 모두 확인됨. 합성 문장으로 fixture HTML 작성.
+- [x] **0.3 모노레포 스캐폴딩**: pnpm workspace, `apps/extension`(WXT), `apps/web`(Next.js), `services/worker`(uv + FastAPI), `packages/contracts`.
+  - 완료 기준: 세 앱이 각각 빌드·테스트 명령 하나로 돈다. CI에 lint, test, 커버리지 80% 게이트.
+- [x] **0.4 DB와 마이그레이션**: dbmate 마이그레이션 + 스키마 제약 회귀 테스트(`infra/tests/schema_test.sql`), CI에서 Postgres 14·16 매트릭스.
+
+## Phase 1 — 사전 데이터 (1주)
+
+- [ ] **1.1 JMdict XML 파서 → `dict_entry` 적재**
+  - 테스트: 샘플 XML 10항목 골든 비교, 엔티티(`&n;` 등) 품사 변환.
+- [ ] **1.2 Unihan `kHangul` → `hanja_reading` 적재**
+  - 테스트: 地→지, 区→구, 다음(多音) 한자 배열 보존.
+- [ ] **1.3 JMdict-ko 파일럿** *(사용자 검수 필요)*: 빈도 상위 1,000항목을 Opus 5.5로 번역한다. 같은 표본을 Sonnet 5.5, Haiku 5.5로도 번역해 비교표를 만든다.
+  - 완료 기준: 사용자가 표본 100개를 검수하고, 프롬프트와 모델을 확정한다.
+- [ ] **1.4 전체 배치 번역**: Batches API, `custom_id` 매칭, sense 개수 검증, 실패분 재요청, 진행률 로그.
+  - 완료 기준: `ko_status = done` 비율 99% 이상.
+- [ ] **1.5 라이선스 고지**: EDRDG, Unicode, Sudachi 고지문. JMdict-ko 공개 방식(CC BY-SA 4.0) 결정.
+
+## Phase 2 — 분석 워커 (1주)
+
+- [ ] **2.1 토큰화**: Sudachi Mode C + Mode A `parts`, 히라가나 읽기, UTF-16 오프셋.
+  - 테스트: 골든 텍스트 5종(이모지, 전각 기호, 숫자, 가타카나 외래어 포함).
+- [ ] **2.2 사전·한자음 조인**: 원형+읽기 → 원형 → 읽기 순, 최대 3개.
+- [ ] **2.3 `/internal/analyze` + 캐시**: 같은 (source, externalId, hash)에 동시 요청이 와도 분석은 1회만 한다.
+- [ ] **2.4 LLM 풀이 잡**: Postgres 큐(`SKIP LOCKED`), structured outputs, 인덱스 범위 검증, refusal 처리, 지수 백오프.
+  - 테스트: 모의 클라이언트로 성공·스키마 위반·refusal·429. 실제 API로 합성 기사 3건 스모크.
+- [ ] **2.5 OpenAPI → `packages/contracts` TS 타입 생성**
+
+## Phase 3 — 확장 (1.5주)
+
+- [ ] **3.1 어댑터 인터페이스 + `nhk-easy` 어댑터**: 게이트 감지, `MutationObserver` 대기, 기사 ID 추출.
+- [ ] **3.2 텍스트·오프셋 맵**: `rt`·`rp` 제외, 블록 경계 `\n`, 양방향 변환.
+- [ ] **3.3 후리가나 3모드 (F1)**: 툴바, `f` 키, `storage.sync`(Safari는 기기별), 입력창 포커스 시 무시.
+- [ ] **3.4 커서 → 토큰 hit-test**: `caretPositionFromPoint` → `caretRangeFromPoint` 폴백, 이진 탐색, CSS Custom Highlight(기능 감지 후 오버레이 박스 폴백).
+- [ ] **3.4a Safari 조기 점검** *(사용자 확인 필요)*: `build:safari` → `xcrun safari-web-extension-packager` → 맥 Safari에서 fixture 페이지와 실제 NHK 기사로 후리가나 토글·hit-test·하이라이트를 확인한다.
+  - 완료 기준: Safari에서 3.3·3.4 동작이 Chrome과 같다. 차이가 있으면 3.5 전에 고친다.
+- [ ] **3.5 팝업 (F2)**: Shadow DOM, 한자음·사전 뜻·문맥 뜻·구성 단어, 생성 중 상태, `Esc`.
+- [ ] **3.6 번역 토글 (F3)**: 문단 뒤 블록 삽입·제거, 문장 하이라이트 연동.
+- [ ] **3.7 service worker**: API 클라이언트, gloss 폴링(2초, 최대 60초), 단어 저장 오프라인 큐.
+
+## Phase 4 — 웹앱 (1.5주)
+
+- [ ] **4.1 로그인 (F6)**: Auth.js, 제공자 결정(Google / Kakao).
+- [ ] **4.2 `/api/analyze` 프록시**: zod 검증, 허용 도메인, 사용자·IP rate limit, 비로그인 `glossStatus: disabled`.
+- [ ] **4.3 확장 토큰**: 발급·폐기·만료, 연결 페이지 + content script `postMessage` 핸드오프(origin·nonce 검증, [system_design.md](system_design.md) §3).
+- [ ] **4.4 단어장 (F4)**: API, 중복 병합, 목록·검색·삭제 화면.
+- [ ] **4.5 복습 (F5)**: `ts-fsrs`, `clientReviewId` 중복 방지, 카드 화면, 단축키, 완료 요약.
+
+## Phase 5 — 품질·출시 (1주)
+
+- [ ] **5.1 E2E**: Playwright로 unpacked 확장을 fixture 페이지에 로드하고 모의 API로 F1~F5 시나리오를 검증.
+- [ ] **5.2 보안 리뷰**: security-reviewer 에이전트로 인증, 토큰, 입력 검증, 시크릿 처리를 점검.
+- [ ] **5.3 LLM 풀이 품질 평가**: 기사 20건 표본 수동 평가(오역률, 다의어 해소). 기준 미달이면 프롬프트를 수정.
+- [ ] **5.4 비공개 배포**: Chrome Web Store unlisted, 지인 베타 5~10명. Safari는 로컬 Xcode 빌드로 본인 사용.
+- [ ] **5.5 공개 결정**: 0.1 법률 검토 결과에 따라 ADR-4 캐시 정책을 확정하고 공개 여부를 결정.
+
+## 사용자 결정이 필요한 항목
+
+| 항목 | 시점 | 기본 제안 |
+|---|---|---|
+| 서비스 이름 | Phase 0 | 가칭 YomuKo |
+| 소셜 로그인 제공자 | 4.1 전 | Google 먼저, Kakao 다음 |
+| 비로그인 사용자 LLM 제공 여부 | 4.2 전 | 사전 뜻만 제공 |
+| JMdict-ko·기사 풀이 모델 | 1.3 파일럿 후 | Opus 5.5 (기본) |
+| 호스팅 | Phase 0 | Vercel + Fly.io + Neon |
+| Apple Developer Program 가입·iOS 지원 | MVP가 맥 Safari에서 동작한 뒤 | 보류 |
+| 배포 DB 역할 분리 | 첫 배포 전 | 마이그레이션 소유자 / 웹 / 워커(사전·분석·잡 테이블만) 역할 분리. Supabase를 고르면 모든 테이블에 RLS 활성화 |

@@ -1,0 +1,183 @@
+# System Design
+
+> 상위 문서: [architecture.md](architecture.md)
+
+## 1. 기사 분석 흐름
+
+```mermaid
+sequenceDiagram
+  participant CS as content script
+  participant SW as service worker
+  participant B as Next.js BFF
+  participant W as worker
+  participant DB as Postgres
+  participant C as Claude API
+
+  CS->>CS: 어댑터 매칭 → 본문 루트 → 텍스트·오프셋 맵 생성
+  CS->>SW: analyze(source, externalId, url, text, hash)
+  SW->>B: POST /api/analyze
+  B->>B: 인증 · 입력 검증 · rate limit
+  B->>W: POST /internal/analyze
+  W->>DB: (source, externalId, hash) 캐시 조회
+  alt 캐시 히트
+    DB-->>W: tokens, sentences, gloss
+  else 미스
+    W->>W: Sudachi 토큰화 · 문장 분할
+    W->>DB: 사전 · 한자음 조인
+    W->>DB: analysis 저장 (gloss_status = pending)
+    W->>DB: LLM 잡 등록
+  end
+  W-->>B: analysis (gloss 있을 수도 없을 수도)
+  B-->>SW: 200
+  SW-->>CS: tokens 표시 가능
+  loop gloss_status = pending 동안 (2초 간격, 최대 60초)
+    CS->>SW: poll(analysisId)
+    SW->>B: GET /api/analyze/{id}
+  end
+  Note over W,C: 잡 워커가 Claude 호출 → gloss 저장 → status = ready
+```
+
+## 2. 텍스트·오프셋 모델
+
+- **본문 텍스트**: 본문 루트 아래 텍스트 노드를 문서 순서대로 이어 붙인 문자열. `rt`, `rp`, `script`, `style` 아래 노드는 뺀다. 블록 요소(`p`, `div`, `br`) 경계에는 `\n`을 넣는다.
+- **오프셋 단위**: **UTF-16 코드 유닛**(JS 문자열 인덱스). Python `str`은 코드 포인트 단위라서 워커가 응답 직전에 UTF-16 오프셋으로 변환한다. 이모지 같은 서로게이트 쌍이 있어도 어긋나지 않게 하기 위함이다.
+- **오프셋 맵**: `[{node, start, end}]`. 전역 오프셋 ↔ (텍스트 노드, 로컬 오프셋)을 양방향으로 바꾼다.
+- **해시**: 본문 텍스트의 SHA-256. 기사가 수정되면 새로 분석한다.
+
+## 3. API 계약
+
+모든 응답은 공통 봉투를 쓴다.
+
+```json
+{ "success": true, "data": {}, "error": null, "meta": {} }
+```
+
+### POST /api/analyze
+
+요청 (최대 본문 20,000자, `url`은 어댑터 허용 도메인만):
+
+```json
+{
+  "source": "nhk-easy",
+  "externalId": "ne2026101312345",
+  "url": "https://news.web.nhk/news/easy/ne2026101312345/ne2026101312345.html",
+  "text": "ICCの裁判官などをした…",
+  "contentHash": "sha256:…"
+}
+```
+
+응답 `data`:
+
+```json
+{
+  "analysisId": "an_01J…",
+  "tokens": [
+    {
+      "i": 3,
+      "start": 12, "end": 14,
+      "surface": "地区", "lemma": "地区", "reading": "ちく",
+      "pos": ["名詞", "普通名詞", "一般"],
+      "dictIds": [1423760],
+      "hanja": [{ "char": "地", "ko": ["지"] }, { "char": "区", "ko": ["구"] }],
+      "parts": []
+    }
+  ],
+  "sentences": [{ "s": 0, "start": 0, "end": 31 }],
+  "dict": {
+    "1423760": { "headwords": ["地区"], "readings": ["ちく"], "senses": [{ "pos": ["n"], "ko": ["지구", "구역"] }] }
+  },
+  "gloss": null,
+  "glossStatus": "pending"
+}
+```
+
+### GET /api/analyze/{analysisId}
+
+`glossStatus`가 `ready`면 `gloss`가 채워진다.
+
+```json
+{
+  "gloss": {
+    "tokens": [{ "i": 3, "meaningKo": "(행정·지리적) 지구, 지역", "note": null }],
+    "sentences": [{ "s": 0, "translationKo": "ICC 재판관 등을 지낸 …" }],
+    "grammar": [{ "s": 0, "pattern": "〜などをした", "explanationKo": "'~ 등을 한(지낸)'. 경력을 나열할 때 쓴다." }]
+  },
+  "glossStatus": "ready",
+  "model": "claude-opus-5-5"
+}
+```
+
+`glossStatus` 값: `pending | ready | failed | disabled`. `disabled`는 비로그인 요청자에게 LLM 풀이를 주지 않는 경우로, 요청자별 상태라서 DB에 저장하지 않고 응답 시점에 계산한다(저장 값은 `pending | ready | failed`).
+
+### 단어장 / 복습
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| GET | `/api/vocab?query=&cursor=` | 단어장 목록 (커서 페이지네이션) |
+| POST | `/api/vocab` | `{lemma, reading, dictId?, meaningKo, example: {text, url, analysisId, sentenceIndex}}`. 같은 (lemma, reading)이면 예문만 추가 |
+| DELETE | `/api/vocab/{id}` | 단어와 카드 삭제 |
+| GET | `/api/review/due?limit=20` | 오늘 복습할 카드 |
+| POST | `/api/review/{cardId}` | `{rating: 1-4, reviewedAt, clientReviewId}`. `clientReviewId`로 중복 평가 방지 |
+
+### 확장 인증
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| POST | `/api/extension/token` | 웹 세션이 필요. 확장 토큰 발급(원문은 한 번만 반환, DB에는 해시만 저장) |
+| DELETE | `/api/extension/token` | 현재 토큰 폐기 |
+
+토큰 전달 흐름 (Chrome·Safari 공통, `externally_connectable` 미사용 — ADR-8):
+
+1. 확장이 1회용 nonce를 만들어 `storage.session`에 저장하고, `https://<웹 도메인>/extension/connect?nonce=…`를 새 탭으로 연다.
+2. 연결 페이지는 로그인을 확인한 뒤 `POST /api/extension/token`으로 토큰을 받는다.
+3. 페이지가 `window.postMessage({type: "yomuko:token", nonce, token}, location.origin)`을 보낸다.
+4. 연결 페이지 URL에만 매칭되는 content script가 `event.source === window`, `event.origin`, nonce 일치를 확인한 뒤 service worker로 넘긴다. 확인에 실패하면 버린다.
+5. service worker는 토큰을 `storage.local`에 저장하고 nonce를 지운다. 연결 페이지는 "연결됨"을 표시한다.
+
+## 4. 데이터 모델
+
+스키마의 단일 원천은 [`infra/migrations/`](../infra/migrations/)다. 제약 회귀 테스트는 [`infra/tests/schema_test.sql`](../infra/tests/schema_test.sql)(`pnpm db:test:schema`, CI에서도 실행).
+
+| 영역 | 테이블 | 비고 |
+|---|---|---|
+| 사전 | `dict_entry`, `hanja_reading` | 재적재 대상. 로더는 `INSERT … ON CONFLICT (id) DO UPDATE` (TRUNCATE 금지) |
+| 분석 캐시 | `article_analysis`, `gloss_job` | (source, external_id, content_hash) 유일 |
+| 사용자 | `app_user`, `extension_token` | 이메일은 대소문자 무시 유일 |
+| 단어장·복습 | `vocab_item`, `vocab_example`, `review_card`, `review_log` | |
+
+데이터 생명주기 규칙:
+
+- 사전 항목이 지워지면 `vocab_item.dict_id`만 비운다(단어장은 유지).
+- 분석 캐시가 지워지면 `vocab_example.analysis_id`만 비운다(예문 텍스트는 사용자 소유로 유지).
+- 단어를 지우면 예문과 카드는 지우고, **평가 로그는 남긴다**(`vocab_id`만 비움, `lemma`·`reading`은 로그에 복사). FSRS 파라미터 최적화용(ADR-7).
+- 사용자를 지우면 그 사용자의 모든 데이터(토큰, 단어, 카드, 로그)를 지운다.
+- `review_card.user_id`는 단어 소유자와 복합 FK로 묶여 항상 일치한다. `GET /api/review/due`는 `(user_id, due)` 인덱스를 쓴다.
+- `client_review_id`는 사용자별로 유일하다.
+- 같은 분석에 대기·실행 중인 `gloss_job`은 하나만 존재한다.
+
+## 5. 토큰화 규칙 (워커)
+
+1. SudachiPy `SplitMode.C`로 토큰화한다. 길이 2자 이상 한자 복합어에는 `SplitMode.A` 하위 분할을 `parts`로 붙인다.
+2. `reading`은 Sudachi `reading_form()`(가타카나)을 히라가나로 바꾼다. 가타카나 외래어는 그대로 둔다.
+3. 사전 조인: (원형 ∈ headwords) AND (읽기 ∈ readings) 우선. 없으면 원형만 일치하는 항목, 그래도 없으면 읽기만 일치하는 항목 순으로 최대 3개.
+4. 한자음: 토큰 표층형의 각 CJK 한자에 대해 `hanja_reading` 조회.
+5. 문장 분할: `。！？` 와 `\n` 기준. 괄호 안의 `。`는 분할하지 않는다.
+
+## 6. LLM 풀이 잡
+
+- 입력: 문장 목록과 각 문장의 토큰(인덱스, 표층형, 원형, 읽기, 품사, 사전 뜻 후보).
+- 출력: structured outputs(JSON Schema)로 `tokens[].meaningKo`, `sentences[].translationKo`, `grammar[]`를 받는다. 조사·기호 토큰은 `meaningKo`를 생략할 수 있다.
+- 검증: 응답의 토큰·문장 인덱스가 입력 범위 안인지 확인하고, 실패하면 1회 재시도한 뒤 `failed`로 처리한다.
+- 재시도: 429·5xx는 지수 백오프로 최대 3회.
+- 잡 회수: `running`으로 바꿀 때 `started_at`을 기록한다. `started_at`이 10분 넘게 지난 `running` 잡은 `queued`로 되돌리고 `attempts`를 올린다. 3회를 넘기면 `failed`.
+- 모델과 비용: [tech_doc.md](tech_doc.md) §4.
+
+## 7. 보안·제한
+
+- 확장 → BFF: `Authorization: Bearer <확장 토큰>`. 비로그인 요청은 IP 단위 rate limit을 적용하고 LLM 풀이는 주지 않는다(`glossStatus: disabled`, 미정 사항).
+- BFF → 워커: 사설 네트워크 + 서비스 토큰. 워커는 외부에 노출하지 않는다.
+- 입력 검증: zod(BFF), pydantic(워커). 본문 20,000자 초과, 허용 도메인 밖 URL, 알 수 없는 `source`는 거부한다.
+- 원문 HTML은 저장하지 않는다. 텍스트는 토큰 형태로만 남는다(R1 검토 대상).
+- `contentHash`는 클라이언트 값을 믿지 않는다. 워커가 `text`로 SHA-256을 다시 계산하고, 다르면 거부한다. 공유 캐시 오염 방지용.
+- 워커는 기본으로 `127.0.0.1`에만 바인딩하고, `/internal/*`는 Bearer 서비스 토큰을 상수 시간 비교로 검증한다. `/openapi.json`과 문서 경로는 노출하지 않는다. 설정 검증 오류와 `repr`에는 시크릿 원문이 찍히지 않는다.
+- 시크릿(`ANTHROPIC_API_KEY`, DB URL, 서비스 토큰)은 환경 변수로만 주입하고 시작 시 존재를 검증한다.
