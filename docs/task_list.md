@@ -18,7 +18,7 @@
   - 결과: 218,909개 적재, [tech_doc.md](tech_doc.md) §3 JMdict 적재 파이프라인.
 - [ ] **1.2 Unihan `kHangul` → `hanja_reading` 적재**
   - 테스트: 地→지, 区→구, 다음(多音) 한자 배열 보존.
-- [ ] **1.3 JMdict-ko 파일럿** *(사용자 검수 필요)*: 신문 빈도 상위 993항목(nf01~02)을 Sonnet 5.5와 Haiku 5.5로 번역해 비교한다. Opus 5.5는 제외(사용자 결정). `pnpm dict:pilot-ko` → `services/worker/data/pilot/<실행 시각>/review.html`(모델 이름을 가린 무작위 100개). sense마다 학습자 필요 여부를 먼저 판단해 불필요한 sense는 숨김 표시(규칙 + 모델, [tech_doc.md](tech_doc.md) §4.3).
+- [x] **1.3 JMdict-ko 파일럿** *(사용자 검수 필요)*: 신문 빈도 상위 993항목(nf01~02)을 Sonnet 5.5와 Haiku 5.5로 번역해 비교한다. Opus 5.5는 제외(사용자 결정). `pnpm dict:pilot-ko` → `services/worker/data/pilot/<실행 시각>/review.html`(모델 이름을 가린 무작위 100개). sense마다 학습자 필요 여부를 먼저 판단해 불필요한 sense는 숨김 표시(규칙 + 모델, [tech_doc.md](tech_doc.md) §4.3).
   - 완료 기준: 사용자가 표본 100개를 검수하고, 프롬프트와 모델을 확정한다.
 - [ ] **1.4 전체 배치 번역**: Batches API, `custom_id` 매칭, sense 개수 검증, 실패분 재요청, 진행률 로그.
   - 완료 기준: `ko_status = done` 비율 99% 이상.
@@ -72,7 +72,8 @@
 | 서비스 이름 | Phase 0 | 가칭 YomuKo |
 | 소셜 로그인 제공자 | 4.1 전 | Google 먼저, Kakao 다음 |
 | 비로그인 사용자 LLM 제공 여부 | 4.2 전 | 사전 뜻만 제공 |
-| JMdict-ko·기사 풀이 모델 | 1.3 파일럿 후 | Sonnet 5.5 또는 Haiku 5.5 (Opus 제외, 2026-10-14 사용자 결정) |
+| JMdict-ko 모델 | ✅ 결정 | Haiku 5.5 (파일럿 블라인드 검수 Haiku 23 : Sonnet 5 : 비슷 72, 비용 약 1/10) |
+| 기사 풀이 모델 | Phase 2.4 전 | Haiku 5.5 우선 검토 (Opus 제외, 2026-10-14 사용자 결정) |
 | 호스팅 | Phase 0 | Vercel + Fly.io + Neon |
 | Apple Developer Program 가입·iOS 지원 | MVP가 맥 Safari에서 동작한 뒤 | 보류 |
 | 배포 DB 역할 분리 | 첫 배포 전 | 마이그레이션 소유자 / 웹 / 워커(사전·분석·잡 테이블만) 역할 분리. Supabase를 고르면 모든 테이블에 RLS 활성화 |
