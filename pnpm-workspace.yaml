@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+
+# 패키지 간 공통 개발 도구 버전은 여기서 한 번만 정한다
+catalog:
+  typescript: ^5.9.3
+  vitest: ^5.0.4
+  '@vitest/coverage-v8': ^5.0.4
+  '@types/node': ^24
+
+onlyBuiltDependencies:
+  - esbuild
+
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

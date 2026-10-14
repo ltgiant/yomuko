@@ -1,0 +1,29 @@
+{
+  "name": "@yomuko/extension",
+  "description": "일본어 매체 학습 오버레이 (YomuKo)",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "postinstall": "wxt prepare",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "tsc --noEmit",
+    "build:safari": "wxt build -b safari --mv3"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "catalog:",
+    "happy-dom": "^21.0.1",
+    "typescript": "catalog:",
+    "vite": "^8.1.5",
+    "vitest": "catalog:",
+    "web-ext": "^10.5.0",
+    "wxt": "^0.21.3"
+  }
+}

@@ -1,0 +1,48 @@
+[project]
+name = "yomuko-worker"
+version = "0.1.0"
+description = "YomuKo 분석 워커: 토큰화, 사전 조인, LLM 풀이"
+readme = "README.md"
+authors = [
+    { name = "ltgiant", email = "jihoonseo272@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.143.0",
+    "pydantic-settings>=2.15.0",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+yomuko-worker = "yomuko_worker.server:main"
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.13.1",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["yomuko_worker"]
+# 프로세스 진입점은 단위 테스트 대상에서 제외한다
+omit = ["*/yomuko_worker/server.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]

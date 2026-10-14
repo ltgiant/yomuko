@@ -1,0 +1,26 @@
+{
+  "name": "yomuko",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:coverage": "pnpm -r test:coverage",
+    "db:up": "dbmate -d infra/migrations --no-dump-schema up",
+    "db:rollback": "dbmate -d infra/migrations --no-dump-schema rollback",
+    "db:new": "dbmate -d infra/migrations new",
+    "db:test:up": "dbmate --env-file .env.test -d infra/migrations --no-dump-schema up",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "worker:test": "uv --directory services/worker run pytest --cov",
+    "worker:lint": "uv --directory services/worker run ruff check . && uv --directory services/worker run ruff format --check .",
+    "worker:dev": "uv --directory services/worker run --env-file ../../.env yomuko-worker",
+    "db:test:schema": "dbmate --env-file .env.test -d infra/migrations --no-dump-schema up && node --env-file=.env.test -e \"require('child_process').execFileSync('psql',[process.env.DATABASE_URL,'-q','-v','ON_ERROR_STOP=1','-o','/dev/null','-f','infra/tests/schema_test.sql'],{stdio:'inherit'})\""
+  },
+  "devDependencies": {
+    "dbmate": "^2.36.0"
+  }
+}

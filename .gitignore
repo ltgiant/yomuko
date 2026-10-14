@@ -1,0 +1,41 @@
+# deps
+node_modules/
+.pnpm-store/
+
+# build
+.next/
+.output/
+.wxt/
+dist/
+out/
+*.tsbuildinfo
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# coverage
+coverage/
+
+# env (example files are committed)
+.env
+.env.*
+!.env.example
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# keys / logs / artifacts
+*.pem
+*.key
+*.log
+.coverage.*
+web-ext-artifacts/

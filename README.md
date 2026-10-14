@@ -1,0 +1,57 @@
+# YomuKo (가칭)
+
+한국어 화자를 위한 일본어 매체 학습 브라우저 확장. NHK News Web Easy 기사 위에 후리가나 토글, 한국어 단어 팝업(한자음 · 사전 뜻 · 문맥 뜻), 문단 번역, 단어장·간격 반복 복습을 덧입힌다. 이후 여러 일본어 매체로 넓힌다.
+
+[nhkeasier.com](https://nhkeasier.com)에서 출발했지만 콘텐츠를 재게시하지 않는다. 기사는 원래 사이트에 그대로 두고, 확장이 그 위에서 동작한다.
+
+## 결정된 방향 (2026-10-14)
+
+| 항목 | 결정 |
+|---|---|
+| 배포 형태 | 브라우저 확장(MV3, 개발은 Chrome · 주 사용은 Safari) + 웹앱(계정·단어장·복습) + 분석 API |
+| 스택 | WXT · Next.js(TypeScript) · Python 워커(FastAPI, SudachiPy) · Postgres |
+| 한국어 뜻 | 한자음(Unihan) + JMdict-ko(Claude로 한국어화) + 기사별 Claude 문맥 풀이 |
+| MVP 기능 | 후리가나 토글, 단어 팝업, 한국어 번역 토글, 단어장, SRS 복습 |
+
+## 개발 환경
+
+필요: Node 24, pnpm 10, uv, Postgres(로컬 14 이상 또는 Docker의 16).
+
+```bash
+pnpm install
+cp .env.example .env        # DATABASE_URL, SERVICE_TOKEN 채우기
+pnpm db:up                  # 개발 DB 생성 + 마이그레이션
+```
+
+테스트 DB는 `.env.test`(DATABASE_URL만, 예: `…/yomuko_test?sslmode=disable`)를 만든 뒤 `pnpm db:test:schema`로 마이그레이션과 스키마 제약 테스트를 함께 돌린다.
+
+| 명령 | 내용 |
+|---|---|
+| `pnpm lint` / `pnpm typecheck` | TypeScript 패키지 린트·타입 검사 |
+| `pnpm test:coverage` | contracts · extension · web 테스트 (커버리지 80% 게이트) |
+| `pnpm build` | 확장(`.output/chrome-mv3`)·웹 빌드 |
+| `pnpm --filter @yomuko/extension build:safari` | Safari용 확장 빌드(`.output/safari-mv3`). 앱 래퍼는 [tech_doc §5](docs/tech_doc.md) 참고 |
+| `pnpm worker:test` / `pnpm worker:lint` | Python 워커 테스트 (커버리지 80% 게이트)·ruff 린트·포맷 검사 |
+| `pnpm worker:dev` | 루트 `.env`로 워커 실행 (127.0.0.1:8001) |
+| `pnpm db:test:schema` | 테스트 DB 마이그레이션 + 스키마 제약 테스트 |
+| `pnpm --filter @yomuko/extension dev` | 확장 개발 모드 (Chrome 자동 실행) |
+| `pnpm --filter @yomuko/web dev` | 웹 개발 서버 |
+| `pnpm db:new <이름>` | 새 마이그레이션 파일 |
+
+## 구조
+
+```
+apps/extension     WXT 브라우저 확장 (MV3)
+apps/web           Next.js 16 — 웹 UI + BFF API
+services/worker    Python 3.13 FastAPI — 토큰화 · 사전 · LLM 풀이
+packages/contracts 공통 API 타입 (응답 봉투 등)
+infra/migrations   dbmate SQL 마이그레이션
+```
+
+## 문서
+
+- [PRD](docs/PRD.md): 목표, 사용자, 기능 명세(F1~F6), 리스크
+- [Architecture](docs/architecture.md): 구성 요소, 저장소 구조, ADR
+- [System Design](docs/system_design.md): 분석 흐름, 오프셋 모델, API 계약, DB 스키마
+- [Tech Doc](docs/tech_doc.md): nhkeasier 분석 결과, NHK 어댑터, 스택·라이선스, LLM 비용, 테스트 전략
+- [Task List](docs/task_list.md): 단계별 작업과 완료 기준
