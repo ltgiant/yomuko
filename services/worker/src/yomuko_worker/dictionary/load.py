@@ -42,7 +42,8 @@ _MARK_SEEN = "INSERT INTO dict_entry_seen (id) SELECT id FROM dict_entry_stage"
 
 _COUNT_CHANGES = """
 SELECT count(*) FILTER (WHERE d.id IS NULL),
-       count(*) FILTER (WHERE d.id IS NOT NULL AND d.source_hash <> s.source_hash)
+       count(*) FILTER (WHERE d.id IS NOT NULL
+                          AND (d.source_hash <> s.source_hash OR d.en_hash <> s.en_hash))
 FROM dict_entry_stage s LEFT JOIN dict_entry d USING (id)
 """
 
@@ -82,6 +83,7 @@ ON CONFLICT (id) DO UPDATE SET
                    THEN dict_entry.ko_status ELSE 'pending' END,
   en_hash = EXCLUDED.en_hash
 WHERE dict_entry.source_hash IS DISTINCT FROM EXCLUDED.source_hash
+   OR dict_entry.en_hash IS DISTINCT FROM EXCLUDED.en_hash  -- 해시 방식이 바뀐 경우
 """
 
 _COUNT_STALE = """

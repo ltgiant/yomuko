@@ -205,3 +205,16 @@ def test_cli_leaves_database_untouched_when_file_is_truncated(
         assert check.execute(
             "SELECT count(*) FROM dict_entry WHERE id = ANY(%s)", (FIXTURE_IDS,)
         ).fetchone() == (0,)
+
+
+def test_reload_applies_a_new_en_hash_version_even_when_the_source_is_unchanged(
+    conn: psycopg.Connection, sample: list[Entry]
+) -> None:
+    upsert_entries(conn, sample, source_ver="2099-01-01")
+    conn.execute("UPDATE dict_entry SET en_hash = 'v1:old' WHERE id = 9000001")
+
+    stats = upsert_entries(conn, sample, source_ver="2099-01-01")
+
+    assert stats.updated == 1
+    (en_hash,) = conn.execute("SELECT en_hash FROM dict_entry WHERE id = 9000001").fetchone()
+    assert en_hash.startswith("v2:")
