@@ -41,8 +41,11 @@ from yomuko_worker.dictionary.translate import (
 logger = logging.getLogger("yomuko_worker.dictionary")
 
 # 테스트에서 가짜 클라이언트로 바꿔 끼운다. 자격 증명은 SDK가 환경(ANTHROPIC_API_KEY 등)에서 찾는다.
-# 429·5xx는 SDK가 지수 백오프로 다시 시도한다
-_make_client = functools.partial(anthropic.Anthropic, max_retries=5)
+# 429·5xx는 SDK가 지수 백오프로 다시 시도한다. 응답 없는 연결을 오래 붙잡지 않도록
+# 기본 타임아웃(10분)보다 짧게 둔다
+_make_client = functools.partial(
+    anthropic.Anthropic, max_retries=5, timeout=anthropic.Timeout(300.0, connect=15.0)
+)
 
 # 실행 위치와 상관없이 git에서 제외된 services/worker/data/ 아래에 쓴다
 _DEFAULT_PILOT_DIR = Path(__file__).resolve().parents[3] / "data" / "pilot"
@@ -326,9 +329,27 @@ def _ko_status_command(dsn: str) -> None:
 def _ko_collect_command(args: argparse.Namespace, dsn: str) -> None:
     client = _make_client()
     while True:
-        with psycopg.connect(dsn) as conn:
-            results = collect_batches(conn, client)
-            conn.commit()
+        try:
+            with psycopg.connect(dsn) as conn:
+                results = collect_batches(conn, client)
+                conn.commit()
+        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+            _fail(_CREDENTIALS_HINT)
+        except anthropic.APIError as exc:
+            # 수거는 한 트랜잭션이라 중간에 끊겨도 DB는 그대로다. 결과는 29일간 다시 받을 수 있다
+            if not (args.wait and _is_transient(exc)):
+                _fail("배치 결과를 받지 못했습니다 (%s). 변경 사항은 롤백했습니다", _describe(exc))
+            logger.warning(
+                "배치 결과를 받지 못했습니다 (%s). %d초 뒤 다시 시도합니다",
+                _describe(exc),
+                args.poll_seconds,
+            )
+            _sleep(args.poll_seconds)
+            continue
+        except psycopg.Error as exc:
+            _fail(
+                "DB 오류로 수거하지 못했습니다 (%s). 변경 사항은 롤백했습니다", type(exc).__name__
+            )
         for stats in results:
             if not stats.ended:
                 logger.info("%s: 아직 처리 중", stats.provider_batch_id)
@@ -345,6 +366,21 @@ def _ko_collect_command(args: argparse.Namespace, dsn: str) -> None:
         if not args.wait or all(stats.ended for stats in results):
             return
         _sleep(args.poll_seconds)
+
+
+def _is_transient(exc: anthropic.APIError) -> bool:
+    """연결 끊김·타임아웃·429·5xx는 잠시 뒤 다시 시도할 만하다."""
+    if isinstance(exc, anthropic.APIConnectionError):
+        return True
+    return isinstance(exc, anthropic.APIStatusError) and (
+        exc.status_code == 429 or exc.status_code >= 500
+    )
+
+
+def _describe(exc: anthropic.APIError) -> str:
+    if isinstance(exc, anthropic.APIStatusError):
+        return f"{type(exc).__name__} {exc.status_code}"
+    return type(exc).__name__
 
 
 _sleep = time.sleep

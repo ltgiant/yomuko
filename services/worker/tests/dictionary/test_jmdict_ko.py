@@ -274,3 +274,79 @@ def test_cli_submit_stops_when_preflight_fails(
             "SELECT count(*) FROM dict_entry WHERE ko_status = 'queued'"
         ).fetchone()
     assert queued == (0,)
+
+
+class FlakyResults(FakeBatchClient):
+    """결과를 읽다가 처음 몇 번은 연결이 끊긴다."""
+
+    def __init__(self, responder, failures: int) -> None:
+        super().__init__(responder)
+        self.failures_left = failures
+
+    def results(self, batch_id: str):
+        if self.failures_left > 0:
+            self.failures_left -= 1
+            import anthropic
+            import httpx2
+
+            request = httpx2.Request(
+                "GET", "https://api.anthropic.com/v1/messages/batches/x/results"
+            )
+            raise anthropic.APIConnectionError(request=request)
+        yield from super().results(batch_id)
+
+
+@pytestmark_db
+def test_cli_collect_without_wait_reports_network_errors_cleanly(
+    committed_sample: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    from yomuko_worker.dictionary import cli
+
+    client = FlakyResults(echo, failures=1)
+    monkeypatch.setattr(cli, "_make_client", lambda: client)
+    cli.main(["ko-submit"])
+    client.status = "ended"
+
+    with pytest.raises(SystemExit):
+        cli.main(["ko-collect"])
+
+    assert "APIConnectionError" in caplog.text
+    with psycopg.connect(committed_sample) as check:
+        queued = check.execute(
+            "SELECT count(*) FROM dict_entry WHERE id BETWEEN 9000001 AND 9000005"
+            " AND ko_status = 'queued'"
+        ).fetchone()
+    assert queued == (5,)  # 아무것도 쓰지 않고 롤백
+
+
+@pytestmark_db
+def test_cli_collect_with_wait_retries_after_network_errors(
+    committed_sample: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from yomuko_worker.dictionary import cli
+
+    client = FlakyResults(echo, failures=2)
+    sleeps: list[int] = []
+    monkeypatch.setattr(cli, "_make_client", lambda: client)
+    monkeypatch.setattr(cli, "_sleep", sleeps.append)
+    cli.main(["ko-submit"])
+    client.status = "ended"
+
+    cli.main(["ko-collect", "--wait", "--poll-seconds", "7"])
+
+    assert sleeps == [7, 7]
+    with psycopg.connect(committed_sample) as check:
+        done = check.execute(
+            "SELECT count(*) FROM dict_entry WHERE id BETWEEN 9000001 AND 9000005"
+            " AND ko_status = 'done'"
+        ).fetchone()
+    assert done == (5,)
+
+
+def test_client_uses_short_timeouts_and_retries() -> None:
+    from yomuko_worker.dictionary import cli
+
+    client = cli._make_client(api_key="test-key")
+    assert client.max_retries == 5
+    assert client.timeout.connect == 15.0
+    assert client.timeout.read == 300.0
