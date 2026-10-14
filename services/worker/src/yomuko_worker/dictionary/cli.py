@@ -1,40 +1,117 @@
-"""사전 데이터 배치 명령: `yomuko-dict load-jmdict <JMdict_e.gz>`."""
+"""사전 데이터 배치 명령.
+
+- `yomuko-dict load-jmdict <JMdict_e.gz>`: JMdict를 dict_entry에 적재
+- `yomuko-dict pilot-ko`: 빈도 상위 항목을 모델별로 한국어화하고 비교 검수 페이지를 만든다
+  (DB에는 쓰지 않음)
+"""
 
 import argparse
+import functools
+import json
 import logging
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
+import anthropic
 import psycopg
 
 from yomuko_worker.config import DatabaseSettings, load_or_exit
 from yomuko_worker.dictionary.jmdict import read_jmdict
 from yomuko_worker.dictionary.load import LoadStats, upsert_entries
+from yomuko_worker.dictionary.pilot import (
+    load_pilot_result,
+    open_pilot_writer,
+    select_pilot_entries,
+    write_pilot_summary,
+    write_review_page,
+)
+from yomuko_worker.dictionary.translate import (
+    MODEL_PRICES,
+    MessagesClient,
+    PilotEntry,
+    PilotResult,
+    run_pilot,
+    translate_batch,
+)
 
 logger = logging.getLogger("yomuko_worker.dictionary")
 
+# 테스트에서 가짜 클라이언트로 바꿔 끼운다. 자격 증명은 SDK가 환경(ANTHROPIC_API_KEY 등)에서 찾는다.
+# 429·5xx는 SDK가 지수 백오프로 다시 시도한다
+_make_client = functools.partial(anthropic.Anthropic, max_retries=5)
+
+# 실행 위치와 상관없이 git에서 제외된 services/worker/data/ 아래에 쓴다
+_DEFAULT_PILOT_DIR = Path(__file__).resolve().parents[3] / "data" / "pilot"
+_CREDENTIALS_HINT = "Anthropic API 인증 실패. .env의 ANTHROPIC_API_KEY를 확인하세요"
+
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="yomuko-dict", description="사전 데이터 적재")
-    commands = parser.add_subparsers(dest="command", required=True)
-    load = commands.add_parser("load-jmdict", help="JMdict XML(.xml 또는 .gz)을 dict_entry에 적재")
-    load.add_argument("path", type=Path)
-    args = parser.parse_args(argv)
-
+    args = _parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     settings = load_or_exit(DatabaseSettings)
-    if not args.path.is_file():
-        _fail("파일이 없습니다: %s", args.path)
+    dsn = settings.database_url.get_secret_value()
+    if args.command == "load-jmdict":
+        _load_jmdict_command(args.path, dsn)
+    elif args.command == "pilot-review":
+        _pilot_review_command(args.run_dir, dsn)
+    else:
+        _pilot_command(args, dsn)
 
+
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="yomuko-dict", description="사전 데이터 배치 명령")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    load = commands.add_parser("load-jmdict", help="JMdict XML(.xml 또는 .gz)을 dict_entry에 적재")
+    load.add_argument("path", type=Path)
+
+    pilot = commands.add_parser(
+        "pilot-ko", help="빈도 상위 항목 한국어화 모델 비교 (DB에 쓰지 않음)"
+    )
+    pilot.add_argument(
+        "--models",
+        nargs="+",
+        choices=sorted(MODEL_PRICES),
+        default=["claude-sonnet-5-5", "claude-haiku-5-5"],
+    )
+    pilot.add_argument(
+        "--max-nf-rank", type=int, default=2, help="nf02까지 = 신문 빈도 상위 1,000단어"
+    )
+    pilot.add_argument("--limit", type=_positive_int, default=None, help="스모크 테스트용 항목 수")
+    pilot.add_argument("--effort", choices=["low", "medium", "high"], default="medium")
+    pilot.add_argument("--batch-size", type=_positive_int, default=50)
+    pilot.add_argument("--workers", type=_positive_int, default=4)
+    pilot.add_argument("--out", type=Path, default=_DEFAULT_PILOT_DIR)
+
+    review = commands.add_parser(
+        "pilot-review", help="저장된 파일럿 실행으로 검수 페이지를 다시 만든다"
+    )
+    review.add_argument("run_dir", type=Path)
+    return parser.parse_args(argv)
+
+
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("1 이상이어야 합니다")
+    return number
+
+
+# load-jmdict -----------------------------------------------------------------
+
+
+def _load_jmdict_command(path: Path, dsn: str) -> None:
+    if not path.is_file():
+        _fail("파일이 없습니다: %s", path)
     try:
-        stats, version = _load_jmdict(args.path, settings.database_url.get_secret_value())
+        stats, version = _load_jmdict(path, dsn)
     except psycopg.Error as exc:
         # libpq 오류 메시지에 연결 문자열 일부가 섞일 수 있어 종류만 남긴다
         _fail("DB 오류로 적재하지 못했습니다 (%s). 변경 사항은 롤백했습니다", type(exc).__name__)
     except (ValueError, EOFError, ParseError, OSError) as exc:
         _fail("JMdict를 읽지 못했습니다: %s. 변경 사항은 롤백했습니다", exc)
-
     logger.info(
         "JMdict %s 적재: 전체 %d, 신규 %d, 변경 %d, 번역 초기화 %d(검수본 %d), 원본에서 사라짐 %d",
         version,
@@ -55,6 +132,117 @@ def _load_jmdict(path: Path, dsn: str) -> tuple[LoadStats, str]:
             stats = upsert_entries(conn, entries, source_ver=meta.version)
             conn.commit()
     return stats, meta.version
+
+
+# pilot-ko --------------------------------------------------------------------
+
+
+def _pilot_command(args: argparse.Namespace, dsn: str) -> None:
+    try:
+        with psycopg.connect(dsn) as conn:
+            entries = select_pilot_entries(conn, args.max_nf_rank, args.limit)
+    except psycopg.Error as exc:
+        _fail("DB 오류로 파일럿 대상을 읽지 못했습니다 (%s)", type(exc).__name__)
+    if not entries:
+        _fail("파일럿 대상이 없습니다. 먼저 load-jmdict로 사전을 적재하세요")
+
+    client = _make_client()
+    for model in args.models:
+        _preflight(client, model, args.effort, entries[0])
+
+    run_dir = args.out / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    settings = {
+        "effort": args.effort,
+        "batch_size": args.batch_size,
+        "workers": args.workers,
+        "max_nf_rank": args.max_nf_rank,
+        "limit": args.limit,
+    }
+    results = [_run_model(client, model, args, entries, run_dir, settings) for model in args.models]
+    page = write_review_page(run_dir, entries, results)
+    logger.info("검수 페이지: %s", page)
+
+
+def _preflight(client: MessagesClient, model: str, effort: str, entry: PilotEntry) -> None:
+    """본 실행 전에 항목 하나로 모델·파라미터·키를 확인한다. 잘못된 설정은 몇 초 안에 드러난다."""
+    try:
+        outcome = translate_batch(client, model, effort, [entry])
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+        _fail(_CREDENTIALS_HINT)
+    except TypeError as exc:
+        # 자격 증명을 하나도 찾지 못하면 SDK는 요청 시점에 TypeError를 낸다
+        if "auth" not in str(exc).lower():
+            raise
+        _fail(_CREDENTIALS_HINT)
+    if outcome.error is not None:
+        _fail("%s 사전 점검 실패: %s (request_id=%s)", model, outcome.error, outcome.request_id)
+    if outcome.served_model != model:
+        logger.warning("%s 요청에 %s가 응답했습니다", model, outcome.served_model)
+    logger.info(
+        "%s 사전 점검 통과 (stop_reason=%s, 비용 약 $%.4f)",
+        model,
+        outcome.stop_reason,
+        outcome.usage.cost_usd(model),
+    )
+
+
+def _run_model(
+    client: MessagesClient,
+    model: str,
+    args: argparse.Namespace,
+    entries: list[PilotEntry],
+    run_dir: Path,
+    settings: dict[str, object],
+) -> PilotResult:
+    logger.info("%s: %d개 항목 번역 시작 (effort=%s)", model, len(entries), args.effort)
+    with open_pilot_writer(run_dir, model, entries) as writer:
+        try:
+            result = run_pilot(
+                client,
+                model,
+                args.effort,
+                entries,
+                batch_size=args.batch_size,
+                workers=args.workers,
+                on_outcome=writer.record,
+            )
+        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+            _fail(_CREDENTIALS_HINT)
+    summary = write_pilot_summary(run_dir, result, entries, settings)
+    logger.info(
+        "%s: 번역 %d/%d, 실패 %d %s, 거절 %d, 잘림 %d, 오류 %d, 요청 %d, 비용 약 $%.2f",
+        model,
+        summary["translated"],
+        summary["entries"],
+        len(result.failures),
+        summary["failure_reasons"],
+        result.refusals,
+        result.truncations,
+        result.errors,
+        result.requests,
+        summary["cost_usd"],
+    )
+    if any(served != model for served in result.served_models):
+        logger.warning("%s 요청에 다른 모델이 응답했습니다: %s", model, result.served_models)
+    return result
+
+
+def _pilot_review_command(run_dir: Path, dsn: str) -> None:
+    summaries = sorted(run_dir.glob("*.summary.json"))
+    if not summaries:
+        _fail("파일럿 결과가 없습니다: %s", run_dir)
+    models = [path.name.removesuffix(".summary.json") for path in summaries]
+    settings = json.loads(summaries[0].read_text(encoding="utf-8"))
+    try:
+        with psycopg.connect(dsn) as conn:
+            entries = select_pilot_entries(
+                conn, settings.get("max_nf_rank", 2), settings.get("limit")
+            )
+    except psycopg.Error as exc:
+        _fail("DB 오류로 파일럿 대상을 읽지 못했습니다 (%s)", type(exc).__name__)
+    results = [load_pilot_result(run_dir, model) for model in models]
+    page = write_review_page(run_dir, entries, results)
+    logger.info("검수 페이지: %s", page)
 
 
 def _fail(message: str, *args: object) -> None:

@@ -89,37 +89,45 @@
 
 ### 4.1 용도별 설정
 
+2026-10-14 사용자 결정: **Opus 5.5는 쓰지 않는다.** 후보는 Sonnet 5.5와 Haiku 5.5이고, JMdict-ko 파일럿(task 1.3) 결과를 보고 고른다.
+
 | 용도 | 호출 방식 | 모델 | 설정 |
 |---|---|---|---|
-| JMdict-ko 생성(약 21만 항목) | Message Batches API(50% 할인), 요청당 50항목 | `claude-opus-5-5` (기본) | structured outputs, effort `low` 파일럿 후 결정 |
-| 기사 문맥 풀이·번역 | 일반 Messages API, 잡 워커 | `claude-opus-5-5` (기본) | structured outputs, effort `medium`(Opus 5.5 기본값), 시스템 프롬프트 캐시 |
+| JMdict-ko 파일럿 (빈도 상위 993항목) | 일반 Messages API, 요청당 50항목, 4개 병렬 | `claude-sonnet-5-5`, `claude-haiku-5-5` 비교 | structured outputs, adaptive thinking, effort `medium` |
+| JMdict-ko 전체 생성 (약 21만 항목, task 1.4) | Message Batches API(50% 할인) | 파일럿 후 결정 | 파일럿과 같은 프롬프트·검증 |
+| 기사 문맥 풀이·번역 | 일반 Messages API, 잡 워커 | 파일럿 후 결정 | structured outputs, 시스템 프롬프트 캐시 |
 
-구현 메모 (Claude API 현행 규칙):
+구현 메모 (Claude API 현행 규칙, 코드: `services/worker/src/yomuko_worker/dictionary/translate.py`):
 
-- Opus 5.5는 thinking을 끌 수 없다(`disabled`, `budget_tokens` 모두 400). 깊이는 `output_config.effort`로만 조절하고, 기본값이 `medium`이므로 명시한다.
-- JSON은 `output_config.format`(structured outputs)으로 받는다. assistant prefill은 400이다.
-- `tool_choice`의 `any`/`tool` 강제는 400이다. 도구를 쓰더라도 `auto` + `strict: true`를 쓴다.
-- `stop_reason == "refusal"`을 먼저 확인한다. 서버 측 fallback(`fallbacks: "default"`)을 켠다.
-- Batch 결과는 순서가 보장되지 않으므로 `custom_id`(= JMdict `ent_seq` 범위)로 매칭한다.
+- JSON은 `output_config.format`(structured outputs)으로 받는다. assistant prefill과 `tool_choice` 강제(`any`/`tool`)는 400이다.
+- `thinking: {type: "adaptive"}`를 명시하고 깊이는 `output_config.effort`로 조절한다. `temperature` 등 샘플링 값은 보내지 않는다.
+- **서버 측 refusal fallback은 쓰지 않는다.** 거절된 요청이 다른 모델(Opus 등)로 넘어가 사용자가 고른 모델 밖으로 나가고 모델 비교도 오염되기 때문이다. 거절은 `refusal` 사유로 기록하고 해당 항목만 다시 요청한다.
+- 응답 검증: 항목 ID, sense 번호(`n`)와 개수, 뜻 단어 1~4개, 한글 포함, 가나·한자 없음. 맞지 않는 항목은 1개씩 한 번 더 요청하고, 그래도 실패하면 사유(`missing`, `sense_count`, `sense_order`, `words`, `refusal`, `max_tokens`, `error`)를 남긴다.
+- API 오류(429·5xx·400)는 그 묶음만 실패로 처리하고 실행을 이어 간다. SDK 재시도는 5회. 인증 오류만 즉시 멈춘다.
+- 본 실행 전에 모델마다 항목 1개로 사전 점검한다. 결과는 묶음이 끝날 때마다 바로 파일에 쓴다.
+- Batch API를 쓸 때(task 1.4)는 결과 순서가 보장되지 않으므로 `custom_id`로 매칭한다.
 
-### 4.2 비용 추정 (대략, 정가 기준)
+### 4.2 비용
 
-가정: JMdict 약 21.5만 항목, 항목당 입력 약 60토큰·출력 약 40토큰, thinking으로 출력 +30%, 요청당 시스템 프롬프트 800토큰. 기사는 NHK Easy 하루 4~6건, 기사당 입력 약 3k·출력 약 4k 토큰.
+스모크 테스트 실측 (5항목, 요청 1번): Sonnet 5.5 입력 1,371·출력 248토큰(약 $0.005), Haiku 5.5 입력 1,371·출력 761토큰(약 $0.0005). Haiku가 thinking에 출력 토큰을 더 쓴다.
 
-| 작업 | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
-|---|---|---|---|
-| JMdict-ko 1회 생성 (배치) | 약 $140 | 약 $70 | 약 $4 |
-| 기사 1건 풀이 | 약 $0.09 | 약 $0.05 | 약 $0.003 |
-| 기사 풀이 월간 (150건, 공유 캐시) | 약 $14 | 약 $7 | 약 $0.5 |
+추정 (정가, 항목당 입력 약 60토큰·출력 약 40토큰 + thinking, 요청당 시스템 프롬프트 약 600토큰):
+
+| 작업 | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|
+| JMdict-ko 파일럿 (993항목) | 약 $1 | 약 $0.1 |
+| JMdict-ko 전체 생성 (배치, 약 21.5만 항목) | 약 $70 | 약 $4 |
+| 기사 1건 풀이 | 약 $0.05 | 약 $0.003 |
+| 기사 풀이 월간 (150건, 공유 캐시) | 약 $7 | 약 $0.5 |
 
 - 사용자별 비공유 캐시로 후퇴하면(ADR-4) 기사 풀이 비용은 사용자 수에 비례해 늘어난다.
-- 모델은 Opus 5.5가 기본이다. 더 싼 모델로 내릴지는 파일럿 품질 비교 후 사용자가 결정한다(task_list 1.3).
 
 ### 4.3 JMdict-ko 프롬프트 원칙
 
-- 영어 뜻만 번역하지 않는다. 표제어, 읽기, 품사, 영어 뜻을 함께 주고 "일본어 단어의 한국어 뜻"을 쓰게 한다(이중 번역 손실 방지).
-- 한자어가 한국어 한자어와 그대로 대응하면 그 단어를 먼저 쓴다(地区 → 지구).
-- sense 순서와 개수는 원본과 같게 유지한다. 검증 스크립트로 개수가 다르면 재요청한다.
+- 영어 뜻만 번역하지 않는다. 표제어, 읽기, 품사, 영어 뜻(과 종류 `en_types`)을 함께 주고 "일본어 단어의 한국어 뜻"을 쓰게 한다(이중 번역 손실 방지).
+- 한국어가 같은 한자로 쓰는 한자어가 자연스러우면 먼저 쓴다(図書館 → 도서관). 한국어가 쓰지 않는 한자어는 지어내지 않는다(郵便局 → 우체국, 우편국 아님).
+- 한글만 쓴다(한자·가나·로마자·괄호 주석 없음). 용언은 "-다" 형태로 쓴다.
+- sense마다 번호(`n`)를 붙여 보내고 같은 번호·순서·개수로 받는다.
 
 ## 5. Safari 대응
 
