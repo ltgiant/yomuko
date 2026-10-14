@@ -72,6 +72,15 @@
 - 다른 선택지: `scriptin/jmdict-simplified`(JSON, CC BY-SA 4.0)는 파싱이 필요 없지만 빈도 태그가 "common" 여부 하나로 줄어든다. 파일럿 표본(nf01~02, 993개) 선정과 후보 정렬에 `nfXX`가 필요해서 원본 XML을 쓴다.
 - 미처리: `re_restr`(읽기가 특정 표기에만 해당), `re_nokanji`, `lsource`, `ant`는 아직 저장하지 않는다. JMdict에서 사라진 항목은 지우지 않고 남는다.
 
+### Unihan 적재 파이프라인 (task 1.2)
+
+- 원본: Unicode `Unihan.zip`(약 8MB). `pnpm dict:download-unihan` → `services/worker/data/raw/`(git 제외), `pnpm dict:load-unihan`. 버전은 `Unicode 18.0.0 (2026-07-31)`처럼 `Unihan_Readings.txt` 머리말에서 읽는다.
+- 파서(`dictionary/unihan.py`): zip을 줄 단위로 읽는다. kHangul 값은 `음절:출처코드` 목록이고 Unihan은 음절을 가나다순으로 나열해 표준 음이 뒤에 올 수 있다(北 = `배:0N 북:0E`). 출처 코드에 E가 든 음을 앞으로 안정 정렬해 `ko[0]`이 표준 음이 되게 한다(北 = 북, 不 = 불). 형식이 이상한 줄은 파일 이름과 줄 번호가 담긴 오류로 중단한다.
+- 이형자 대체: 일본 신자체(区·発·駅·経)에는 kHangul이 없고 구자체(區·發·驛·經)에만 있다. 글자 자신에게 읽기가 없을 때만 `Unihan_Variants.txt`를 한 단계 따라 빌린다. 우선순위: kJapaneseOldVariant > kTraditionalVariant > kZVariant > kSemanticVariant. kTraditionalVariant·kSemanticVariant는 대상들의 읽기가 서로 다르면(예: 臈 → 석/납/랍) 그 필드를 건너뛴다.
+- 적재(`load_hanja.py`): 파일 전체를 검사한 뒤 DB에 연결한다. 임시 테이블 COPY 후 읽기가 바뀐 행만 다시 쓰고(순서도 값의 일부), 이번 적재에 없는 글자는 같은 트랜잭션에서 지운다(표 전체가 Unihan 파생). 지운 수는 `dict_source_load.stale`. 빈 입력은 거부한다.
+- 실측: 11,934자(직접 8,525 + 이형자 3,409). 신문 빈도 nf02 이내 표제어의 한자 823자 중 813자(98.8%) 커버(이형자 없이는 88.6%).
+- 알려진 한계: 미커버 10자(丗働卌弎慥貮躰闘頬顏)는 수동 보정표가 필요하다. 闘의 구자체 鬭에는 읽기가 없고 鬪와 이형자 관계가 걸려 있지 않다.
+
 ### 데이터 라이선스와 고지 의무
 
 | 데이터 | 라이선스 | 의무 |

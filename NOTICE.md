@@ -20,9 +20,9 @@ JMdict 항목을 바탕으로 YomuKo가 생성한 한국어 뜻과 sense별 숨�
 
 ## Unihan (한국 한자음)
 
-- 출처: Unicode Character Database, Unihan (`Unihan_Readings.txt`의 `kHangul` 필드)
+- 출처: Unicode Character Database, Unihan (`Unihan_Readings.txt`의 `kHangul` 필드, 읽기가 없는 일본식 약자의 대체 읽기를 찾는 데 쓰는 `Unihan_Variants.txt`의 이형자 필드)
 - 라이선스: Unicode License V3. 저작권·허가 고지 전문은 [licenses/UNICODE-LICENSE-V3.txt](licenses/UNICODE-LICENSE-V3.txt)
-- 사용 범위: 한자마다 한국 한자음(地 → 지)을 단어 팝업에 표시한다.
+- 사용 범위: 한자마다 한국 한자음(地 → 지)을 단어 팝업에 표시한다. 일본 신자체(区 → 구)는 이형자 관계로 구자체의 음을 빌린다.
 
 ## Sudachi 사전 (형태소 분석)
 
