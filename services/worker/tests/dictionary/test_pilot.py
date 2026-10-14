@@ -20,6 +20,7 @@ from yomuko_worker.dictionary.translate import (
     BatchOutcome,
     PilotEntry,
     PilotResult,
+    SenseDecision,
     Translation,
     Usage,
 )
@@ -79,14 +80,14 @@ def committed_fixture(db_url: str, monkeypatch: pytest.MonkeyPatch):
 
 def test_writer_appends_each_outcome_immediately(tmp_path: Path) -> None:
     with open_pilot_writer(tmp_path, "claude-haiku-5-5", [CHIKU, SCRIPT]) as writer:
-        writer.record(outcome({1: Translation(1, (("지구",),))}, {}))
+        writer.record(outcome({1: Translation(1, (SenseDecision(ko=("지구",)),))}, {}))
         written = (tmp_path / "claude-haiku-5-5.jsonl").read_text(encoding="utf-8")
         assert json.loads(written) == {
             "id": 1,
             "headwords": ["地区"],
             "readings": ["ちく"],
             "en": [["district"]],
-            "ko": [["지구"]],
+            "senses": [{"ko": ["지구"]}],
         }
         writer.record(outcome({}, {2: "words"}, raw_text='{"entries": []}'))
 
@@ -102,7 +103,9 @@ def test_writer_appends_each_outcome_immediately(tmp_path: Path) -> None:
 
 
 def test_summary_records_settings_reasons_and_cost(tmp_path: Path) -> None:
-    pilot = result("claude-haiku-5-5", {1: Translation(1, (("지구",),))}, {2: "refusal"})
+    pilot = result(
+        "claude-haiku-5-5", {1: Translation(1, (SenseDecision(ko=("지구",)),))}, {2: "refusal"}
+    )
 
     write_pilot_summary(tmp_path, pilot, [CHIKU, SCRIPT], {"effort": "medium", "batch_size": 50})
 
@@ -113,6 +116,8 @@ def test_summary_records_settings_reasons_and_cost(tmp_path: Path) -> None:
     assert (summary["entries"], summary["translated"]) == (2, 1)
     assert summary["failed"] == {"2": "refusal"}
     assert summary["failure_reasons"] == {"refusal": 1}
+    assert summary["senses_kept"] == 1
+    assert summary["hidden_reasons"] == {}
     assert summary["truncations"] == 1
     assert summary["served_models"] == ["claude-haiku-5-5"]
     assert summary["cost_usd"] == 0.15
@@ -121,9 +126,19 @@ def test_summary_records_settings_reasons_and_cost(tmp_path: Path) -> None:
 def test_review_page_is_blind_escapes_html_and_has_answer_key(tmp_path: Path) -> None:
     results = [
         result(
-            "claude-sonnet-5-5", {1: Translation(1, (("지구",),)), 2: Translation(2, (("<b>",),))}
+            "claude-sonnet-5-5",
+            {
+                1: Translation(1, (SenseDecision(ko=("지구",)),)),
+                2: Translation(2, (SenseDecision(ko=("<b>",)),)),
+            },
         ),
-        result("claude-haiku-5-5", {1: Translation(1, (("구역",),)), 2: Translation(2, (("b",),))}),
+        result(
+            "claude-haiku-5-5",
+            {
+                1: Translation(1, (SenseDecision(ko=("구역",)),)),
+                2: Translation(2, (SenseDecision(ko=("b",)),)),
+            },
+        ),
     ]
 
     html = write_review_page(tmp_path, [CHIKU, SCRIPT], results, sample_size=10, seed=1).read_text(
@@ -142,7 +157,7 @@ def test_review_page_is_blind_escapes_html_and_has_answer_key(tmp_path: Path) ->
 
 def test_review_page_keeps_entries_one_model_failed(tmp_path: Path) -> None:
     results = [
-        result("claude-sonnet-5-5", {1: Translation(1, (("지구",),))}),
+        result("claude-sonnet-5-5", {1: Translation(1, (SenseDecision(ko=("지구",)),))}),
         result("claude-haiku-5-5", {}, {1: "refusal"}),
     ]
 
@@ -277,7 +292,23 @@ def test_default_output_dir_is_inside_gitignored_worker_data() -> None:
 
 
 def test_saved_run_loads_back_into_the_same_result(tmp_path: Path) -> None:
-    original = result("claude-haiku-5-5", {1: Translation(1, (("지구", "구역"),))}, {2: "words"})
+    original = result(
+        "claude-haiku-5-5",
+        {
+            1: Translation(
+                1,
+                (
+                    SenseDecision(
+                        ko=(
+                            "지구",
+                            "구역",
+                        )
+                    ),
+                ),
+            )
+        },
+        {2: "words"},
+    )
     with open_pilot_writer(tmp_path, "claude-haiku-5-5", [CHIKU, SCRIPT]) as writer:
         writer.record(outcome(original.translations, {}))
     write_pilot_summary(tmp_path, original, [CHIKU, SCRIPT], {"effort": "medium"})
@@ -292,8 +323,8 @@ def test_saved_run_loads_back_into_the_same_result(tmp_path: Path) -> None:
 
 def test_review_page_collects_choices_and_maps_them_back_to_models(tmp_path: Path) -> None:
     results = [
-        result("claude-sonnet-5-5", {1: Translation(1, (("지구",),))}),
-        result("claude-haiku-5-5", {1: Translation(1, (("구역",),))}),
+        result("claude-sonnet-5-5", {1: Translation(1, (SenseDecision(ko=("지구",)),))}),
+        result("claude-haiku-5-5", {1: Translation(1, (SenseDecision(ko=("구역",)),))}),
     ]
 
     html = write_review_page(tmp_path, [CHIKU], results, sample_size=10, seed=1).read_text(
@@ -320,3 +351,28 @@ def test_cli_pilot_review_rebuilds_page_from_saved_run(
     cli.main(["pilot-review", str(run_dir)])
 
     assert "data-order" in (run_dir / "review.html").read_text(encoding="utf-8")
+
+
+def test_hidden_senses_are_saved_counted_and_shown(tmp_path: Path) -> None:
+    decided = Translation(2, (SenseDecision(ko=("사랑",)), SenseDecision(hidden="abbreviation")))
+    pilot = result("claude-haiku-5-5", {2: decided})
+    entry = PilotEntry(
+        2,
+        ("愛",),
+        ("あい",),
+        (
+            {"pos": ["n"], "en": ["love"], "ko": []},
+            {"pos": ["n"], "en": ["Ireland"], "misc": ["abbr"], "ko": []},
+        ),
+    )
+    with open_pilot_writer(tmp_path, "claude-haiku-5-5", [entry]) as writer:
+        writer.record(outcome({2: decided}, {}))
+    summary = write_pilot_summary(tmp_path, pilot, [entry], {})
+
+    assert load_pilot_result(tmp_path, "claude-haiku-5-5").translations == {2: decided}
+    assert summary["hidden_reasons"] == {"abbreviation": 1}
+    html = write_review_page(tmp_path, [entry], [pilot], sample_size=5, seed=1).read_text(
+        encoding="utf-8"
+    )
+    assert "숨김: abbreviation" in html
+    assert "<span class=tag>abbr</span>" in html

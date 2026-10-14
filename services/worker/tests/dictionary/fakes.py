@@ -8,17 +8,21 @@ import anthropic
 import httpx2
 
 
-def answer(*items: tuple[int, list[list[str]]]) -> str:
-    """번호(n)를 1부터 매긴 정상 응답 JSON."""
-    return json.dumps(
-        {
-            "entries": [
-                {"id": i, "senses": [{"n": n, "ko": ko} for n, ko in enumerate(senses, 1)]}
-                for i, senses in items
-            ]
-        },
-        ensure_ascii=False,
-    )
+def answer(*items: tuple[int, list[list[str]]], numbers: dict[int, list[int]] | None = None) -> str:
+    """모든 sense를 남기고 번역한 정상 응답 JSON. 번호는 1부터, 또는 numbers[id]를 쓴다."""
+    entries = []
+    for entry_id, senses in items:
+        ns = (numbers or {}).get(entry_id) or list(range(1, len(senses) + 1))
+        entries.append(
+            {
+                "id": entry_id,
+                "senses": [
+                    {"n": n, "keep": True, "reason": "", "ko": ko}
+                    for n, ko in zip(ns, senses, strict=True)
+                ],
+            }
+        )
+    return json.dumps({"entries": entries}, ensure_ascii=False)
 
 
 def fake_response(
@@ -88,7 +92,10 @@ class EchoClient:
         content = kwargs["messages"][0]["content"]  # type: ignore[index]
         items = [json.loads(line) for line in str(content).splitlines()[1:]]
         return fake_response(
-            answer(*((item["id"], [["뜻"]] * len(item["senses"])) for item in items)),
+            answer(
+                *((item["id"], [["뜻"]] * len(item["senses"])) for item in items),
+                numbers={item["id"]: [sense["n"] for sense in item["senses"]] for item in items},
+            ),
             usage=(100, 10),
             model=model,
         )

@@ -131,21 +131,26 @@ def test_sense_json_has_empty_korean_slot_and_omits_empty_fields(parsed) -> None
 # 해시 ------------------------------------------------------------------------
 
 
-def test_en_hash_depends_only_on_glosses_and_their_types(parsed) -> None:
+def test_en_hash_tracks_glosses_types_and_usage_tags_only(parsed) -> None:
     entry = by_id(parsed[2], 9000002)
     metadata_only = replace(
         entry,
         headwords=("始る",),
         priority=(),
-        senses=tuple(replace(s, pos=("n",), xref=("x",)) for s in entry.senses),
+        senses=tuple(replace(s, pos=("n",), xref=("x",), info=("note",)) for s in entry.senses),
     )
-    gloss_changed = replace(entry, senses=(replace(entry.senses[0], en=("to commence",)),))
-    type_changed = replace(entry, senses=(replace(entry.senses[0], en_types=("lit", "")),))
+    first = entry.senses[0]
 
     assert metadata_only.en_hash() == entry.en_hash()
-    assert gloss_changed.en_hash() != entry.en_hash()
-    assert type_changed.en_hash() != entry.en_hash()
-    assert entry.en_hash().startswith("v1:")
+    for changed in (
+        replace(first, en=("to commence",)),
+        replace(first, en_types=("lit", "")),
+        replace(first, misc=("arch",)),
+        replace(first, field=("Buddh",)),
+        replace(first, stagk=("始る",)),
+    ):
+        assert replace(entry, senses=(changed, *entry.senses[1:])).en_hash() != entry.en_hash()
+    assert entry.en_hash().startswith("v2:")
 
 
 def test_source_hash_tracks_every_stored_field(parsed) -> None:

@@ -18,8 +18,10 @@ from yomuko_worker.dictionary.translate import (
     BatchOutcome,
     PilotEntry,
     PilotResult,
+    SenseDecision,
     Translation,
     Usage,
+    rule_hidden_reason,
 )
 
 _SELECT = """
@@ -60,7 +62,7 @@ class PilotWriter:
                 "headwords": list(entry.headwords),
                 "readings": list(entry.readings),
                 "en": [list(sense["en"]) for sense in entry.senses],
-                "ko": [list(words) for words in translation.ko],
+                "senses": [_decision_json(decision) for decision in translation.senses],
             }
             self._translations.write(json.dumps(record, ensure_ascii=False) + "\n")
         if outcome.failures:
@@ -75,6 +77,18 @@ class PilotWriter:
             self._attempts.write(json.dumps(attempt, ensure_ascii=False) + "\n")
         self._translations.flush()
         self._attempts.flush()
+
+
+def _decision_json(decision: SenseDecision) -> dict[str, Any]:
+    if decision.hidden is not None:
+        return {"hidden": decision.hidden}
+    return {"ko": list(decision.ko)}
+
+
+def _decision_from_json(data: Mapping[str, Any]) -> SenseDecision:
+    if "hidden" in data:
+        return SenseDecision(hidden=data["hidden"])
+    return SenseDecision(ko=tuple(data["ko"]))
 
 
 @contextmanager
@@ -104,6 +118,17 @@ def write_pilot_summary(
         "translated": len(result.translations),
         "failed": {str(k): v for k, v in result.failures.items()},
         "failure_reasons": dict(Counter(result.failures.values())),
+        "senses_kept": sum(
+            decision.hidden is None for t in result.translations.values() for decision in t.senses
+        ),
+        "hidden_reasons": dict(
+            Counter(
+                decision.hidden
+                for t in result.translations.values()
+                for decision in t.senses
+                if decision.hidden is not None
+            )
+        ),
         "requests": result.requests,
         "refusals": result.refusals,
         "truncations": result.truncations,
@@ -128,8 +153,8 @@ def load_pilot_result(run_dir: Path, model: str) -> PilotResult:
     with (run_dir / f"{model}.jsonl").open(encoding="utf-8") as jsonl:
         for line in jsonl:
             record = json.loads(line)
-            ko = tuple(tuple(words) for words in record["ko"])
-            translations[record["id"]] = Translation(id=record["id"], ko=ko)
+            senses = tuple(_decision_from_json(data) for data in record["senses"])
+            translations[record["id"]] = Translation(id=record["id"], senses=senses)
     return PilotResult(
         model=model,
         translations=translations,
@@ -209,11 +234,7 @@ def _review_row(
 ) -> str:
     word = html.escape(" · ".join(entry.headwords or entry.readings))
     reading = html.escape(" · ".join(entry.readings))
-    english = "".join(
-        f"<li><span class=pos>{html.escape(' '.join(sense['pos']))}</span> "
-        f"{html.escape('; '.join(sense['en']))}</li>"
-        for sense in entry.senses
-    )
+    english = "".join(_english_item(sense) for sense in entry.senses)
     # A, B … 열이 모델 목록의 몇 번째인지만 남긴다 (표에는 모델 이름을 넣지 않는다)
     order = ",".join(str(position) for position in positions)
     return (
@@ -235,13 +256,38 @@ def _pick_inputs(index: int, labels: Sequence[str]) -> str:
     )
 
 
+_TAG_FIELDS = ("misc", "field", "dial", "stagk", "stagr")
+
+
+def _english_item(sense: Mapping[str, Any]) -> str:
+    tags = "".join(
+        f"<span class=tag>{html.escape(tag)}</span>"
+        for name in _TAG_FIELDS
+        for tag in sense.get(name) or ()
+    )
+    rule = rule_hidden_reason(sense)
+    css = " class=rule" if rule else ""
+    return (
+        f"<li{css}><span class=pos>{html.escape(' '.join(sense['pos']))}</span> "
+        f"{html.escape('; '.join(sense['en']))} {tags}</li>"
+    )
+
+
 def _answer_cell(entry: PilotEntry, result: PilotResult) -> str:
     translation = result.translations.get(entry.id)
     if translation is None:
         reason = html.escape(result.failures.get(entry.id, "missing"))
         return f"<td class=failed>실패 ({reason})</td>"
-    items = "".join(f"<li>{html.escape(', '.join(words))}</li>" for words in translation.ko)
+    items = "".join(_decision_item(decision) for decision in translation.senses)
     return f"<td><ol>{items}</ol></td>"
+
+
+def _decision_item(decision: SenseDecision) -> str:
+    if decision.hidden is None:
+        return f"<li>{html.escape(', '.join(decision.ko))}</li>"
+    if decision.hidden.startswith("rule:"):
+        return "<li class=rule>—</li>"
+    return f"<li class=hidden>숨김: {html.escape(decision.hidden)}</li>"
 
 
 _REVIEW_TEMPLATE = Template("""<!doctype html>
@@ -268,6 +314,10 @@ _REVIEW_TEMPLATE = Template("""<!doctype html>
   .num { text-align: right; }
   .pos { font-size: 12px; }
   .failed { color: var(--fail); }
+  .hidden { color: var(--muted); font-style: italic; }
+  .rule { color: var(--muted); text-decoration: line-through; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 4px; margin-left: 2px;
+         border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
   .pick label { display: block; white-space: nowrap; }
   #tally { position: sticky; bottom: 0; background: var(--tally);
            border: 1px solid var(--tally-line); padding: 8px 12px; margin-top: 12px; }
@@ -280,7 +330,9 @@ _REVIEW_TEMPLATE = Template("""<!doctype html>
 <tbody>$stats</tbody>
 </table>
 <p>전체 ${total}개 중 무작위 ${count}개. 모델 이름은 가렸고 행마다 A·B 순서가 다르다.
-sense 번호는 영어 뜻 번호와 같다. 행마다 판정을 고르면 아래에 집계된다.</p>
+sense 번호는 영어 뜻 번호와 같다. 회색 배지는 JMdict 태그, 줄 그은 sense는 규칙으로 숨긴 것
+(고어·폐어·드문 뜻), "숨김: 사유"는 모델이 학습자에게 불필요하다고 판단한 것이다.
+숨김 판단이 맞았는지도 함께 봐 달라. 행마다 판정을 고르면 아래에 집계된다.</p>
 <table id="review">
 <thead><tr><th>#</th><th>표제어</th><th>영어 뜻 (JMdict)</th>${header}<th>판정</th></tr></thead>
 <tbody>

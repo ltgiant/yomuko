@@ -1,8 +1,13 @@
 """JMdict 항목의 한국어 뜻 생성 (task 1.3 파일럿, 1.4 전체 번역).
 
-요청 하나에 여러 항목을 넣고, JSON 스키마(structured outputs)로 응답 형식을 고정한다.
-응답은 항목 ID, sense 번호·개수, 뜻 단어(한글, 1~4개)를 검증해 맞지 않는 항목만 다시 요청한다.
-API 오류(429, 5xx, 400 등)는 묶음 단위 실패로 기록하고 실행을 이어 간다. 인증 오류만 즉시 멈춘다.
+sense마다 먼저 학습자에게 필요한지 판단하고, 필요한 것만 번역한다. 걸러낸 sense는 지우지 않고
+숨김 사유만 남긴다.
+
+- 규칙: 고어·폐어·드문 뜻 태그(misc: arch, obs, obsc, rare)는 모델에 보내지 않고 바로 숨긴다.
+- 모델: 나머지 sense를 JMdict 태그(misc, field, dial, stagk, stagr, info)와 함께 보내
+  keep/reason/ko를 받는다. 응답 형식은 JSON 스키마(structured outputs)로 고정하고,
+  ID·sense 번호·개수·뜻 단어(한글, 1~4개)를 검증해 맞지 않는 항목만 다시 요청한다.
+- API 오류(429, 5xx, 400 등)는 묶음 단위 실패로 기록하고 실행을 이어 간다. 인증 오류만 즉시 멈춘다.
 
 거절 시 다른 모델로 넘기는 서버 측 fallback은 쓰지 않는다. 모델 비교가 오염되고,
 사용자가 고른 모델(Sonnet 5.5, Haiku 5.5) 밖으로 요청이 나갈 수 있기 때문이다.
@@ -28,28 +33,52 @@ MODEL_PRICES: Mapping[str, tuple[float, float]] = {
 MAX_TOKENS = 16000
 MAX_WORDS_PER_SENSE = 4
 
+# 규칙으로 바로 숨기는 misc 태그. 약어(abbr) 등 나머지는 문맥을 보고 모델이 판단한다
+RULE_HIDE_MISC = ("arch", "obs", "obsc", "rare")
+
+HIDE_REASONS = ("abbreviation", "archaic", "specialized", "proper_noun", "duplicate", "other")
+
 SYSTEM_PROMPT = """\
-You translate entries of JMdict, a Japanese-English dictionary, into Korean for Korean \
-speakers who are learning Japanese.
+You prepare Korean meanings for entries of JMdict, a Japanese-English dictionary, for Korean \
+speakers who are learning Japanese by reading news and general media.
 
-Each entry gives the Japanese headwords, their readings, and senses numbered by "n". Each \
-sense lists English glosses in "en". When "en_types" is present it runs parallel to "en": \
-"expl" marks an explanation rather than a synonym, "lit" a literal translation, "fig" a \
-figurative sense, "tm" a trademark, and an empty string a plain gloss.
+Each entry gives the Japanese headwords, their readings, and senses numbered by "n". Some \
+sense numbers may be missing because those senses were already removed; return exactly the \
+"n" values you were given. Each sense lists English glosses in "en". When "en_types" is \
+present it runs parallel to "en": "expl" marks an explanation rather than a synonym, "lit" a \
+literal translation, "fig" a figurative sense, "tm" a trademark, and an empty string a plain \
+gloss. Senses may also carry JMdict tags: "misc" for usage (abbr abbreviation, col \
+colloquial, hist historical term, hon honorific, hum humble, uk usually written in kana, \
+sl slang, and so on), "field" for a domain (Buddh, math, sumo, baseball, and so on), "dial" \
+for a dialect, "stagk" or "stagr" when the sense applies only to those spellings or readings, \
+and "info" for a short note.
 
-For every sense, give one to four natural Korean equivalents of the Japanese word in that \
-sense. Translate the Japanese word itself; use the English only to identify which sense is \
-meant. When the word is Sino-Japanese and Korean uses the Sino-Korean word written with the \
+First decide, for each sense, whether such a learner needs it. Set "keep" to false and give \
+a "reason" when the sense is:
+- "abbreviation": a short form used only inside compounds or names, such as 愛 meaning \
+Ireland (from 愛蘭)
+- "archaic": archaic, obsolete, or purely historical usage not seen in modern text
+- "specialized": jargon of a narrow field that general readers essentially never meet; keep \
+field senses that do appear in news or everyday life, such as common economic, legal, \
+medical, scientific, or sports terms
+- "proper_noun": a proper-noun meaning better left to a name dictionary
+- "duplicate": essentially the same meaning as another sense of this entry that you keep
+- "other": any other reason the sense would mislead or confuse a learner
+Keep a sense when unsure, and keep at least one sense per entry. For a kept sense, set \
+"reason" to an empty string. For a dropped sense, leave "ko" empty.
+
+For every kept sense, give one to four natural Korean equivalents of the Japanese word in \
+that sense. Translate the Japanese word itself; use the English only to identify which sense \
+is meant. When the word is Sino-Japanese and Korean uses the Sino-Korean word written with the \
 same characters in that sense, list it first (図書館 → 도서관). When Korean does not use \
 that Sino-Korean word, give the word Korean actually uses instead (郵便局 → 우체국, not \
 우편국). When there is no single-word equivalent, as with particles, set phrases, or \
 grammatical words, give one short Korean description instead.
 
-Write Korean in Hangul only, with no hanja, kana, romanization, or parenthesized notes. Give \
-verbs and adjectives in their dictionary form ending in -다.
+Write Korean in Hangul only, with no hanja, kana, romanization, digits, or parenthesized \
+notes. Give verbs and adjectives in their dictionary form ending in -다.
 
-Return every entry you were given, with each sense's "n" and the same number of senses in \
-the same order."""
+Return every entry you were given, with every sense you were given, in the same order."""
 
 OUTPUT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -66,9 +95,11 @@ OUTPUT_SCHEMA: dict[str, Any] = {
                             "type": "object",
                             "properties": {
                                 "n": {"type": "integer"},
+                                "keep": {"type": "boolean"},
+                                "reason": {"type": "string", "enum": ["", *HIDE_REASONS]},
                                 "ko": {"type": "array", "items": {"type": "string"}},
                             },
-                            "required": ["n", "ko"],
+                            "required": ["n", "keep", "reason", "ko"],
                             "additionalProperties": False,
                         },
                     },
@@ -86,7 +117,7 @@ PROMPT_SHA256 = hashlib.sha256(
     (SYSTEM_PROMPT + json.dumps(OUTPUT_SCHEMA, sort_keys=True)).encode()
 ).hexdigest()
 
-_PROMPT_SENSE_FIELDS = ("pos", "en", "en_types")
+_PROMPT_SENSE_FIELDS = ("pos", "en", "en_types", "misc", "field", "dial", "stagk", "stagr", "info")
 _HANGUL = re.compile(r"[가-힣]")
 _KANA_OR_KANJI = re.compile(r"[぀-ヿ㐀-䶿一-鿿]")
 
@@ -107,9 +138,17 @@ class PilotEntry:
 
 
 @dataclass(frozen=True)
+class SenseDecision:
+    """sense 하나의 결과. 보여줄 sense는 ko, 숨길 sense는 hidden(사유)만 가진다."""
+
+    ko: tuple[str, ...] = ()
+    hidden: str | None = None
+
+
+@dataclass(frozen=True)
 class Translation:
     id: int
-    ko: tuple[tuple[str, ...], ...]
+    senses: tuple[SenseDecision, ...]  # 원래 sense 순서·개수와 같다
 
 
 @dataclass(frozen=True)
@@ -130,10 +169,11 @@ class Usage:
 @dataclass(frozen=True)
 class BatchOutcome:
     translations: dict[int, Translation]
-    # 항목 ID → 실패 사유: missing, sense_count, sense_order, words, refusal, max_tokens, error
+    # 항목 ID → 실패 사유: missing, sense_count, sense_order, words, all_hidden,
+    # refusal, max_tokens, error
     failures: dict[int, str]
     usage: Usage
-    stop_reason: str  # API stop_reason, 또는 요청 자체가 실패하면 "error"
+    stop_reason: str  # API stop_reason, 요청 자체가 실패하면 "error", 규칙만으로 끝나면 "rule"
     request_id: str | None
     served_model: str | None
     error: str | None = None
@@ -162,6 +202,18 @@ class PilotResult:
         return tuple(self.failures)
 
 
+def rule_hidden_reason(sense: Mapping[str, Any]) -> str | None:
+    tags = set(sense.get("misc") or ())
+    return next((f"rule:{tag}" for tag in RULE_HIDE_MISC if tag in tags), None)
+
+
+def _model_senses(entry: PilotEntry) -> list[tuple[int, Mapping[str, Any]]]:
+    """모델이 판단할 (원래 번호, sense) 목록. 규칙으로 숨긴 sense는 뺀다."""
+    return [
+        (n, sense) for n, sense in enumerate(entry.senses, 1) if rule_hidden_reason(sense) is None
+    ]
+
+
 def build_user_message(entries: Sequence[PilotEntry]) -> str:
     lines = [
         json.dumps(
@@ -171,7 +223,7 @@ def build_user_message(entries: Sequence[PilotEntry]) -> str:
                 "readings": list(entry.readings),
                 "senses": [
                     {"n": n} | {key: sense[key] for key in _PROMPT_SENSE_FIELDS if sense.get(key)}
-                    for n, sense in enumerate(entry.senses, 1)
+                    for n, sense in _model_senses(entry)
                 ],
             },
             ensure_ascii=False,
@@ -184,7 +236,7 @@ def build_user_message(entries: Sequence[PilotEntry]) -> str:
 def parse_translations(
     text: str, expected: Sequence[PilotEntry]
 ) -> tuple[dict[int, Translation], dict[int, str]]:
-    """맞게 번역된 항목과, 다시 요청할 항목의 실패 사유를 나눈다.
+    """맞게 판단·번역된 항목과, 다시 요청할 항목의 실패 사유를 나눈다.
 
     어떤 입력에도 예외를 내지 않는다.
     """
@@ -218,17 +270,32 @@ def _entries_of(text: str) -> list[dict[str, Any]]:
 
 
 def _check_item(entry: PilotEntry, senses: object) -> tuple[Translation | None, str]:
-    if not isinstance(senses, list) or len(senses) != len(entry.senses):
+    expected_numbers = [n for n, _ in _model_senses(entry)]
+    if not isinstance(senses, list) or len(senses) != len(expected_numbers):
         return None, "sense_count"
-    words_per_sense: list[tuple[str, ...]] = []
-    for position, sense in enumerate(senses, 1):
-        if not isinstance(sense, dict) or sense.get("n") != position:
+    decided: dict[int, SenseDecision] = {}
+    for n, sense in zip(expected_numbers, senses, strict=True):
+        if (
+            not isinstance(sense, dict)
+            or sense.get("n") != n
+            or not isinstance(sense.get("keep"), bool)
+        ):
             return None, "sense_order"
+        if not sense["keep"]:
+            reason = sense.get("reason")
+            decided[n] = SenseDecision(hidden=reason if reason in HIDE_REASONS else "other")
+            continue
         words = _valid_words(sense.get("ko"))
         if words is None:
             return None, "words"
-        words_per_sense.append(words)
-    return Translation(id=entry.id, ko=tuple(words_per_sense)), ""
+        decided[n] = SenseDecision(ko=words)
+    if decided and all(decision.hidden for decision in decided.values()):
+        return None, "all_hidden"
+    full = tuple(
+        decided.get(n) or SenseDecision(hidden=rule_hidden_reason(sense))
+        for n, sense in enumerate(entry.senses, 1)
+    )
+    return Translation(id=entry.id, senses=full), ""
 
 
 def _valid_words(words: object) -> tuple[str, ...] | None:
@@ -297,6 +364,25 @@ def _error_outcome(ids: Sequence[int], error: str, request_id: str | None) -> Ba
     )
 
 
+def _rule_only_outcome(entries: Sequence[PilotEntry]) -> BatchOutcome:
+    """모든 sense가 규칙으로 숨겨진 항목은 API를 부르지 않고 끝낸다."""
+    translations = {
+        entry.id: Translation(
+            id=entry.id,
+            senses=tuple(SenseDecision(hidden=rule_hidden_reason(s)) for s in entry.senses),
+        )
+        for entry in entries
+    }
+    return BatchOutcome(
+        translations=translations,
+        failures={},
+        usage=Usage(),
+        stop_reason="rule",
+        request_id=None,
+        served_model=None,
+    )
+
+
 def run_pilot(
     client: MessagesClient,
     model: str,
@@ -306,17 +392,25 @@ def run_pilot(
     workers: int = 4,
     on_outcome: Callable[[BatchOutcome], None] | None = None,
 ) -> PilotResult:
-    """묶음으로 번역한 뒤, 실패한 항목만 한 개씩 한 번 더 요청한다.
+    """묶음으로 판단·번역한 뒤, 실패한 항목만 한 개씩 한 번 더 요청한다.
 
     on_outcome은 묶음이 끝날 때마다 호출 스레드에서 불린다 (결과를 바로 파일에 쓰는 용도).
     """
-    chunks = list(batched(entries, batch_size, strict=False))
+    rule_only = [entry for entry in entries if not _model_senses(entry)]
+    to_model = [entry for entry in entries if _model_senses(entry)]
+    resolved = [_rule_only_outcome(rule_only)] if rule_only else []
+    if on_outcome is not None:
+        for outcome in resolved:
+            on_outcome(outcome)
+
+    chunks = list(batched(to_model, batch_size, strict=False))
     first = _run_batches(client, model, effort, chunks, workers, on_outcome)
     retry_ids = {entry_id for outcome in first for entry_id in outcome.failures}
-    singles = [(entry,) for entry in entries if entry.id in retry_ids]
+    singles = [(entry,) for entry in to_model if entry.id in retry_ids]
     second = _run_batches(client, model, effort, singles, workers, on_outcome)
 
-    outcomes = first + second
+    calls = first + second
+    outcomes = resolved + calls
     translations = {k: v for outcome in outcomes for k, v in outcome.translations.items()}
     last_reason: dict[int, str] = {}
     for outcome in outcomes:
@@ -325,13 +419,13 @@ def run_pilot(
         model=model,
         translations=translations,
         failures={e.id: last_reason[e.id] for e in entries if e.id not in translations},
-        usage=sum((outcome.usage for outcome in outcomes), Usage()),
-        requests=len(outcomes),
-        refusals=sum(outcome.stop_reason == "refusal" for outcome in outcomes),
-        truncations=sum(outcome.stop_reason == "max_tokens" for outcome in outcomes),
-        errors=sum(outcome.stop_reason == "error" for outcome in outcomes),
-        served_models=tuple(sorted({o.served_model for o in outcomes if o.served_model})),
-        request_ids=tuple(o.request_id for o in outcomes if o.request_id),
+        usage=sum((outcome.usage for outcome in calls), Usage()),
+        requests=len(calls),
+        refusals=sum(outcome.stop_reason == "refusal" for outcome in calls),
+        truncations=sum(outcome.stop_reason == "max_tokens" for outcome in calls),
+        errors=sum(outcome.stop_reason == "error" for outcome in calls),
+        served_models=tuple(sorted({o.served_model for o in calls if o.served_model})),
+        request_ids=tuple(o.request_id for o in calls if o.request_id),
     )
 
 

@@ -34,7 +34,9 @@ _OPTIONAL_SENSE_FIELDS = ("en_types", "misc", "field", "dial", "info", "stagk", 
 _CHUNK_SIZE = 1 << 16
 _MAX_PROLOG = 1 << 20  # 실제 머리말(DTD)은 약 30KB
 _MAX_ENTITY_TAIL = 64  # 엔티티 이름은 짧다. 이보다 길면 닫히지 않은 참조로 본다
-_EN_HASH_VERSION = "v1"
+_EN_HASH_VERSION = "v2"
+# 번역·숨김 판단이 기대는 필드. 품사·참조(xref)·비고(info)만 바뀌면 번역을 유지한다
+_TRANSLATION_FIELDS = ("en", "en_types", "misc", "field", "dial", "stagk", "stagr")
 
 
 @dataclass(frozen=True)
@@ -80,9 +82,14 @@ class Entry:
         return [sense.to_json() for sense in self.senses]
 
     def en_hash(self) -> str:
-        """번역이 기대는 부분(영어 뜻과 그 종류)만의 해시. 바뀌면 한국어 번역이 낡은 것이다."""
-        glosses = [[list(sense.en), list(sense.en_types)] for sense in self.senses]
-        digest = hashlib.sha256(json.dumps(glosses, ensure_ascii=False).encode()).hexdigest()
+        """번역·숨김 판단이 기대는 부분(영어 뜻, 종류, 용법 태그)만의 해시.
+
+        값이 바뀌면 한국어 번역과 숨김 판단이 낡은 것이다.
+        """
+        source = [
+            [list(getattr(sense, name)) for name in _TRANSLATION_FIELDS] for sense in self.senses
+        ]
+        digest = hashlib.sha256(json.dumps(source, ensure_ascii=False).encode()).hexdigest()
         return f"{_EN_HASH_VERSION}:{digest}"
 
     def source_hash(self) -> str:

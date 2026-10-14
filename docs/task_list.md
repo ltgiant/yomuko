@@ -18,7 +18,7 @@
   - 결과: 218,909개 적재, [tech_doc.md](tech_doc.md) §3 JMdict 적재 파이프라인.
 - [ ] **1.2 Unihan `kHangul` → `hanja_reading` 적재**
   - 테스트: 地→지, 区→구, 다음(多音) 한자 배열 보존.
-- [ ] **1.3 JMdict-ko 파일럿** *(사용자 검수 필요)*: 신문 빈도 상위 993항목(nf01~02)을 Sonnet 5.5와 Haiku 5.5로 번역해 비교한다. Opus 5.5는 제외(사용자 결정). `pnpm dict:pilot-ko` → `services/worker/data/pilot/<실행 시각>/review.html`(모델 이름을 가린 무작위 100개).
+- [ ] **1.3 JMdict-ko 파일럿** *(사용자 검수 필요)*: 신문 빈도 상위 993항목(nf01~02)을 Sonnet 5.5와 Haiku 5.5로 번역해 비교한다. Opus 5.5는 제외(사용자 결정). `pnpm dict:pilot-ko` → `services/worker/data/pilot/<실행 시각>/review.html`(모델 이름을 가린 무작위 100개). sense마다 학습자 필요 여부를 먼저 판단해 불필요한 sense는 숨김 표시(규칙 + 모델, [tech_doc.md](tech_doc.md) §4.3).
   - 완료 기준: 사용자가 표본 100개를 검수하고, 프롬프트와 모델을 확정한다.
 - [ ] **1.4 전체 배치 번역**: Batches API, `custom_id` 매칭, sense 개수 검증, 실패분 재요청, 진행률 로그.
   - 완료 기준: `ko_status = done` 비율 99% 이상.
