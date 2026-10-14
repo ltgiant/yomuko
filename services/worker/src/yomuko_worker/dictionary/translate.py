@@ -309,22 +309,40 @@ def _valid_words(words: object) -> tuple[str, ...] | None:
     return cleaned
 
 
+def request_params(model: str, effort: str, entries: Sequence[PilotEntry]) -> dict[str, Any]:
+    """Messages API 요청 본문. 일반 호출과 Batch API가 같은 값을 쓴다."""
+    return {
+        "model": model,
+        "max_tokens": MAX_TOKENS,
+        "system": SYSTEM_PROMPT,
+        "messages": [{"role": "user", "content": build_user_message(entries)}],
+        "thinking": {"type": "adaptive"},
+        "output_config": {
+            "effort": effort,
+            "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA},
+        },
+    }
+
+
+def needs_model(entry: PilotEntry) -> bool:
+    """규칙으로 숨기지 않은 sense가 하나라도 있으면 모델 판단이 필요하다."""
+    return bool(_model_senses(entry))
+
+
+def rule_only_translation(entry: PilotEntry) -> Translation:
+    """모든 sense가 규칙으로 숨겨진 항목의 결과 (API를 부르지 않는다)."""
+    return Translation(
+        id=entry.id,
+        senses=tuple(SenseDecision(hidden=rule_hidden_reason(s)) for s in entry.senses),
+    )
+
+
 def translate_batch(
     client: MessagesClient, model: str, effort: str, entries: Sequence[PilotEntry]
 ) -> BatchOutcome:
     every_id = [entry.id for entry in entries]
     try:
-        response = client.messages.create(
-            model=model,
-            max_tokens=MAX_TOKENS,
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": build_user_message(entries)}],
-            thinking={"type": "adaptive"},
-            output_config={
-                "effort": effort,
-                "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA},
-            },
-        )
+        response = client.messages.create(**request_params(model, effort, entries))
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
         raise  # 키 문제는 재시도해도 소용없다
     except anthropic.APIStatusError as exc:
@@ -366,13 +384,7 @@ def _error_outcome(ids: Sequence[int], error: str, request_id: str | None) -> Ba
 
 def _rule_only_outcome(entries: Sequence[PilotEntry]) -> BatchOutcome:
     """모든 sense가 규칙으로 숨겨진 항목은 API를 부르지 않고 끝낸다."""
-    translations = {
-        entry.id: Translation(
-            id=entry.id,
-            senses=tuple(SenseDecision(hidden=rule_hidden_reason(s)) for s in entry.senses),
-        )
-        for entry in entries
-    }
+    translations = {entry.id: rule_only_translation(entry) for entry in entries}
     return BatchOutcome(
         translations=translations,
         failures={},
@@ -396,8 +408,8 @@ def run_pilot(
 
     on_outcome은 묶음이 끝날 때마다 호출 스레드에서 불린다 (결과를 바로 파일에 쓰는 용도).
     """
-    rule_only = [entry for entry in entries if not _model_senses(entry)]
-    to_model = [entry for entry in entries if _model_senses(entry)]
+    rule_only = [entry for entry in entries if not needs_model(entry)]
+    to_model = [entry for entry in entries if needs_model(entry)]
     resolved = [_rule_only_outcome(rule_only)] if rule_only else []
     if on_outcome is not None:
         for outcome in resolved:

@@ -51,7 +51,7 @@ WITH archived AS (
   INSERT INTO dict_entry_ko_history (entry_id, en_hash, senses, ko_status)
   SELECT d.id, d.en_hash, d.senses, d.ko_status
   FROM dict_entry d JOIN dict_entry_stage s USING (id)
-  WHERE d.en_hash <> s.en_hash AND d.ko_status <> 'pending'
+  WHERE d.en_hash <> s.en_hash AND d.ko_status IN ('done', 'reviewed')
   RETURNING ko_status
 )
 SELECT count(*), count(*) FILTER (WHERE ko_status = 'reviewed') FROM archived

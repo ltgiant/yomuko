@@ -10,6 +10,7 @@ import functools
 import json
 import logging
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
@@ -19,6 +20,7 @@ import psycopg
 
 from yomuko_worker.config import DatabaseSettings, load_or_exit
 from yomuko_worker.dictionary.jmdict import read_jmdict
+from yomuko_worker.dictionary.jmdict_ko import collect_batches, submit_batch
 from yomuko_worker.dictionary.load import LoadStats, upsert_entries
 from yomuko_worker.dictionary.pilot import (
     load_pilot_result,
@@ -56,6 +58,12 @@ def main(argv: list[str] | None = None) -> None:
         _load_jmdict_command(args.path, dsn)
     elif args.command == "pilot-review":
         _pilot_review_command(args.run_dir, dsn)
+    elif args.command == "ko-submit":
+        _ko_submit_command(args, dsn)
+    elif args.command == "ko-status":
+        _ko_status_command(dsn)
+    elif args.command == "ko-collect":
+        _ko_collect_command(args, dsn)
     else:
         _pilot_command(args, dsn)
 
@@ -89,6 +97,18 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         "pilot-review", help="저장된 파일럿 실행으로 검수 페이지를 다시 만든다"
     )
     review.add_argument("run_dir", type=Path)
+
+    submit = commands.add_parser("ko-submit", help="JMdict-ko: pending 항목을 Message Batch로 제출")
+    submit.add_argument("--model", choices=sorted(MODEL_PRICES), default="claude-haiku-5-5")
+    submit.add_argument("--effort", choices=["low", "medium", "high"], default="medium")
+    submit.add_argument("--limit", type=_positive_int, default=None)
+    submit.add_argument("--batch-size", type=_positive_int, default=50)
+
+    commands.add_parser("ko-status", help="JMdict-ko: 수거하지 않은 배치의 진행 상황")
+
+    collect = commands.add_parser("ko-collect", help="JMdict-ko: 끝난 배치를 수거해 DB에 쓴다")
+    collect.add_argument("--wait", action="store_true", help="모든 배치가 끝날 때까지 기다린다")
+    collect.add_argument("--poll-seconds", type=_positive_int, default=60)
     return parser.parse_args(argv)
 
 
@@ -243,6 +263,91 @@ def _pilot_review_command(run_dir: Path, dsn: str) -> None:
     results = [load_pilot_result(run_dir, model) for model in models]
     page = write_review_page(run_dir, entries, results)
     logger.info("검수 페이지: %s", page)
+
+
+# ko-submit / ko-status / ko-collect -------------------------------------------
+
+
+def _ko_submit_command(args: argparse.Namespace, dsn: str) -> None:
+    client = _make_client()
+    try:
+        with psycopg.connect(dsn) as conn:
+            stats = submit_batch(
+                conn,
+                client,
+                args.model,
+                args.effort,
+                limit=args.limit,
+                batch_size=args.batch_size,
+                preflight=lambda entry: _preflight(client, args.model, args.effort, entry),
+            )
+            conn.commit()
+    except psycopg.Error as exc:
+        _fail("DB 오류로 제출하지 못했습니다 (%s). 변경 사항은 롤백했습니다", type(exc).__name__)
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+        _fail(_CREDENTIALS_HINT)
+    if stats.provider_batch_id is None:
+        logger.info("제출할 항목이 없습니다 (규칙만으로 끝낸 항목 %d)", stats.rule_only)
+        return
+    logger.info(
+        "배치 %s 제출: 요청 %d, 항목 %d (규칙만으로 끝낸 항목 %d)",
+        stats.provider_batch_id,
+        stats.requests,
+        stats.entries,
+        stats.rule_only,
+    )
+
+
+def _ko_status_command(dsn: str) -> None:
+    client = _make_client()
+    with psycopg.connect(dsn) as conn:
+        rows = conn.execute(
+            "SELECT provider_batch_id, entry_count, submitted_at FROM dict_translation_batch"
+            " WHERE status = 'submitted' ORDER BY id"
+        ).fetchall()
+    if not rows:
+        logger.info("수거할 배치가 없습니다")
+    for provider_batch_id, entry_count, submitted_at in rows:
+        batch = client.messages.batches.retrieve(provider_batch_id)
+        counts = batch.request_counts
+        logger.info(
+            "%s (항목 %d, 제출 %s): %s, 처리 중 %d, 성공 %d, 오류 %d, 만료 %d",
+            provider_batch_id,
+            entry_count,
+            submitted_at.isoformat(timespec="minutes"),
+            batch.processing_status,
+            counts.processing,
+            counts.succeeded,
+            counts.errored,
+            counts.expired,
+        )
+
+
+def _ko_collect_command(args: argparse.Namespace, dsn: str) -> None:
+    client = _make_client()
+    while True:
+        with psycopg.connect(dsn) as conn:
+            results = collect_batches(conn, client)
+            conn.commit()
+        for stats in results:
+            if not stats.ended:
+                logger.info("%s: 아직 처리 중", stats.provider_batch_id)
+                continue
+            logger.info(
+                "%s 수거: 번역 %d, 실패 %d %s, 원문 변경으로 건너뜀 %d, 비용 약 $%.2f",
+                stats.provider_batch_id,
+                stats.translated,
+                stats.failed,
+                stats.failure_reasons,
+                stats.stale,
+                stats.cost_usd,
+            )
+        if not args.wait or all(stats.ended for stats in results):
+            return
+        _sleep(args.poll_seconds)
+
+
+_sleep = time.sleep
 
 
 def _fail(message: str, *args: object) -> None:

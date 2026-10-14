@@ -57,6 +57,9 @@ SELECT pg_temp.expect_error($$INSERT INTO vocab_item (id, user_id, lemma, readin
 SELECT pg_temp.expect_error($$UPDATE review_card SET state = 42$$, '23514', 'review_card.state range');
 SELECT pg_temp.expect_error($$UPDATE review_card SET reps = -1$$, '23514', 'review_card.reps >= 0');
 SELECT pg_temp.expect_error($$UPDATE dict_entry SET nf_rank = 49$$, '23514', 'dict_entry.nf_rank range');
+SELECT pg_temp.expect_error($$UPDATE dict_entry SET ko_status = 'translating'$$, '23514', 'dict_entry.ko_status values');
+UPDATE dict_entry SET ko_status = 'queued';
+UPDATE dict_entry SET ko_status = 'pending';
 SELECT pg_temp.expect_error($$INSERT INTO hanja_reading VALUES ('地区', '{지구}')$$, '23514', 'hanja_reading single char');
 SELECT pg_temp.expect_error($$UPDATE article_analysis SET gloss_status = 'ready'$$, '23514', 'ready requires gloss');
 SELECT pg_temp.expect_error($$UPDATE article_analysis SET gloss_status = 'disabled'$$, '23514', 'disabled is not stored');

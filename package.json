@@ -22,7 +22,10 @@
     "dict:download": "mkdir -p services/worker/data/raw && curl -fsSL -o services/worker/data/raw/JMdict_e.gz https://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz",
     "dict:load-jmdict": "uv --directory services/worker run --env-file ../../.env yomuko-dict load-jmdict data/raw/JMdict_e.gz",
     "dict:pilot-ko": "uv --directory services/worker run --env-file ../../.env yomuko-dict pilot-ko",
-    "dict:pilot-review": "uv --directory services/worker run --env-file ../../.env yomuko-dict pilot-review"
+    "dict:pilot-review": "uv --directory services/worker run --env-file ../../.env yomuko-dict pilot-review",
+    "dict:ko-submit": "uv --directory services/worker run --env-file ../../.env yomuko-dict ko-submit",
+    "dict:ko-status": "uv --directory services/worker run --env-file ../../.env yomuko-dict ko-status",
+    "dict:ko-collect": "uv --directory services/worker run --env-file ../../.env yomuko-dict ko-collect"
   },
   "devDependencies": {
     "dbmate": "^2.36.0"

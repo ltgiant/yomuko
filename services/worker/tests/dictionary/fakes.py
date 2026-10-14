@@ -108,3 +108,64 @@ class RaisingClient:
 
     def create(self, **kwargs: object) -> SimpleNamespace:
         raise self._error
+
+
+class FakeBatchClient:
+    """Message Batches API 대역. 제출된 요청마다 responder가 결과를 만든다.
+
+    responder(custom_id, items) → ("succeeded", 응답) | ("errored", None) | ("expired", None)
+    items는 요청 본문의 항목 JSON 목록이다.
+    """
+
+    def __init__(self, responder, sync_response: SimpleNamespace | None = None) -> None:
+        self._responder = responder
+        self._sync_response = sync_response
+        self.created: list[list[dict]] = []
+        self.status = "in_progress"
+        self.messages = SimpleNamespace(create=self._create, batches=self)
+
+    def _create(self, **kwargs: object) -> SimpleNamespace:  # 사전 점검용 동기 호출
+        content = kwargs["messages"][0]["content"]  # type: ignore[index]
+        items = [json.loads(line) for line in str(content).splitlines()[1:]]
+        kind, response = self._responder("preflight", items)
+        return response if kind == "succeeded" else self._sync_response
+
+    def create(self, requests: list[dict]) -> SimpleNamespace:
+        self.created.append(requests)
+        return SimpleNamespace(id=f"msgbatch_{len(self.created)}", processing_status="in_progress")
+
+    def retrieve(self, batch_id: str) -> SimpleNamespace:
+        total = sum(len(r) for r in self.created)
+        return SimpleNamespace(
+            id=batch_id,
+            processing_status=self.status,
+            request_counts=SimpleNamespace(
+                processing=0 if self.status == "ended" else total,
+                succeeded=total if self.status == "ended" else 0,
+                errored=0,
+                canceled=0,
+                expired=0,
+            ),
+        )
+
+    def results(self, batch_id: str):
+        index = int(batch_id.removeprefix("msgbatch_")) - 1
+        for request in self.created[index]:
+            content = request["params"]["messages"][0]["content"]
+            items = [json.loads(line) for line in content.splitlines()[1:]]
+            kind, response = self._responder(request["custom_id"], items)
+            result = SimpleNamespace(
+                type=kind, message=response, error=SimpleNamespace(type="api_error")
+            )
+            yield SimpleNamespace(custom_id=request["custom_id"], result=result)
+
+
+def echo_answer(items: list[dict]) -> SimpleNamespace:
+    """요청 항목의 sense마다 '뜻'으로 남기는 정상 응답."""
+    return fake_response(
+        answer(
+            *((item["id"], [["뜻"]] * len(item["senses"])) for item in items),
+            numbers={item["id"]: [sense["n"] for sense in item["senses"]] for item in items},
+        ),
+        usage=(1000, 100),
+    )
