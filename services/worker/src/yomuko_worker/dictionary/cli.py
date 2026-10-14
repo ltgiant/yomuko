@@ -148,6 +148,17 @@ def _load_jmdict(path: Path, dsn: str) -> tuple[LoadStats, str]:
 
 # load-unihan -----------------------------------------------------------------
 
+# zipfile은 지원하지 않는 압축 방식에 NotImplementedError, 암호화된 멤버에 RuntimeError를 낸다
+_UNIHAN_READ_ERRORS = (
+    ValueError,
+    EOFError,
+    BadZipFile,
+    zlib.error,
+    OSError,
+    NotImplementedError,
+    RuntimeError,
+)
+
 
 def _load_unihan_command(path: Path, dsn: str) -> None:
     if not path.is_file():
@@ -157,26 +168,30 @@ def _load_unihan_command(path: Path, dsn: str) -> None:
     except psycopg.Error as exc:
         # libpq 오류 메시지에 연결 문자열 일부가 섞일 수 있어 종류만 남긴다
         _fail("DB 오류로 적재하지 못했습니다 (%s). 변경 사항은 롤백했습니다", type(exc).__name__)
-    except (ValueError, EOFError, BadZipFile, zlib.error, OSError) as exc:
-        _fail("Unihan을 읽지 못했습니다: %s. 변경 사항은 롤백했습니다", exc)
+    except _UNIHAN_READ_ERRORS as exc:
+        _fail("Unihan을 읽지 못했습니다: %s", exc)
     logger.info(
-        "%s 적재: 전체 %d(이형자에서 빌림 %d), 신규 %d, 변경 %d, 원본에서 사라짐 %d",
+        "%s 적재: 전체 %d(이형자에서 빌림 %d), 신규 %d, 변경 %d, 원본에 없어 삭제 %d",
         version,
         stats.total,
         stats.from_variants,
         stats.inserted,
         stats.updated,
-        stats.stale,
+        stats.deleted,
     )
 
 
 def _load_unihan(path: Path, dsn: str) -> tuple[HanjaLoadStats, str]:
-    with read_unihan(path) as (meta, rows):
+    with read_unihan(path) as (meta, entries):
         if meta.version is None:
             _fail("Unihan 버전 머리말(# Date:, # Unicode Version)이 없습니다: %s", path)
-        with psycopg.connect(dsn) as conn:
-            stats = upsert_hanja(conn, rows, source_ver=meta.version)
-            conn.commit()
+        # 파일을 끝까지 읽고 검사한 뒤에 DB에 연결한다. 읽기 오류는 DB를 건드리지 않는다
+        rows = list(entries)
+    if not rows:
+        _fail("kHangul 읽기가 하나도 없습니다: %s", path)
+    with psycopg.connect(dsn) as conn:
+        stats = upsert_hanja(conn, rows, source_ver=meta.version)
+        conn.commit()
     return stats, meta.version
 
 

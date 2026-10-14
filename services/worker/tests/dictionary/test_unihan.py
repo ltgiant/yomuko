@@ -45,6 +45,48 @@ def test_removes_duplicate_syllables_keeping_first_occurrence_order() -> None:
     assert hangul("U+5730\tkHangul\t지:0 시:1 지:N") == [("地", ("지", "시"))]
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("부:0N 불:0E", ("불", "부")),  # 不: 가나다순으로 앞선 부보다 표준 음 불이 먼저
+        ("배:0N 북:0E", ("북", "배")),  # 北
+        ("항:0N 행:0E", ("행", "항")),  # 行
+        ("운:N 원:0E", ("원", "운")),  # 員: 출처 코드가 E 하나뿐인 경우도 있다
+        ("지:0E 시:N", ("지", "시")),  # 이미 앞에 있으면 그대로
+        ("가:0 나:0E 다:1", ("나", "가", "다")),  # E가 아닌 토큰끼리는 원래 순서를 지킨다
+    ],
+)
+def test_standard_reading_marked_with_e_comes_first(value: str, expected: tuple[str, ...]) -> None:
+    ((_, ko),) = hangul(f"U+4E0D\tkHangul\t{value}")
+
+    assert ko == expected
+
+
+@pytest.mark.parametrize("code", ["0E", "E", "1E", "0EN"])
+def test_any_source_code_containing_e_counts_as_standard(code: str) -> None:
+    ((_, ko),) = hangul(f"U+4E0D\tkHangul\t가:N 나:{code}")
+
+    assert ko == ("나", "가")
+
+
+def test_bare_syllable_does_not_outrank_a_standard_reading() -> None:
+    ((_, ko),) = hangul("U+4E0D\tkHangul\t가 나:0E")
+
+    assert ko == ("나", "가")
+
+
+def test_all_standard_readings_keep_their_relative_order() -> None:
+    ((_, ko),) = hangul("U+4E0D\tkHangul\t가:N 다:0E 나:1E 라:0")
+
+    assert ko == ("다", "나", "가", "라")
+
+
+def test_duplicate_syllable_keeps_the_standard_position() -> None:
+    ((_, ko),) = hangul("U+5730\tkHangul\t시:1 지:0 시:0E")
+
+    assert ko == ("시", "지")
+
+
 def test_supplementary_plane_character_is_a_single_code_point() -> None:
     ((char, ko),) = hangul("U+200D7\tkHangul\t곡:N")
     assert char == "\U000200d7"
@@ -222,14 +264,81 @@ def test_falls_through_to_next_field_when_variant_has_no_reading(tmp_path: Path)
     assert result["倀"] == (("이",), "kTraditionalVariant")
 
 
-def test_merges_variants_in_order_without_duplicates(tmp_path: Path) -> None:
+def test_variant_row_inherits_standard_reading_order_of_its_target(tmp_path: Path) -> None:
+    result = rows(
+        tmp_path,
+        readings="U+4E0D\tkHangul\t부:0N 불:0E\n",
+        variants="U+5000\tkJapaneseOldVariant\tU+4E0D\n",
+    )
+
+    assert result["\u5000"] == (("불", "부"), "kJapaneseOldVariant")
+
+
+@pytest.mark.parametrize("field", ["kJapaneseOldVariant", "kZVariant"])
+def test_old_and_z_variants_merge_all_targets_in_order(tmp_path: Path, field: str) -> None:
     result = rows(
         tmp_path,
         readings="U+4E00\tkHangul\t가:0 나:1\nU+4E8C\tkHangul\t나:0 다:N\n",
-        variants="U+5000\tkTraditionalVariant\tU+4E00 U+4E8C\n",
+        variants=f"U+5000\t{field}\tU+4E00 U+4E8C\n",
     )
 
-    assert result["倀"][0] == ("가", "나", "다")
+    assert result["\u5000"] == (("가", "나", "다"), field)
+
+
+@pytest.mark.parametrize("field", ["kTraditionalVariant", "kSemanticVariant"])
+def test_targets_that_agree_on_readings_are_used_in_first_target_order(
+    tmp_path: Path, field: str
+) -> None:
+    result = rows(
+        tmp_path,
+        readings="U+4E00\tkHangul\t가:0E 나:N\nU+4E8C\tkHangul\t나:0E 가:N\n",
+        variants=f"U+5000\t{field}\tU+4E00 U+4E8C\n",
+    )
+
+    assert result["\u5000"] == (("가", "나"), field)
+
+
+@pytest.mark.parametrize("field", ["kTraditionalVariant", "kSemanticVariant"])
+@pytest.mark.parametrize(
+    "readings",
+    [
+        "U+4E00\tkHangul\t가:0E\nU+4E8C\tkHangul\t나:0E\n",  # 전혀 다른 읽기
+        "U+4E00\tkHangul\t가:0E 나:N\nU+4E8C\tkHangul\t나:0E\n",  # 한쪽이 다른 쪽의 부분집합
+    ],
+)
+def test_targets_that_disagree_on_readings_are_skipped(
+    tmp_path: Path, field: str, readings: str
+) -> None:
+    result = rows(tmp_path, readings, variants=f"U+5000\t{field}\tU+4E00 U+4E8C\n")
+
+    assert "\u5000" not in result
+
+
+def test_disagreeing_field_falls_through_to_the_next_field(tmp_path: Path) -> None:
+    result = rows(
+        tmp_path,
+        readings="U+4E00\tkHangul\t가:0E\nU+4E8C\tkHangul\t나:0E\nU+4E09\tkHangul\t다:0E\n",
+        variants=(
+            "U+5000\tkTraditionalVariant\tU+4E00 U+4E8C\n"
+            "U+5000\tkZVariant\tU+4E09\n"
+            "U+5001\tkTraditionalVariant\tU+4E00 U+4E8C\n"
+            "U+5001\tkSemanticVariant\tU+4E09\n"
+        ),
+    )
+
+    assert result["\u5000"] == (("다",), "kZVariant")
+    assert result["\u5001"] == (("다",), "kSemanticVariant")
+
+
+@pytest.mark.parametrize("field", ["kTraditionalVariant", "kSemanticVariant"])
+def test_targets_without_a_reading_do_not_count_as_disagreement(tmp_path: Path, field: str) -> None:
+    result = rows(
+        tmp_path,
+        readings="U+4E00\tkHangul\t가:0E\n",
+        variants=f"U+5000\t{field}\tU+4E00 U+6000\n",  # 6000에는 읽기가 없다
+    )
+
+    assert result["\u5000"] == (("가",), field)
 
 
 def test_ignores_self_reference_and_source_suffix(tmp_path: Path) -> None:

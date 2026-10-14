@@ -2,7 +2,9 @@
 
 Unihan.zip 안의 Unihan_Readings.txt에서 한국 한자음(kHangul)을 읽는다. 줄 형식은
 `U+XXXX<탭>필드<탭>값`이고, kHangul 값은 `음절:출처코드`를 공백으로 이은 목록이다
-(예: `온:N 은:N`). 출처 코드(0E, N 등)는 의미를 해석하지 않는 꼬리표라 버린다.
+(예: `온:N 은:N`). 음절은 가나다순으로 나열돼 표준 음이 뒤에 올 수 있다 (北 = `배:0N 북:0E`).
+출처 코드에 E가 든 음(0E, 1E, E, 0EN)이 표준 음이라, 그런 음을 앞으로 옮기고(안정 정렬)
+나머지는 원래 순서를 지킨다. 그 밖의 코드 내용은 해석하지 않고 버린다.
 
 일본 신자체(区·発·駅·経 등)에는 kHangul이 없고 구자체(區·發·驛·經)에만 있다. 그래서 읽기가
 없는 글자는 Unihan_Variants.txt의 이형자 관계를 한 단계만 따라 이형자의 읽기를 빌린다.
@@ -26,7 +28,7 @@ VARIANTS_NAME = "Unihan_Variants.txt"
 
 # 읽기를 빌려 올 이형자 필드. 믿을 만한 순서이며, 이 순서에서 처음으로 읽기를 준 필드만 쓴다.
 # - kJapaneseOldVariant: 일본 신자체 → 구자체. 区→區, 発→發, 駅→驛, 経→經을 정확히 잇는다
-# - kTraditionalVariant: 간체·신자체 → 정체 (内→內, 税→稅)
+# - kTraditionalVariant: 간체·신자체 → 정체 (内→內, 税→稅). 한 글자에 정체가 여럿일 수 있다
 # - kZVariant: 자형만 다른 같은 글자 (説→說)
 # - kSemanticVariant: 뜻만 같은 이형자. 읽기가 다를 수 있어 가장 약한 근거라 마지막에 둔다 (歳→歲)
 # kSimplifiedVariant(정체 → 간체)·kSpecializedSemanticVariant(뜻이 갈린 이형자)·
@@ -37,6 +39,10 @@ FALLBACK_FIELDS = (
     "kZVariant",
     "kSemanticVariant",
 )
+# 이형자가 여럿일 때 읽기가 있는 이형자들의 읽기가 서로 같아야 쓰는 필드. 갈리면 어느 쪽이
+# 맞는지 알 수 없어 그 필드는 건너뛴다 (臈 → {석, 납, 랍}처럼 합치면 틀린 음이 섞인다).
+# kJapaneseOldVariant·kZVariant는 이형자가 사실상 하나라 합쳐도 된다
+_AGREEMENT_FIELDS = frozenset({"kTraditionalVariant", "kSemanticVariant"})
 
 _CODE_POINT = re.compile(r"U\+([0-9A-F]{4,6})")
 _HANGUL_VALUE = re.compile(r"([가-힣]+)(?::([^\s:]+))?")  # 음절[:출처코드]
@@ -86,7 +92,10 @@ def read_unihan(path: Path) -> Iterator[tuple[UnihanMeta, Iterator[HanjaReading]
 def parse_hangul(
     lines: Iterable[str], source: str = "Unihan"
 ) -> Iterator[tuple[str, tuple[str, ...]]]:
-    """kHangul 줄에서 (글자, 한글 음절 목록)을 준다. 중복 음절은 처음 것만 남긴다."""
+    """kHangul 줄에서 (글자, 한글 음절 목록)을 준다.
+
+    출처 코드에 E가 든 음을 앞으로 옮기고(안정 정렬), 중복 음절은 처음 것만 남긴다.
+    """
     seen: set[str] = set()
     for record in _records(lines, source):
         if record.field != "kHangul":
@@ -94,13 +103,14 @@ def parse_hangul(
         if record.char in seen:
             raise _bad_line(source, record, "kHangul이 같은 글자에 두 번 나옵니다")
         seen.add(record.char)
-        syllables = []
+        tokens: list[tuple[str, str]] = []
         for token in record.value.split(" "):
             match = _HANGUL_VALUE.fullmatch(token)
             if match is None:
                 raise _bad_line(source, record, "한글 음절[:출처코드] 형식이 아닙니다")
-            syllables.append(match.group(1))
-        yield record.char, tuple(dict.fromkeys(syllables))
+            tokens.append((match.group(1), match.group(2) or ""))
+        tokens.sort(key=lambda token: "E" not in token[1])  # 안정 정렬: E가 든 음이 먼저
+        yield record.char, tuple(dict.fromkeys(syllable for syllable, _ in tokens))
 
 
 def parse_variants(
@@ -192,12 +202,16 @@ def _iter_variant_rows(
                 candidates.setdefault(char, {}).setdefault(field, []).extend(targets)
     for char, by_field in candidates.items():
         for field in FALLBACK_FIELDS:
-            readings = (
-                syllable
-                for target in by_field.get(field, ())
-                if target != char
-                for syllable in direct.get(target, ())
-            )
-            if ko := tuple(dict.fromkeys(readings)):
+            if ko := _borrow(char, field, by_field.get(field, ()), direct):
                 yield HanjaReading(char, ko, field)
                 break
+
+
+def _borrow(
+    char: str, field: str, targets: Iterable[str], direct: dict[str, tuple[str, ...]]
+) -> tuple[str, ...]:
+    """이형자들의 읽기를 합친다. 합의 필드에서 읽기가 서로 다르면 빈 튜플."""
+    readings = [direct[t] for t in dict.fromkeys(targets) if t != char and t in direct]
+    if field in _AGREEMENT_FIELDS and len({frozenset(ko) for ko in readings}) > 1:
+        return ()
+    return tuple(dict.fromkeys(syllable for ko in readings for syllable in ko))

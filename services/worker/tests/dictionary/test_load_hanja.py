@@ -18,7 +18,7 @@ A, B, C = "", "", ""
 
 @pytest.fixture
 def conn(conn: psycopg.Connection) -> psycopg.Connection:
-    """stale 수가 이미 적재된 데이터에 흔들리지 않게 비운다. 트랜잭션이 롤백되면 되돌아간다."""
+    """삭제 수가 이미 적재된 데이터에 흔들리지 않게 비운다. 트랜잭션이 롤백되면 되돌아간다."""
     conn.execute("DELETE FROM hanja_reading")
     return conn
 
@@ -38,7 +38,7 @@ def stored(conn: psycopg.Connection) -> dict[str, list[str]]:
 def test_inserts_new_rows(conn: psycopg.Connection) -> None:
     stats = upsert_hanja(conn, sample(), source_ver=SOURCE_VER)
 
-    assert stats == HanjaLoadStats(total=3, inserted=3, updated=0, stale=0, from_variants=1)
+    assert stats == HanjaLoadStats(total=3, inserted=3, updated=0, deleted=0, from_variants=1)
     assert stored(conn) == {A: ["가"], B: ["나", "다"], C: ["라"]}
 
 
@@ -48,7 +48,7 @@ def test_unchanged_reload_does_not_rewrite_rows(conn: psycopg.Connection) -> Non
 
     stats = upsert_hanja(conn, sample(), source_ver="Unicode 99.1.0 (2099-02-01)")
 
-    assert stats == HanjaLoadStats(total=3, inserted=0, updated=0, stale=0, from_variants=1)
+    assert stats == HanjaLoadStats(total=3, inserted=0, updated=0, deleted=0, from_variants=1)
     after = conn.execute("SELECT xmin::text FROM hanja_reading WHERE char = %s", (A,)).fetchone()
     assert after == before
 
@@ -66,23 +66,45 @@ def test_changed_reading_is_updated_and_unchanged_rows_are_kept(conn: psycopg.Co
     assert after == before
 
 
-def test_reports_rows_missing_from_new_file_without_deleting(conn: psycopg.Connection) -> None:
+def test_deletes_rows_missing_from_new_file_and_reports_count(conn: psycopg.Connection) -> None:
     upsert_hanja(conn, sample(), source_ver=SOURCE_VER)
 
-    stats = upsert_hanja(conn, sample()[:-1], source_ver="Unicode 99.1.0 (2099-02-01)")
+    stats = upsert_hanja(conn, sample()[:1], source_ver="Unicode 99.1.0 (2099-02-01)")
 
-    assert stats.stale == 1
-    assert C in stored(conn)
+    assert (stats.total, stats.inserted, stats.updated, stats.deleted) == (1, 0, 0, 2)
+    assert stored(conn) == {A: ["가"]}
 
 
-def test_records_each_load(conn: psycopg.Connection) -> None:
+def test_deletes_rows_that_were_never_in_a_previous_load(conn: psycopg.Connection) -> None:
+    conn.execute("INSERT INTO hanja_reading (char, ko) VALUES (%s, %s)", (B, ["손으로 넣은 값"]))
+
+    stats = upsert_hanja(conn, sample()[:1], source_ver=SOURCE_VER)
+
+    assert stats.deleted == 1
+    assert stored(conn) == {A: ["가"]}
+
+
+def test_refuses_empty_load_instead_of_wiping_the_table(conn: psycopg.Connection) -> None:
     upsert_hanja(conn, sample(), source_ver=SOURCE_VER)
 
-    row = conn.execute(
+    with pytest.raises(ValueError, match="읽기"):
+        upsert_hanja(conn, [], source_ver="Unicode 99.1.0 (2099-02-01)")
+
+    assert set(stored(conn)) == {A, B, C}
+
+
+def test_records_each_load_with_deleted_rows_as_stale(conn: psycopg.Connection) -> None:
+    upsert_hanja(conn, sample(), source_ver=SOURCE_VER)
+    upsert_hanja(conn, sample()[:2], source_ver="Unicode 99.1.0 (2099-02-01)")
+
+    rows = conn.execute(
         """SELECT source, version, total, inserted, updated, ko_reset, reviewed_reset, stale
-           FROM dict_source_load ORDER BY id DESC LIMIT 1"""
-    ).fetchone()
-    assert row == ("unihan", SOURCE_VER, 3, 3, 0, 0, 0, 0)
+           FROM dict_source_load ORDER BY id DESC LIMIT 2"""
+    ).fetchall()
+    assert rows == [
+        ("unihan", "Unicode 99.1.0 (2099-02-01)", 2, 0, 0, 0, 0, 1),
+        ("unihan", SOURCE_VER, 3, 3, 0, 0, 0, 0),
+    ]
 
 
 def test_rejects_duplicate_character(conn: psycopg.Connection) -> None:
@@ -137,6 +159,34 @@ def test_cli_loads_zip_and_commits(
     assert rows["地"] == ["지"]
     assert rows["区"] == ["구"]  # 区는 구자체 區의 읽기를 빌린다
     assert recorded == [("unihan", len(SAMPLE_CHARS), 0, 0)]
+
+
+@pytest.mark.usefixtures("committed_cleanup")
+def test_cli_deletes_rows_absent_from_the_file_and_logs_the_count(
+    db_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", db_url)
+    caplog.set_level("INFO")
+    with psycopg.connect(db_url) as setup:
+        setup.execute("INSERT INTO hanja_reading (char, ko) VALUES (%s, %s)", (A, ["남은 값"]))
+
+    try:
+        main(["load-unihan", str(make_unihan_zip(tmp_path / "Unihan.zip"))])
+
+        with psycopg.connect(db_url) as check:
+            assert check.execute(
+                "SELECT count(*) FROM hanja_reading WHERE char = %s", (A,)
+            ).fetchone() == (0,)
+            assert check.execute(
+                "SELECT stale FROM dict_source_load WHERE version = %s", (VERSION,)
+            ).fetchone() >= (1,)
+        assert "삭제" in caplog.text
+    finally:
+        with psycopg.connect(db_url) as cleanup:
+            cleanup.execute("DELETE FROM hanja_reading WHERE char = %s", (A,))
 
 
 @pytest.mark.usefixtures("committed_cleanup")
