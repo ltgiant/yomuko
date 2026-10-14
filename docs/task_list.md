@@ -5,7 +5,7 @@
 ## Phase 0 — 준비 (0.5주)
 
 - [ ] **0.1 법률 검토 요청 (PRD R1)**: 분석 캐시(토큰·번역) 서버 저장과 사용자 간 공유가 허용되는지. 공개 출시만 막고 개발은 병행한다.
-- [ ] **0.2 NHK DOM 실측** *(사용자 작업 필요)*: 사용자가 이용 의향 확인을 직접 통과한 뒤 기사 1건의 URL 패턴, 본문 셀렉터, ruby 구조를 기록한다.
+- [x] **0.2 NHK DOM 실측** *(사용자 작업 필요)*: 사용자가 이용 의향 확인을 직접 통과한 뒤 기사 1건의 URL 패턴, 본문 셀렉터, ruby 구조를 기록한다.
   - 완료 기준: [tech_doc.md](tech_doc.md) §2의 "실측 필요" 항목이 모두 확인됨. 합성 문장으로 fixture HTML 작성.
 - [x] **0.3 모노레포 스캐폴딩**: pnpm workspace, `apps/extension`(WXT), `apps/web`(Next.js), `services/worker`(uv + FastAPI), `packages/contracts`.
   - 완료 기준: 세 앱이 각각 빌드·테스트 명령 하나로 돈다. CI에 lint, test, 커버리지 80% 게이트.
@@ -37,7 +37,7 @@
 
 - [ ] **3.1 어댑터 인터페이스 + `nhk-easy` 어댑터**: 게이트 감지, `MutationObserver` 대기, 기사 ID 추출.
 - [ ] **3.2 텍스트·오프셋 맵**: `rt`·`rp` 제외, 블록 경계 `\n`, 양방향 변환.
-- [ ] **3.3 후리가나 3모드 (F1)**: 툴바, `f` 키, `storage.sync`(Safari는 기기별), 입력창 포커스 시 무시.
+- [ ] **3.3 후리가나 3모드 (F1)**: 툴바, `f` 키, `storage.sync`(Safari는 기기별), 입력창 포커스 시 무시. NHK 자체 토글(`#easy-wrapper.is-no-ruby`)과의 우선순위를 정한다([tech_doc.md](tech_doc.md) §2).
 - [ ] **3.4 커서 → 토큰 hit-test**: `caretPositionFromPoint` → `caretRangeFromPoint` 폴백, 이진 탐색, CSS Custom Highlight(기능 감지 후 오버레이 박스 폴백).
 - [ ] **3.4a Safari 조기 점검** *(사용자 확인 필요)*: `build:safari` → `xcrun safari-web-extension-packager` → 맥 Safari에서 fixture 페이지와 실제 NHK 기사로 후리가나 토글·hit-test·하이라이트를 확인한다.
   - 완료 기준: Safari에서 3.3·3.4 동작이 Chrome과 같다. 차이가 있으면 3.5 전에 고친다.

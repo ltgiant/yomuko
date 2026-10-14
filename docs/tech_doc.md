@@ -17,18 +17,31 @@
 
 ## 2. NHK Easy 어댑터 메모
 
-| 항목 | 값 | 상태 |
-|---|---|---|
-| 목록 페이지 | `https://news.web.nhk/news/easy/` | 확인 (2026-10-14) |
-| 이용 의향 확인 게이트 | 첫 방문에 "ご利用意向の確認" 화면과 "確認しました" 버튼. 해외 접속 시 텍스트는 볼 수 있고 동영상은 제한될 수 있다는 안내가 있음 | 확인. **게이트는 사용자가 직접 통과해야 함. 확장이 자동으로 누르지 않는다** |
-| 기사 URL 패턴 | `…/news/easy/{news_id}/{news_id}.html` | nhkeasier 코드 기준 추정, 실측 필요 |
-| 본문 셀렉터 | `.article-body` | nhkeasier 코드 기준(2026-05), 실측 필요 |
-| 후리가나 | `<ruby>漢字<rt>かんじ</rt></ruby>` | nhkeasier 테스트 데이터 기준 |
+2026-10-14 실측(task 0.2). 사용자가 내장 브라우저에서 이용 의향 확인을 직접 통과한 뒤 기사 1건을 열어 DOM을 읽었다. 구조는 합성 fixture로 옮겼다: `apps/extension/src/adapters/__fixtures__/nhk-easy-article.html`, `nhk-easy-gate.html`.
+
+| 항목 | 값 |
+|---|---|
+| 목록 페이지 | `https://news.web.nhk/news/easy/` |
+| 기사 URL | `https://news.web.nhk/news/easy/{id}/{id}.html`. `link[rel=canonical]`도 같은 값 |
+| 기사 ID | `20261014de59131` 형식(날짜 8자리 + 영문 + 숫자). nhkeasier 코드의 `ne…` 형식과 다르다. `body#news{YYYYMMDD}_{id}`에도 들어 있다 |
+| 이용 의향 확인 게이트 | 첫 방문에 "ご利用意向の確認" 화면과 "確認しました" 버튼. 해외 접속 시 텍스트는 볼 수 있고 동영상은 제한될 수 있다는 안내. **사용자가 직접 통과해야 하며 확장이 누르지 않는다** |
+| 렌더링 | 동의 후에는 서버가 본문을 HTML에 포함해 보낸다(SPA 아님) |
+| 제목 | `article.easy-article > h1.article-title`, `<ruby>` 포함 |
+| 본문 | `div#js-article-body.article-body` 안에 `<p>`만 나열, `<p>` 사이에 공백 텍스트 노드 |
+| 후리가나 | `<ruby>漢字<rt>かんじ</rt></ruby>`. `rb`·`rp` 없음 |
+| 색 표시 | 고유명사에 `<span class="colorN|colorL|colorC|…">`. 범례는 "人の名前", "国や県、町、場所などの名前". `color0~4`, `colorB`, `colorF`의 의미는 미확인 |
+| NHK 자체 후리가나 토글 | `a.js-toggle-ruby`(PC·모바일 2개)가 `#easy-wrapper`에 `is-no-ruby`를 붙이고, CSS `#easy-wrapper.is-no-ruby rt { visibility: hidden; }`로 숨긴다. 상태를 저장하지 않는다 |
+| NHK 색 토글 | `#js-toggle-color`가 `.article-body`에 `is-no-color`를 붙인다 |
+| 음성 | 페이지 자체 플레이어 `a.js-open-audio` + `div#js-audio-wrapper.audio-player` |
+| CSP | `<meta>` CSP 없음 (응답 헤더는 미확인) |
 
 구현 규칙:
 
-- 게이트 화면에서는 아무것도 하지 않는다. `MutationObserver`로 본문 루트가 나타날 때까지 기다린다(최대 10초).
-- 셀렉터는 어댑터 한 곳에만 둔다. fixture HTML로 계약 테스트를 만든다(fixture는 실제 기사 대신 합성 문장 사용).
+- 게이트 화면(`.article-body` 없음)에서는 아무것도 하지 않는다. 본문 루트가 나타날 때까지 `MutationObserver`로 최대 10초 기다린다.
+- 분석 대상은 제목(`h1.article-title`)과 본문(`.article-body`) 두 블록이다. 제목을 첫 블록으로 둔다.
+- 셀렉터는 어댑터 한 곳에만 두고, 위 fixture로 계약 테스트를 만든다.
+- 고유명사 색 span(`colorN`·`colorL`·`colorC`)은 토큰 품사 보정 힌트로 쓸 수 있다(Post-MVP).
+- 우리 후리가나 모드(F1)는 NHK 토글과 독립적으로 동작해야 한다. 우리 모드가 `always`인데 사용자가 NHK 버튼을 누르면 `is-no-ruby`가 rt를 숨긴다. 처리 방식은 task 3.3에서 정한다.
 
 ## 3. 기술 스택과 라이선스
 

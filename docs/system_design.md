@@ -59,8 +59,8 @@ sequenceDiagram
 ```json
 {
   "source": "nhk-easy",
-  "externalId": "ne2026101312345",
-  "url": "https://news.web.nhk/news/easy/ne2026101312345/ne2026101312345.html",
+  "externalId": "20990101de00001",
+  "url": "https://news.web.nhk/news/easy/20990101de00001/20990101de00001.html",
   "text": "ICCの裁判官などをした…",
   "contentHash": "sha256:…"
 }
