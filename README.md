@@ -23,7 +23,9 @@ cp .env.example .env        # DATABASE_URL, SERVICE_TOKEN 채우기
 pnpm db:up                  # 개발 DB 생성 + 마이그레이션
 ```
 
-테스트 DB는 `.env.test`(DATABASE_URL만, 예: `…/yomuko_test?sslmode=disable`)를 만든 뒤 `pnpm db:test:schema`로 마이그레이션과 스키마 제약 테스트를 함께 돌린다.
+테스트 DB는 `.env.test`에 `DATABASE_URL`(dbmate용)과 `TEST_DATABASE_URL`(워커 통합 테스트용)을 같은 테스트 DB 주소(예: `…/yomuko_test?sslmode=disable`)로 넣은 뒤 `pnpm db:test:schema`로 마이그레이션과 스키마 제약 테스트를 함께 돌린다.
+
+사전 데이터: `pnpm dict:download`(JMdict 약 10MB) → `pnpm dict:load-jmdict`(개발 DB에 약 22만 항목 적재).
 
 | 명령 | 내용 |
 |---|---|
@@ -33,6 +35,7 @@ pnpm db:up                  # 개발 DB 생성 + 마이그레이션
 | `pnpm --filter @yomuko/extension build:safari` | Safari용 확장 빌드(`.output/safari-mv3`). 앱 래퍼는 [tech_doc §5](docs/tech_doc.md) 참고 |
 | `pnpm worker:test` / `pnpm worker:lint` | Python 워커 테스트 (커버리지 80% 게이트)·ruff 린트·포맷 검사 |
 | `pnpm worker:dev` | 루트 `.env`로 워커 실행 (127.0.0.1:8001) |
+| `pnpm dict:download` / `pnpm dict:load-jmdict` | JMdict 원본 다운로드 / 개발 DB 적재 |
 | `pnpm db:test:schema` | 테스트 DB 마이그레이션 + 스키마 제약 테스트 |
 | `pnpm --filter @yomuko/extension dev` | 확장 개발 모드 (Chrome 자동 실행) |
 | `pnpm --filter @yomuko/web dev` | 웹 개발 서버 |

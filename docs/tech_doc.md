@@ -58,6 +58,20 @@
 | DB | Postgres 16 (로컬 개발은 14도 가능) + dbmate 마이그레이션 | PostgreSQL · MIT | CI는 postgres:16 |
 | 테스트 | pytest, vitest, Playwright | MIT·Apache | |
 
+### JMdict 적재 파이프라인 (task 1.1)
+
+- 원본: EDRDG `JMdict_e.gz`(영어판). `pnpm dict:download` → `services/worker/data/raw/`(git 제외).
+- 파서: `services/worker/src/yomuko_worker/dictionary/jmdict.py`. DTD 내부 부분집합은 파서에 넘기지 않고 엔티티 선언만 태그 설명으로 읽는다. 본문의 엔티티 참조(`&n;`)는 코드(`n`)로 바꿔 넣어 XML 엔티티 확장이 일어나지 않는다. 64KB 청크로 읽고(참조가 경계에서 잘리면 다음 청크로 넘김) `XMLPullParser`로 스트리밍하며 처리한 항목은 버린다.
+- 엄격 모드: 선언되지 않은 엔티티, `ent_seq` 누락·비숫자·중복, CDATA, 닫히지 않은 참조, 루트 없는 파일은 조용히 넘기지 않고 오류로 중단한다. CLI는 버전 주석이 없는 파일도 거부한다. 중단 시 DB 변경은 모두 롤백된다.
+- 규칙: `pos`가 없는 sense는 앞 sense의 `pos`를 따른다(영어 gloss가 없어 버린 sense도 상속 순서에 포함). 영어가 아닌 gloss와 영어 gloss가 없는 sense는 버린다. gloss 종류(`g_type`: expl, lit, fig, tm)는 `en_types`로 `en`과 나란히 보관한다. `ke_pri`·`re_pri`를 합쳐 `priority`로, 그중 가장 작은 `nfXX`를 `nf_rank`로 둔다(nf01 = 신문 빈도 상위 500단어).
+- 적재: `pnpm dict:load-jmdict`. 임시 테이블에 COPY 후 upsert. 두 가지 해시를 쓴다.
+  - `source_hash`(원문 전체): 같으면 그 행을 다시 쓰지 않는다. `source_ver`는 "마지막으로 바뀐 판"이 된다.
+  - `en_hash`(영어 뜻과 종류만, `v1:` 접두사): 같으면 품사·참조 같은 메타데이터만 갱신하고 한국어 뜻을 sense 순서대로 이어 붙인다. 다르면 기존 번역을 `dict_entry_ko_history`에 보관하고 `ko`를 비운 뒤 `pending`으로 되돌린다. 검수본(`reviewed`) 초기화는 따로 센다.
+  - 원본에서 사라진 항목은 지우지 않고 수만 센다. 적재마다 `dict_source_load`에 결과를 남긴다.
+- 실측 (2026-10-14판): 항목 218,909개(가나 전용 41,267), 파싱 약 8초·메모리 약 30MB, 전체 적재 약 20~26초. 변경 없는 재적재는 "변경 0"이고 테이블이 커지지 않는다.
+- 다른 선택지: `scriptin/jmdict-simplified`(JSON, CC BY-SA 4.0)는 파싱이 필요 없지만 빈도 태그가 "common" 여부 하나로 줄어든다. 파일럿 표본(nf01~02, 993개) 선정과 후보 정렬에 `nfXX`가 필요해서 원본 XML을 쓴다.
+- 미처리: `re_restr`(읽기가 특정 표기에만 해당), `re_nokanji`, `lsource`, `ant`는 아직 저장하지 않는다. JMdict에서 사라진 항목은 지우지 않고 남는다.
+
 ### 데이터 라이선스와 고지 의무
 
 | 데이터 | 라이선스 | 의무 |

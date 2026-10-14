@@ -15,10 +15,12 @@
     "db:new": "dbmate -d infra/migrations new",
     "db:test:up": "dbmate --env-file .env.test -d infra/migrations --no-dump-schema up",
     "typecheck": "pnpm -r --if-present typecheck",
-    "worker:test": "uv --directory services/worker run pytest --cov",
+    "worker:test": "uv --directory services/worker run $([ -f .env.test ] && echo --env-file ../../.env.test) pytest --cov",
     "worker:lint": "uv --directory services/worker run ruff check . && uv --directory services/worker run ruff format --check .",
     "worker:dev": "uv --directory services/worker run --env-file ../../.env yomuko-worker",
-    "db:test:schema": "dbmate --env-file .env.test -d infra/migrations --no-dump-schema up && node --env-file=.env.test -e \"require('child_process').execFileSync('psql',[process.env.DATABASE_URL,'-q','-v','ON_ERROR_STOP=1','-o','/dev/null','-f','infra/tests/schema_test.sql'],{stdio:'inherit'})\""
+    "db:test:schema": "dbmate --env-file .env.test -d infra/migrations --no-dump-schema up && node --env-file=.env.test -e \"require('child_process').execFileSync('psql',[process.env.DATABASE_URL,'-q','-v','ON_ERROR_STOP=1','-o','/dev/null','-f','infra/tests/schema_test.sql'],{stdio:'inherit'})\"",
+    "dict:download": "mkdir -p services/worker/data/raw && curl -fsSL -o services/worker/data/raw/JMdict_e.gz https://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz",
+    "dict:load-jmdict": "uv --directory services/worker run --env-file ../../.env yomuko-dict load-jmdict data/raw/JMdict_e.gz"
   },
   "devDependencies": {
     "dbmate": "^2.36.0"

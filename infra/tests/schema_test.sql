@@ -26,8 +26,8 @@ $$ LANGUAGE plpgsql;
 INSERT INTO app_user (id, email) VALUES
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
   ('00000000-0000-0000-0000-00000000000b', 'b@example.com');
-INSERT INTO dict_entry (id, headwords, readings, senses, source_ver)
-  VALUES (1423760, '{地区}', '{ちく}', '[]', 'test');
+INSERT INTO dict_entry (id, headwords, readings, senses, source_ver, en_hash)
+  VALUES (1423760, '{地区}', '{ちく}', '[]', 'test', 'h');
 INSERT INTO vocab_item (id, user_id, lemma, reading, dict_id, meaning_ko) VALUES
   ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', '地区', 'ちく', 1423760, '지구');
 INSERT INTO review_card (vocab_id, user_id, due, stability, difficulty, reps, lapses, state)
@@ -56,6 +56,7 @@ SELECT pg_temp.expect_error($$INSERT INTO vocab_item (id, user_id, lemma, readin
 -- 값 범위 CHECK
 SELECT pg_temp.expect_error($$UPDATE review_card SET state = 42$$, '23514', 'review_card.state range');
 SELECT pg_temp.expect_error($$UPDATE review_card SET reps = -1$$, '23514', 'review_card.reps >= 0');
+SELECT pg_temp.expect_error($$UPDATE dict_entry SET nf_rank = 49$$, '23514', 'dict_entry.nf_rank range');
 SELECT pg_temp.expect_error($$INSERT INTO hanja_reading VALUES ('地区', '{지구}')$$, '23514', 'hanja_reading single char');
 SELECT pg_temp.expect_error($$UPDATE article_analysis SET gloss_status = 'ready'$$, '23514', 'ready requires gloss');
 SELECT pg_temp.expect_error($$UPDATE article_analysis SET gloss_status = 'disabled'$$, '23514', 'disabled is not stored');

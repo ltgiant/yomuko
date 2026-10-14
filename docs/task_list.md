@@ -13,8 +13,9 @@
 
 ## Phase 1 — 사전 데이터 (1주)
 
-- [ ] **1.1 JMdict XML 파서 → `dict_entry` 적재**
-  - 테스트: 샘플 XML 10항목 골든 비교, 엔티티(`&n;` 등) 품사 변환.
+- [x] **1.1 JMdict XML 파서 → `dict_entry` 적재**
+  - 테스트: 합성 샘플 XML로 파싱 규칙(엔티티 → 태그 코드, pos 상속, 비영어 gloss 제외, 빈도 순위), DB 통합 테스트로 upsert 시 번역 보존·초기화.
+  - 결과: 218,909개 적재, [tech_doc.md](tech_doc.md) §3 JMdict 적재 파이프라인.
 - [ ] **1.2 Unihan `kHangul` → `hanja_reading` 적재**
   - 테스트: 地→지, 区→구, 다음(多音) 한자 배열 보존.
 - [ ] **1.3 JMdict-ko 파일럿** *(사용자 검수 필요)*: 빈도 상위 1,000항목을 Opus 5.5로 번역한다. 같은 표본을 Sonnet 5.5, Haiku 5.5로도 번역해 비교표를 만든다.

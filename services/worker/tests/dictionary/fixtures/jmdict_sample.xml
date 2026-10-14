@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- JMdict 형식을 본뜬 합성 샘플. 실제 JMdict 항목이 아니다. -->
+<!DOCTYPE JMdict [
+<!ELEMENT JMdict (entry*)>
+<!ENTITY n "noun (common) (futsuumeishi)">
+<!ENTITY v5r "Godan verb with 'ru' ending">
+<!ENTITY vi "intransitive verb">
+<!ENTITY uk "word usually written using kana alone">
+<!ENTITY comp "computing">
+<!ENTITY exp "expressions (phrases, clauses, etc.)">
+]>
+<!-- JMdict created: 2099-01-01 -->
+<JMdict>
+<entry>
+<ent_seq>9000001</ent_seq>
+<k_ele>
+<keb>地区</keb>
+<ke_pri>news1</ke_pri>
+<ke_pri>nf05</ke_pri>
+</k_ele>
+<r_ele>
+<reb>ちく</reb>
+<re_pri>news1</re_pri>
+<re_pri>nf03</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>district</gloss>
+<gloss>section</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000002</ent_seq>
+<k_ele>
+<keb>始まる</keb>
+<ke_pri>ichi1</ke_pri>
+<ke_pri>nf02</ke_pri>
+</k_ele>
+<k_ele>
+<keb>始る</keb>
+</k_ele>
+<r_ele>
+<reb>はじまる</reb>
+<re_pri>ichi1</re_pri>
+<re_pri>nf02</re_pri>
+</r_ele>
+<sense>
+<pos>&v5r;</pos>
+<pos>&vi;</pos>
+<gloss>to begin</gloss>
+<gloss>to start</gloss>
+</sense>
+<sense>
+<gloss>to date (from)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000003</ent_seq>
+<r_ele>
+<reb>スマートフォン</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<field>&comp;</field>
+<gloss>smartphone</gloss>
+<gloss xml:lang="ger">Smartphone</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000004</ent_seq>
+<k_ele>
+<keb>為る</keb>
+</k_ele>
+<r_ele>
+<reb>する</reb>
+<re_pri>spec1</re_pri>
+</r_ele>
+<sense>
+<pos>&exp;</pos>
+<misc>&uk;</misc>
+<s_inf>informal sample note</s_inf>
+<gloss g_type="expl">Q&amp;A sample gloss</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9000005</ent_seq>
+<r_ele>
+<reb>テスト</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>first sample</gloss>
+</sense>
+<sense>
+<pos>&vi;</pos>
+<gloss xml:lang="ger">nur Deutsch</gloss>
+</sense>
+<sense>
+<gloss g_type="lit">third sample</gloss>
+</sense>
+</entry>
+</JMdict>

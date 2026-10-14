@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from yomuko_worker.config import Settings
+from yomuko_worker.config import DatabaseSettings, Settings, load_or_exit
 
 VALID_TOKEN = "x" * 32
 DSN_WITH_PASSWORD = "postgresql://app:S3cretPw@db.internal:5432/yomuko"
@@ -55,3 +55,21 @@ def test_validation_errors_do_not_echo_secret_input() -> None:
     message = str(exc.value)
     assert near_miss_token not in message
     assert "S3cretPw" not in message
+
+
+def test_load_or_exit_returns_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://localhost/yomuko_dev")
+    assert load_or_exit(DatabaseSettings).database_url.get_secret_value().endswith("/yomuko_dev")
+
+
+def test_load_or_exit_logs_fields_without_values_and_exits(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "mysql://app:S3cretPw@db/yomuko")
+
+    with pytest.raises(SystemExit) as exc:
+        load_or_exit(DatabaseSettings)
+
+    assert exc.value.code == 1
+    assert "database_url" in caplog.text
+    assert "S3cretPw" not in caplog.text
