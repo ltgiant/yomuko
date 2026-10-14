@@ -93,6 +93,16 @@
 
 2026-10-14 사용자 결정: **Opus 5.5는 쓰지 않는다. JMdict-ko는 Haiku 5.5로 만든다** (파일럿 결과, 아래 §4.4).
 
+### 4.5 JMdict-ko 전체 생성 파이프라인 (task 1.4)
+
+코드: `services/worker/src/yomuko_worker/dictionary/jmdict_ko.py`, 명령: `pnpm dict:ko-submit [--limit N]` → `pnpm dict:ko-status` → `pnpm dict:ko-collect [--wait]`.
+
+- 상태: `dict_entry.ko_status`가 `pending → queued → done`(검수 후 `reviewed`). 실패하면 `pending`으로 돌아가 다음 제출에 다시 들어간다.
+- 제출: `pending` 항목을 신문 빈도순으로 골라, 모든 sense가 규칙 숨김인 항목은 API 없이 `done`. 나머지는 50항목씩 요청 하나로 묶어 Message Batch 하나로 제출한다(최대 10만 요청). 제출 전에 항목 1개로 동기 사전 점검을 한다.
+- 기록: `dict_translation_batch`에 배치 ID, 모델·effort·프롬프트 해시, `custom_id → [[entry_id, en_hash], …]`, 사용량, 배치 할인(50%)을 반영한 비용을 남긴다. 중간에 끊겨도 `ko-collect`로 이어서 수거한다(결과는 29일 보관).
+- 수거: 파일럿과 같은 검증(`parse_translations`). 통과한 항목은 sense마다 `ko` 또는 `hidden`(사유)을 쓰고 `done`. 제출 뒤 JMdict 재적재로 `en_hash`가 바뀐 항목은 쓰지 않는다.
+- 사전 재적재와의 관계: 로더는 `source_hash`나 `en_hash`가 바뀐 행만 갱신하고, `en_hash`가 바뀐 `done`·`reviewed` 행은 번역을 `dict_entry_ko_history`에 보관한 뒤 `pending`으로 되돌린다. 해시 방식이 바뀌면(v1 → v2) 원문이 같아도 갱신한다.
+
 ### 4.4 JMdict-ko 파일럿 결과 (2026-10-14, 실행 `20261014T132815Z`)
 
 신문 빈도 상위 993항목(1,840 sense), sense별 학습자 필요 여부 판단 + 번역, effort `medium`.

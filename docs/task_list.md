@@ -21,6 +21,7 @@
 - [x] **1.3 JMdict-ko 파일럿** *(사용자 검수 필요)*: 신문 빈도 상위 993항목(nf01~02)을 Sonnet 5.5와 Haiku 5.5로 번역해 비교한다. Opus 5.5는 제외(사용자 결정). `pnpm dict:pilot-ko` → `services/worker/data/pilot/<실행 시각>/review.html`(모델 이름을 가린 무작위 100개). sense마다 학습자 필요 여부를 먼저 판단해 불필요한 sense는 숨김 표시(규칙 + 모델, [tech_doc.md](tech_doc.md) §4.3).
   - 완료 기준: 사용자가 표본 100개를 검수하고, 프롬프트와 모델을 확정한다.
 - [ ] **1.4 전체 배치 번역**: Batches API, `custom_id` 매칭, sense 개수 검증, 실패분 재요청, 진행률 로그.
+  - 구현 완료: `pnpm dict:ko-submit / ko-status / ko-collect` ([tech_doc.md](tech_doc.md) §4.5). 모델 Haiku 5.5, effort medium.
   - 완료 기준: `ko_status = done` 비율 99% 이상.
 - [ ] **1.5 라이선스 고지**: EDRDG, Unicode, Sudachi 고지문. JMdict-ko 공개 방식(CC BY-SA 4.0) 결정.
   - 완료: [NOTICE.md](../NOTICE.md), Unicode 고지 전문(`licenses/`), 웹 `/credits` 페이지, JMdict-ko는 CC BY-SA 4.0으로 제공.
