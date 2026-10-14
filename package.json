@@ -21,6 +21,8 @@
     "db:test:schema": "dbmate --env-file .env.test -d infra/migrations --no-dump-schema up && node --env-file=.env.test -e \"require('child_process').execFileSync('psql',[process.env.DATABASE_URL,'-q','-v','ON_ERROR_STOP=1','-o','/dev/null','-f','infra/tests/schema_test.sql'],{stdio:'inherit'})\"",
     "dict:download": "mkdir -p services/worker/data/raw && curl -fsSL -o services/worker/data/raw/JMdict_e.gz https://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz",
     "dict:load-jmdict": "uv --directory services/worker run --env-file ../../.env yomuko-dict load-jmdict data/raw/JMdict_e.gz",
+    "dict:download-unihan": "mkdir -p services/worker/data/raw && curl -fsSL -o services/worker/data/raw/Unihan.zip https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip",
+    "dict:load-unihan": "uv --directory services/worker run --env-file ../../.env yomuko-dict load-unihan data/raw/Unihan.zip",
     "dict:pilot-ko": "uv --directory services/worker run --env-file ../../.env yomuko-dict pilot-ko",
     "dict:pilot-review": "uv --directory services/worker run --env-file ../../.env yomuko-dict pilot-review"
   },

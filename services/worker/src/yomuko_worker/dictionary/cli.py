@@ -1,6 +1,7 @@
 """사전 데이터 배치 명령.
 
 - `yomuko-dict load-jmdict <JMdict_e.gz>`: JMdict를 dict_entry에 적재
+- `yomuko-dict load-unihan <Unihan.zip>`: Unihan 한자 읽기(kHangul)를 hanja_reading에 적재
 - `yomuko-dict pilot-ko`: 빈도 상위 항목을 모델별로 한국어화하고 비교 검수 페이지를 만든다
   (DB에는 쓰지 않음)
 """
@@ -10,9 +11,11 @@ import functools
 import json
 import logging
 import sys
+import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
 
 import anthropic
 import psycopg
@@ -20,6 +23,7 @@ import psycopg
 from yomuko_worker.config import DatabaseSettings, load_or_exit
 from yomuko_worker.dictionary.jmdict import read_jmdict
 from yomuko_worker.dictionary.load import LoadStats, upsert_entries
+from yomuko_worker.dictionary.load_hanja import HanjaLoadStats, upsert_hanja
 from yomuko_worker.dictionary.pilot import (
     load_pilot_result,
     open_pilot_writer,
@@ -35,6 +39,7 @@ from yomuko_worker.dictionary.translate import (
     run_pilot,
     translate_batch,
 )
+from yomuko_worker.dictionary.unihan import read_unihan
 
 logger = logging.getLogger("yomuko_worker.dictionary")
 
@@ -54,6 +59,8 @@ def main(argv: list[str] | None = None) -> None:
     dsn = settings.database_url.get_secret_value()
     if args.command == "load-jmdict":
         _load_jmdict_command(args.path, dsn)
+    elif args.command == "load-unihan":
+        _load_unihan_command(args.path, dsn)
     elif args.command == "pilot-review":
         _pilot_review_command(args.run_dir, dsn)
     else:
@@ -66,6 +73,11 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
     load = commands.add_parser("load-jmdict", help="JMdict XML(.xml 또는 .gz)을 dict_entry에 적재")
     load.add_argument("path", type=Path)
+
+    unihan = commands.add_parser(
+        "load-unihan", help="Unihan.zip의 한자 한국어 읽기(kHangul)를 hanja_reading에 적재"
+    )
+    unihan.add_argument("path", type=Path)
 
     pilot = commands.add_parser(
         "pilot-ko", help="빈도 상위 항목 한국어화 모델 비교 (DB에 쓰지 않음)"
@@ -130,6 +142,40 @@ def _load_jmdict(path: Path, dsn: str) -> tuple[LoadStats, str]:
             _fail("JMdict 버전 주석(<!-- JMdict created: … -->)이 없습니다: %s", path)
         with psycopg.connect(dsn) as conn:
             stats = upsert_entries(conn, entries, source_ver=meta.version)
+            conn.commit()
+    return stats, meta.version
+
+
+# load-unihan -----------------------------------------------------------------
+
+
+def _load_unihan_command(path: Path, dsn: str) -> None:
+    if not path.is_file():
+        _fail("파일이 없습니다: %s", path)
+    try:
+        stats, version = _load_unihan(path, dsn)
+    except psycopg.Error as exc:
+        # libpq 오류 메시지에 연결 문자열 일부가 섞일 수 있어 종류만 남긴다
+        _fail("DB 오류로 적재하지 못했습니다 (%s). 변경 사항은 롤백했습니다", type(exc).__name__)
+    except (ValueError, EOFError, BadZipFile, zlib.error, OSError) as exc:
+        _fail("Unihan을 읽지 못했습니다: %s. 변경 사항은 롤백했습니다", exc)
+    logger.info(
+        "%s 적재: 전체 %d(이형자에서 빌림 %d), 신규 %d, 변경 %d, 원본에서 사라짐 %d",
+        version,
+        stats.total,
+        stats.from_variants,
+        stats.inserted,
+        stats.updated,
+        stats.stale,
+    )
+
+
+def _load_unihan(path: Path, dsn: str) -> tuple[HanjaLoadStats, str]:
+    with read_unihan(path) as (meta, rows):
+        if meta.version is None:
+            _fail("Unihan 버전 머리말(# Date:, # Unicode Version)이 없습니다: %s", path)
+        with psycopg.connect(dsn) as conn:
+            stats = upsert_hanja(conn, rows, source_ver=meta.version)
             conn.commit()
     return stats, meta.version
 
