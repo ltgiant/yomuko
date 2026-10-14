@@ -76,9 +76,11 @@
 
 | 데이터 | 라이선스 | 의무 |
 |---|---|---|
-| JMdict (EDRDG) | CC BY-SA 4.0 | 출처 표기. **JMdict-ko(한국어화 결과)도 CC BY-SA 4.0으로 공개해야 함** |
-| Unihan `kHangul` | Unicode License v3 | 고지문 포함 |
-| SudachiDict | Apache-2.0 (확인 필요) | 고지문 포함 |
+| JMdict (EDRDG) | CC BY-SA 4.0 + [EDRDG Licence](https://www.edrdg.org/edrdg/licence.html) | 사전 데이터를 보여주는 화면마다 짧은 출처 표시(확장 팝업 하단, 웹 단어장), 메뉴에서 들어가는 출처 화면(웹 `/credits`). **사전 서버는 최소 월 1회 최신판으로 갱신.** JMdict-ko(파생 데이터)는 CC BY-SA 4.0으로 제공 |
+| Unihan `kHangul` | Unicode License V3 | 저작권·허가 고지 전문 포함 ([licenses/UNICODE-LICENSE-V3.txt](../licenses/UNICODE-LICENSE-V3.txt)), Unicode 이름을 홍보에 쓰지 않음 |
+| SudachiDict | 확인 중 (task 2.1) | 고지문 포함 |
+
+고지 모음: 저장소 루트 [NOTICE.md](../NOTICE.md), 웹 [/credits](../apps/web/src/app/credits/page.tsx).
 
 참고만 하고 코드를 가져오지 않는 것:
 

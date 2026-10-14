@@ -52,6 +52,10 @@ packages/contracts 공통 API 타입 (응답 봉투 등)
 infra/migrations   dbmate SQL 마이그레이션
 ```
 
+## 라이선스·출처
+
+사용하는 사전·문자 데이터와 고지 의무는 [NOTICE.md](NOTICE.md)에 있다. 요약: JMdict(EDRDG, CC BY-SA 4.0, 월 1회 갱신·화면별 출처 표시), JMdict-ko(파생 데이터, CC BY-SA 4.0), Unihan(Unicode License V3).
+
 ## 문서
 
 - [PRD](docs/PRD.md): 목표, 사용자, 기능 명세(F1~F6), 리스크

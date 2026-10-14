@@ -23,6 +23,8 @@
 - [ ] **1.4 전체 배치 번역**: Batches API, `custom_id` 매칭, sense 개수 검증, 실패분 재요청, 진행률 로그.
   - 완료 기준: `ko_status = done` 비율 99% 이상.
 - [ ] **1.5 라이선스 고지**: EDRDG, Unicode, Sudachi 고지문. JMdict-ko 공개 방식(CC BY-SA 4.0) 결정.
+  - 완료: [NOTICE.md](../NOTICE.md), Unicode 고지 전문(`licenses/`), 웹 `/credits` 페이지, JMdict-ko는 CC BY-SA 4.0으로 제공.
+  - 남음: SudachiDict 라이선스 확인(2.1과 함께), 확장 팝업 하단 출처 표시(3.5).
 
 ## Phase 2 — 분석 워커 (1주)
 
@@ -42,7 +44,7 @@
 - [ ] **3.4 커서 → 토큰 hit-test**: `caretPositionFromPoint` → `caretRangeFromPoint` 폴백, 이진 탐색, CSS Custom Highlight(기능 감지 후 오버레이 박스 폴백).
 - [ ] **3.4a Safari 조기 점검** *(사용자 확인 필요)*: `build:safari` → `xcrun safari-web-extension-packager` → 맥 Safari에서 fixture 페이지와 실제 NHK 기사로 후리가나 토글·hit-test·하이라이트를 확인한다.
   - 완료 기준: Safari에서 3.3·3.4 동작이 Chrome과 같다. 차이가 있으면 3.5 전에 고친다.
-- [ ] **3.5 팝업 (F2)**: Shadow DOM, 한자음·사전 뜻·문맥 뜻·구성 단어, 생성 중 상태, `Esc`.
+- [ ] **3.5 팝업 (F2)**: Shadow DOM, 한자음·사전 뜻·문맥 뜻·구성 단어, 생성 중 상태, `Esc`. 하단에 JMdict 출처 표시(EDRDG 조건).
 - [ ] **3.6 번역 토글 (F3)**: 문단 뒤 블록 삽입·제거, 문장 하이라이트 연동.
 - [ ] **3.7 service worker**: API 클라이언트, gloss 폴링(2초, 최대 60초), 단어 저장 오프라인 큐.
 
@@ -60,6 +62,7 @@
 - [ ] **5.2 보안 리뷰**: security-reviewer 에이전트로 인증, 토큰, 입력 검증, 시크릿 처리를 점검.
 - [ ] **5.3 LLM 풀이 품질 평가**: 기사 20건 표본 수동 평가(오역률, 다의어 해소). 기준 미달이면 프롬프트를 수정.
 - [ ] **5.4 비공개 배포**: Chrome Web Store unlisted, 지인 베타 5~10명. Safari는 로컬 Xcode 빌드로 본인 사용.
+- [ ] **5.6 사전 월간 갱신 자동화**: EDRDG 조건(사전 서버는 최소 월 1회 최신판). 매월 `dict:download` → `dict:load-jmdict` → 영어 뜻이 바뀐 항목만 재번역. 스케줄러는 배포 환경 확정 후 정함.
 - [ ] **5.5 공개 결정**: 0.1 법률 검토 결과에 따라 ADR-4 캐시 정책을 확정하고 공개 여부를 결정.
 
 ## 사용자 결정이 필요한 항목

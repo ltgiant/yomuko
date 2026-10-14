@@ -6,6 +6,9 @@ export default function Home() {
         NHK やさしいことばニュース 기사 위에서 후리가나, 한국어 단어 풀이, 번역을 보여주는 브라우저 확장입니다.
       </p>
       <p className="text-sm text-zinc-500">단어장과 복습 화면은 준비 중입니다.</p>
+      <a className="text-sm underline" href="/credits">
+        데이터 출처
+      </a>
     </main>
   );
 }
