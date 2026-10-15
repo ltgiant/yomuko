@@ -157,11 +157,16 @@ sequenceDiagram
 
 ## 5. 토큰화 규칙 (워커)
 
-1. SudachiPy `SplitMode.C`로 토큰화한다. 길이 2자 이상 한자 복합어에는 `SplitMode.A` 하위 분할을 `parts`로 붙인다.
-2. `reading`은 Sudachi `reading_form()`(가타카나)을 히라가나로 바꾼다. 가타카나 외래어는 그대로 둔다.
+코드: `services/worker/src/yomuko_worker/analysis/tokenize.py` (`tokenize`, `split_sentences`, `utf16_offsets`, `warm_up`).
+
+1. SudachiPy `SplitMode.C`로 토큰화한다. 2자 이상이 모두 한자인 복합어에는 `SplitMode.A`가 둘 이상으로 나눈 경우에 한해 하위 단위를 `parts`로 붙인다(`start`·`end`·`surface`·`lemma`·`reading`, 오프셋은 본문 전체 기준).
+2. `reading`은 Sudachi `reading_form()`(가타카나)을 히라가나로 바꾼다. 표층형이 가타카나인 외래어는 그대로 둔다. 기호(補助記号)와 숫자로만 된 수사의 `reading`은 표층형 그대로다.
 3. 사전 조인: (원형 ∈ headwords) AND (읽기 ∈ readings) 우선. 없으면 원형만 일치하는 항목, 그래도 없으면 읽기만 일치하는 항목 순으로 최대 3개.
 4. 한자음: 토큰 표층형의 각 CJK 한자에 대해 `hanja_reading` 조회.
-5. 문장 분할: `。！？` 와 `\n` 기준. 괄호 안의 `。`는 분할하지 않는다.
+5. 문장 분할: `。！？ !?`와 줄바꿈 기준. 괄호(`「」『』（）()`) 안의 종결 기호는 나누지 않고, 줄바꿈은 괄호 깊이를 초기화한다. 연달아 오는 종결 기호와 바로 뒤의 닫는 기호·이체자 선택자는 같은 문장에 둔다. 토큰이 속한 문장은 `start`가 들어 있는 문장이다(Sudachi가 기호를 합쳐 경계를 걸치는 드문 경우가 있다).
+6. Sudachi 입력 한도(원문 49,149바이트, 정규화 후 65,535바이트) 때문에 긴 본문은 줄바꿈·문장 끝에서 나눠 분석한다. 조각 크기는 원문과 정규화본 중 큰 쪽으로 재고, 그래도 실패하면 조각을 더 잘게 나누며, 끝내 실패하면 `ValueError`를 낸다.
+7. 제어 문자, U+2028/2029, 보이지 않는 서식 문자(ZWSP 등)는 길이를 유지한 채 공백으로 바꿔 분석하고 토큰에서 뺀다. 짝 없는 서로게이트는 U+FFFD로 바꾼다. 워커의 SHA-256 계산(§7)은 이런 텍스트를 먼저 거부하거나 정리해야 한다.
+8. 실행: Dictionary는 프로세스에 하나, Tokenizer는 스레드마다 만든다(Sudachi Tokenizer는 동시 사용 불가). 큰 입력을 본 Tokenizer는 약 9MB를 쥐므로 2.3에서는 2~4개 스레드의 전용 executor에서 호출하고, 시작 시 `warm_up()`을 부른다. 345자 기사 약 1.1ms, 2만 자 약 70ms.
 
 ## 6. LLM 풀이 잡
 

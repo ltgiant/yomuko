@@ -31,7 +31,9 @@
 
 ## Phase 2 — 분석 워커 (1주)
 
-- [ ] **2.1 토큰화**: Sudachi Mode C + Mode A `parts`, 히라가나 읽기, UTF-16 오프셋.
+- [x] **2.1 토큰화**: Sudachi Mode C + Mode A `parts`, 히라가나 읽기, UTF-16 오프셋.
+  - 완료: `analysis/tokenize.py`, 골든·속성 테스트(이모지, 𠮟, 정규화로 길어지는 문자, 제어 문자, 「」 안의 。), [system_design.md](system_design.md) §5.
+  - 2.3으로 넘김: 전용 executor(2~4 스레드)와 시작 시 `warm_up()`, 해시 계산 전 짝 없는 서로게이트 처리, 분석 캐시에 사전 버전 기록 검토.
   - 테스트: 골든 텍스트 5종(이모지, 전각 기호, 숫자, 가타카나 외래어 포함).
 - [ ] **2.2 사전·한자음 조인**: 원형+읽기 → 원형 → 읽기 순, 최대 3개.
 - [ ] **2.3 `/internal/analyze` + 캐시**: 같은 (source, externalId, hash)에 동시 요청이 와도 분석은 1회만 한다.

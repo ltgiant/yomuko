@@ -53,7 +53,7 @@
 | 입력 검증 | zod / pydantic | MIT | |
 | SRS | `ts-fsrs` | MIT | ★816, 2026-10 활동 |
 | 워커 | Python 3.13, FastAPI, uv | MIT 등 | |
-| 형태소 분석 | SudachiPy 0.7.0 (`sudachi.rs`) + SudachiDict core 20260723.1 | Apache-2.0 / Apache-2.0 (UniDic BSD-3, NEologd Apache-2.0 포함) | LEGAL 문서로 확인함(task 2.1). 사전 wheel 77MB(압축 해제 202MB) |
+| 형태소 분석 | SudachiPy 0.7.0 (`sudachi.rs`) + SudachiDict core 20260723.1 | Apache-2.0 / Apache-2.0 (UniDic BSD-3, NEologd Apache-2.0 포함) | LEGAL 문서로 확인함(task 2.1). 사전 wheel 77MB(압축 해제 202MB). sudachidict-core는 `==`로 고정(릴리스마다 토큰화가 달라짐), sudachipy는 `<0.8` |
 | LLM | Anthropic Python SDK | MIT | §4 |
 | DB | Postgres 16 (로컬 개발은 14도 가능) + dbmate 마이그레이션 | PostgreSQL · MIT | CI는 postgres:16 |
 | 테스트 | pytest, vitest, Playwright | MIT·Apache | |
