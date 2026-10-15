@@ -46,6 +46,8 @@ sequenceDiagram
 
 ## 3. API 계약
 
+타입의 원천은 워커의 `services/worker/src/yomuko_worker/contracts.py`(pydantic)다. `pnpm contracts:generate`가 JSON Schema(`packages/contracts/schema/contracts.schema.json`)와 TypeScript 타입(`packages/contracts/src/generated/contracts.ts`)을 만들고, 확장·웹은 `@yomuko/contracts`에서 가져다 쓴다. CI는 스키마와 생성 타입이 모델과 같은지 확인한다.
+
 모든 응답은 공통 봉투를 쓴다.
 
 ```json

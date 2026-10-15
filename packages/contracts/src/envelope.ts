@@ -1,9 +1,7 @@
+import type { ApiError } from './generated/contracts';
+
 export type ApiMeta = Record<string, unknown>;
 
-export interface ApiError {
-  code: string;
-  message: string;
-}
 
 export interface ApiSuccess<T> {
   success: true;

@@ -43,6 +43,7 @@ pnpm db:up                  # 개발 DB 생성 + 마이그레이션
 | `pnpm --filter @yomuko/extension dev` | 확장 개발 모드 (Chrome 자동 실행) |
 | `pnpm --filter @yomuko/web dev` | 웹 개발 서버 |
 | `pnpm db:new <이름>` | 새 마이그레이션 파일 |
+| `pnpm contracts:generate` | 워커 계약 모델 → JSON Schema → `@yomuko/contracts` TS 타입 |
 
 ## 구조
 

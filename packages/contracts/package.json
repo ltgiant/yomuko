@@ -9,10 +9,12 @@
   "scripts": {
     "lint": "tsc --noEmit",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "generate": "node scripts/generate.mjs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "catalog:",
+    "json-schema-to-typescript": "^16.0.0",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

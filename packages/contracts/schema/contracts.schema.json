@@ -1,0 +1,464 @@
+{
+  "$defs": {
+    "Analysis": {
+      "additionalProperties": false,
+      "properties": {
+        "analysisId": {
+          "type": "string"
+        },
+        "dict": {
+          "additionalProperties": {
+            "$ref": "#/$defs/DictEntry"
+          },
+          "description": "사전 항목 ID → 항목",
+          "type": "object"
+        },
+        "gloss": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Gloss"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "glossStatus": {
+          "enum": [
+            "pending",
+            "ready",
+            "failed",
+            "disabled"
+          ],
+          "type": "string"
+        },
+        "sentences": {
+          "items": {
+            "$ref": "#/$defs/Sentence"
+          },
+          "type": "array"
+        },
+        "tokens": {
+          "items": {
+            "$ref": "#/$defs/Token"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "analysisId",
+        "tokens",
+        "sentences",
+        "dict",
+        "gloss",
+        "glossStatus"
+      ],
+      "title": "Analysis",
+      "type": "object"
+    },
+    "AnalyzeRequest": {
+      "additionalProperties": false,
+      "description": "확장 → BFF 기사 분석 요청.",
+      "properties": {
+        "contentHash": {
+          "description": "sha256:<64자리 16진수>",
+          "maxLength": 71,
+          "type": "string"
+        },
+        "externalId": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 32,
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 2048,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "externalId",
+        "url",
+        "text",
+        "contentHash"
+      ],
+      "title": "AnalyzeRequest",
+      "type": "object"
+    },
+    "ApiError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ApiError",
+      "type": "object"
+    },
+    "DictEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "headwords": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "readings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "senses": {
+          "items": {
+            "$ref": "#/$defs/DictSense"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "headwords",
+        "readings",
+        "senses"
+      ],
+      "title": "DictEntry",
+      "type": "object"
+    },
+    "DictSense": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ko": {
+          "description": "번역 전이면 비어 있다. 화면은 영어로 대신 보여준다",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pos": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "pos",
+        "en",
+        "ko"
+      ],
+      "title": "DictSense",
+      "type": "object"
+    },
+    "Gloss": {
+      "additionalProperties": false,
+      "description": "기사별 LLM 풀이 (task 2.4). 토큰·문장 번호는 같은 분석의 i·s를 가리킨다.",
+      "properties": {
+        "grammar": {
+          "items": {
+            "$ref": "#/$defs/GlossGrammar"
+          },
+          "type": "array"
+        },
+        "sentences": {
+          "items": {
+            "$ref": "#/$defs/GlossSentence"
+          },
+          "type": "array"
+        },
+        "tokens": {
+          "items": {
+            "$ref": "#/$defs/GlossToken"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tokens",
+        "sentences",
+        "grammar"
+      ],
+      "title": "Gloss",
+      "type": "object"
+    },
+    "GlossGrammar": {
+      "additionalProperties": false,
+      "properties": {
+        "explanationKo": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "s": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "s",
+        "pattern",
+        "explanationKo"
+      ],
+      "title": "GlossGrammar",
+      "type": "object"
+    },
+    "GlossSentence": {
+      "additionalProperties": false,
+      "properties": {
+        "s": {
+          "type": "integer"
+        },
+        "translationKo": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "s",
+        "translationKo"
+      ],
+      "title": "GlossSentence",
+      "type": "object"
+    },
+    "GlossToken": {
+      "additionalProperties": false,
+      "properties": {
+        "i": {
+          "type": "integer"
+        },
+        "meaningKo": {
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "i",
+        "meaningKo"
+      ],
+      "title": "GlossToken",
+      "type": "object"
+    },
+    "Hanja": {
+      "additionalProperties": false,
+      "properties": {
+        "char": {
+          "type": "string"
+        },
+        "ko": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "char",
+        "ko"
+      ],
+      "title": "Hanja",
+      "type": "object"
+    },
+    "Part": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "type": "integer"
+        },
+        "lemma": {
+          "type": "string"
+        },
+        "reading": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer"
+        },
+        "surface": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "surface",
+        "lemma",
+        "reading"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
+    "Sentence": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "type": "integer"
+        },
+        "s": {
+          "type": "integer"
+        },
+        "start": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "s",
+        "start",
+        "end"
+      ],
+      "title": "Sentence",
+      "type": "object"
+    },
+    "Token": {
+      "additionalProperties": false,
+      "description": "오프셋은 UTF-16 코드 유닛(JS 문자열 인덱스)이고 끝은 포함하지 않는다.",
+      "properties": {
+        "dictIds": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "end": {
+          "type": "integer"
+        },
+        "hanja": {
+          "items": {
+            "$ref": "#/$defs/Hanja"
+          },
+          "type": "array"
+        },
+        "i": {
+          "type": "integer"
+        },
+        "lemma": {
+          "type": "string"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "type": "array"
+        },
+        "pos": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reading": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer"
+        },
+        "surface": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "i",
+        "start",
+        "end",
+        "surface",
+        "lemma",
+        "reading",
+        "pos",
+        "dictIds",
+        "hanja",
+        "parts"
+      ],
+      "title": "Token",
+      "type": "object"
+    },
+    "WorkerAnalyzeRequest": {
+      "additionalProperties": false,
+      "description": "BFF → 워커. 로그인 사용자 요청일 때만 gloss를 true로 보낸다 (LLM 비용).",
+      "properties": {
+        "contentHash": {
+          "description": "sha256:<64자리 16진수>",
+          "maxLength": 71,
+          "type": "string"
+        },
+        "externalId": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "gloss": {
+          "default": false,
+          "type": "boolean"
+        },
+        "source": {
+          "maxLength": 32,
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 20000,
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 2048,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "externalId",
+        "url",
+        "text",
+        "contentHash"
+      ],
+      "title": "WorkerAnalyzeRequest",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "analysis": {
+      "$ref": "#/$defs/Analysis"
+    },
+    "analyzeRequest": {
+      "$ref": "#/$defs/AnalyzeRequest"
+    },
+    "apiError": {
+      "$ref": "#/$defs/ApiError"
+    },
+    "gloss": {
+      "$ref": "#/$defs/Gloss"
+    },
+    "workerAnalyzeRequest": {
+      "$ref": "#/$defs/WorkerAnalyzeRequest"
+    }
+  },
+  "title": "YomuKoContracts",
+  "type": "object"
+}

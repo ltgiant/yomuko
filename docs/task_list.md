@@ -42,7 +42,8 @@
   - 리뷰 반영: 키 분할 질의(2만 자 60초 이상 → 0.6초), 순위 개선(lookup-v2), 본문 256KB 제한, URL 엄격 검사, 비로그인 풀이 숨김, DB 타임아웃 → 503, 토큰 경계가 같으면 풀이 유지.
 - [ ] **2.4 LLM 풀이 잡**: Postgres 큐(`SKIP LOCKED`), structured outputs, 인덱스 범위 검증, refusal 처리, 지수 백오프.
   - 테스트: 모의 클라이언트로 성공·스키마 위반·refusal·429. 실제 API로 합성 기사 3건 스모크.
-- [ ] **2.5 OpenAPI → `packages/contracts` TS 타입 생성**
+- [x] **2.5 OpenAPI → `packages/contracts` TS 타입 생성**
+  - 완료: pydantic 계약 모델(`contracts.py`) → JSON Schema → `json-schema-to-typescript`. 워커 API 요청 모델도 같은 모델을 쓴다. 실제 응답이 모델과 같은지 계약 테스트, CI에서 스키마·생성 타입 동기화 검사. LLM 풀이(`Gloss`) 구조도 여기서 정의(2.4가 사용).
 
 ## Phase 3 — 확장 (1.5주)
 

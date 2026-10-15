@@ -9,19 +9,18 @@ import psycopg.errors
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Request, Response
 from fastapi.responses import JSONResponse
 from psycopg_pool import ConnectionPool, PoolTimeout
-from pydantic import BaseModel, ConfigDict, Field
 
 from yomuko_worker.analysis.service import (
-    MAX_URL_LENGTH,
     InvalidRequest,
     get_or_create,
     load,
     to_response,
     validate_request,
 )
-from yomuko_worker.analysis.tokenize import MAX_TEXT_LENGTH, warm_up
+from yomuko_worker.analysis.tokenize import warm_up
 from yomuko_worker.auth import require_service_token
 from yomuko_worker.config import Settings
+from yomuko_worker.contracts import WorkerAnalyzeRequest
 from yomuko_worker.envelope import Envelope, fail, ok
 from yomuko_worker.errors import register_error_handlers
 
@@ -35,20 +34,6 @@ _CONNECTION_OPTIONS = (
 )
 _UNAVAILABLE = (PoolTimeout, psycopg.errors.QueryCanceled, psycopg.errors.LockNotAvailable,
                 psycopg.OperationalError)  # fmt: skip
-
-
-class AnalyzeBody(BaseModel):
-    """BFF → 워커 분석 요청 (docs/system_design.md §3). 모르는 필드는 거부한다."""
-
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
-
-    source: str = Field(max_length=32)
-    external_id: str = Field(alias="externalId", max_length=64)
-    url: str = Field(max_length=MAX_URL_LENGTH)
-    text: str = Field(max_length=MAX_TEXT_LENGTH)
-    content_hash: str = Field(alias="contentHash", max_length=71)
-    # 로그인 사용자 요청일 때만 BFF가 true로 보낸다 (LLM 비용)
-    gloss: bool = False
 
 
 class _BodyTooLarge(Exception):
@@ -164,7 +149,7 @@ def create_app(settings: Settings) -> FastAPI:
         return ok({"pong": True})
 
     @internal.post("/analyze", response_model=None)
-    async def post_analyze(body: AnalyzeBody, request: Request) -> Response:
+    async def post_analyze(body: WorkerAnalyzeRequest, request: Request) -> Response:
         computed_hash = validate_request(
             body.source, body.external_id, body.url, body.text, body.content_hash
         )
