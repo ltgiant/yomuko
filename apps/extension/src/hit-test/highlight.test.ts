@@ -68,6 +68,21 @@ describe('createHighlighter with the CSS Custom Highlight API', () => {
     expect(document.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)).toBeNull();
   });
 
+  it('keeps differently named highlights apart', () => {
+    const registry = stubHighlightApi();
+    const ranges = sampleRanges();
+
+    const word = createHighlighter(document);
+    const sentence = createHighlighter(document, { name: 'yomuko-sentence', color: 'blue' });
+    word.show(ranges);
+    sentence.show(ranges);
+    sentence.destroy();
+
+    expect([...registry.keys()]).toEqual([HIGHLIGHT_NAME]);
+    expect(document.querySelectorAll(`style[${OVERLAY_ATTRIBUTE}]`)).toHaveLength(1);
+    word.destroy();
+  });
+
   it('falls back to overlay boxes when the page blocks our stylesheet', () => {
     stubHighlightApi();
     vi.spyOn(HTMLStyleElement.prototype, 'sheet', 'get').mockReturnValue(null);

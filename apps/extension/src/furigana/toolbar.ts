@@ -18,6 +18,16 @@ button { border: 1px solid transparent; border-radius: 6px; padding: 4px 8px;
   background: transparent; color: #333; font: inherit; cursor: pointer; }
 button[aria-pressed='true'] { background: #1a73e8; color: #fff; }
 .separator { width: 1px; margin: 2px 4px; background: #ddd; }
+button[aria-busy='true']::after { content: ''; display: inline-block; width: 8px; height: 8px;
+  margin-left: 4px; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; vertical-align: -1px; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy='true']::after { animation: none; border-right-color: currentColor; opacity: 0.5; }
+}
+.analysis { align-self: center; padding: 0 6px; color: #555; }
+.analysis[data-state='error'] { color: #b3261e; }
+.analysis button { margin-left: 4px; text-decoration: underline; }
 button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
 .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (prefers-color-scheme: dark) {
@@ -37,8 +47,15 @@ export interface ToolbarToggleOptions {
 
 export interface ToolbarToggle {
   setPressed(pressed: boolean): void;
+  /** 준비 중(번역 생성 등)이면 aria-busy와 스피너로 표시한다 */
+  setBusy(busy: boolean): void;
   remove(): void;
 }
+
+/** 툴바에 보이는 기사 분석 상태 (F2 예외 흐름: 실패하면 오류와 재시도) */
+export type ToolbarStatus =
+  | { state: 'loading' }
+  | { state: 'error'; message: string; onRetry?: () => void };
 
 /**
  * 화면 오른쪽 아래 툴바. 후리가나 컨트롤러가 만들고, 다른 기능(사전 모드 등)은 addToggle로
@@ -49,6 +66,10 @@ export interface FuriganaToolbar {
   readonly root: ShadowRoot;
   setMode(mode: FuriganaMode): void;
   addToggle(options: ToolbarToggleOptions): ToolbarToggle;
+  /** 분석 상태를 보이거나(null이면) 숨긴다 */
+  setStatus(status: ToolbarStatus | null): void;
+  /** 스크린리더에 알린다 (툴바의 상시 live region) */
+  announce(message: string): void;
   destroy(): void;
 }
 
@@ -94,6 +115,10 @@ export function createFuriganaToolbar(
     group.append(button);
     return button;
   });
+  const analysis = doc.createElement('span');
+  analysis.className = 'analysis';
+  analysis.hidden = true;
+  group.prepend(analysis);
   const status = doc.createElement('span');
   status.className = 'status';
   status.setAttribute('role', 'status');
@@ -135,11 +160,41 @@ export function createFuriganaToolbar(
         state = next;
         render();
       },
+      setBusy(busy: boolean) {
+        // 폴링마다 불려도 바뀔 때만 건드린다 (포커스된 버튼의 이름이 흔들리지 않게)
+        if (busy === button.hasAttribute('aria-busy')) return;
+        if (busy) button.setAttribute('aria-busy', 'true');
+        else button.removeAttribute('aria-busy');
+      },
       remove() {
         separator.remove();
         button.remove();
       },
     };
   };
-  return { host, root, setMode, addToggle, destroy: () => host.remove() };
+  const setStatus = (next: ToolbarStatus | null): void => {
+    analysis.replaceChildren();
+    analysis.hidden = next === null;
+    analysis.removeAttribute('aria-busy');
+    if (next === null) return;
+    analysis.dataset.state = next.state;
+    if (next.state === 'loading') {
+      analysis.textContent = '분석 중…';
+      analysis.setAttribute('aria-busy', 'true');
+      return;
+    }
+    analysis.textContent = `⚠ ${next.message}`;
+    status.textContent = next.message;
+    if (next.onRetry) {
+      const retry = doc.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '재시도';
+      retry.addEventListener('click', next.onRetry);
+      analysis.append(retry);
+    }
+  };
+  const announce = (message: string): void => {
+    status.textContent = message;
+  };
+  return { host, root, setMode, addToggle, setStatus, announce, destroy: () => host.remove() };
 }

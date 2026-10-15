@@ -49,7 +49,8 @@ const SKIPPED = new Set([
   'optgroup', 'datalist', 'textarea', 'input', 'audio', 'video', 'canvas', 'iframe', 'object',
   'embed', 'svg', 'math', 'img',
 ]); // prettier-ignore
-const BLOCKS = new Set([
+/** 줄을 나누는 블록 요소 (번역 블록을 붙일 문단을 찾을 때도 쓴다) */
+export const BLOCKS: ReadonlySet<string> = new Set([
   'address', 'article', 'aside', 'blockquote', 'body', 'caption', 'center', 'dd', 'details',
   'dialog', 'div', 'dl', 'dt', 'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2',
   'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'legend', 'li', 'main', 'menu', 'nav', 'ol',

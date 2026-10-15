@@ -73,8 +73,50 @@ describe('toolbar toggles', () => {
     button.click();
     expect(onToggle).toHaveBeenLastCalledWith(true);
 
+    toggle.setBusy(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.textContent).toBe('사전'); // 스피너는 CSS가 그린다
+    toggle.setBusy(false);
+    expect(button.hasAttribute('aria-busy')).toBe(false);
+
     toggle.remove();
     expect(toolbar.root.querySelector('button[data-toggle="사전"]')).toBeNull();
+    toolbar.destroy();
+  });
+});
+
+describe('toolbar analysis status', () => {
+  it('shows loading, errors with retry, and hides when ready', () => {
+    const onRetry = vi.fn();
+    const toolbar = createFuriganaToolbar(document, { mode: 'always', onSelect: () => {} });
+    const status = () => toolbar.root.querySelector<HTMLElement>('.analysis')!;
+
+    toolbar.setStatus({ state: 'loading' });
+    expect(status().hidden).toBe(false);
+    expect(status().textContent).toBe('분석 중…');
+    expect(status().getAttribute('aria-busy')).toBe('true');
+
+    toolbar.setStatus({ state: 'error', message: '서버에 연결하지 못했습니다', onRetry });
+    expect(status().textContent).toBe('⚠ 서버에 연결하지 못했습니다재시도');
+    status().querySelector('button')!.click();
+    expect(onRetry).toHaveBeenCalledOnce();
+
+    toolbar.setStatus({ state: 'error', message: '본문이 비어 있습니다' });
+    expect(status().querySelector('button')).toBeNull();
+
+    toolbar.setStatus(null);
+    expect(status().hidden).toBe(true);
+    toolbar.destroy();
+  });
+});
+
+describe('toolbar announcements', () => {
+  it('speaks through the persistent live region', () => {
+    const toolbar = createFuriganaToolbar(document, { mode: 'always', onSelect: () => {} });
+
+    toolbar.announce('번역을 표시했습니다');
+
+    expect(toolbar.root.querySelector('[role="status"]')?.textContent).toBe('번역을 표시했습니다');
     toolbar.destroy();
   });
 });
