@@ -36,6 +36,9 @@ class Settings(DatabaseSettings):
     # 컨테이너에서만 HOST=0.0.0.0으로 연다
     host: str = "127.0.0.1"
     port: int = Field(default=8001, ge=1, le=65535)
+    # 형태소 분석 동시 실행 수. 스레드마다 Tokenizer가 큰 입력 뒤 약 9MB를 쥔다(system_design §5)
+    analysis_threads: int = Field(default=4, ge=1, le=16)
+    db_pool_size: int = Field(default=8, ge=1, le=64)
 
 
 def load_or_exit[T: BaseSettings](settings_cls: type[T]) -> T:

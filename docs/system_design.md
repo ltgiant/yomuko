@@ -62,9 +62,15 @@ sequenceDiagram
   "externalId": "20990101de00001",
   "url": "https://news.web.nhk/news/easy/20990101de00001/20990101de00001.html",
   "text": "ICCの裁判官などをした…",
-  "contentHash": "sha256:…"
+  "contentHash": "sha256:…",
+  "gloss": false
 }
 ```
+
+- 워커 경로는 `POST /internal/analyze`(서비스 토큰). BFF는 같은 본문에 `gloss`(로그인 사용자면 `true`)를 더해 넘긴다. `gloss: true`일 때만 LLM 풀이 잡을 분석당 하나 큐에 넣는다.
+- 거부(422, `error.code`): `unknown_source`, `invalid_external_id`(`[A-Za-z0-9_-]{1,64}`), `invalid_url`(https + 매체별 허용 호스트), `invalid_text`(비었거나 2만 자 초과·짝 없는 서로게이트), `content_hash_mismatch`(워커가 다시 계산한 해시와 다름), `invalid_input`(형식·모르는 필드).
+- 캐시: (source, externalId, 워커 계산 해시)마다 분석 한 번. 같은 키 동시 요청은 advisory lock으로 한 번만 분석한다. 분석기 버전(`sudachidict-core-<판>/lookup-v1`)이 바뀌면 다시 분석하고 LLM 풀이를 버린다. 사전 뜻(`dict`)은 캐시하지 않고 응답할 때 읽는다.
+- 실측(개발 DB, 2문장 47자): 첫 요청 약 86ms, 캐시 약 5ms.
 
 응답 `data`:
 

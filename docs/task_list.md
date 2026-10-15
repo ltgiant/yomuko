@@ -37,7 +37,8 @@
   - 테스트: 골든 텍스트 5종(이모지, 전각 기호, 숫자, 가타카나 외래어 포함).
 - [x] **2.2 사전·한자음 조인**: 원형+읽기 → 원형 → 읽기 순, 최대 3개.
   - 완료: `analysis/lookup.py` (`lookup`, `analyze`). 품사·가나 표기 우선 정렬로 조사·조동사 오연결(の → 野, ます → 鱒)을 막음. 실데이터 2문장 약 27ms.
-- [ ] **2.3 `/internal/analyze` + 캐시**: 같은 (source, externalId, hash)에 동시 요청이 와도 분석은 1회만 한다.
+- [x] **2.3 `/internal/analyze` + 캐시**: 같은 (source, externalId, hash)에 동시 요청이 와도 분석은 1회만 한다.
+  - 완료: `analysis/service.py`, `app.py`(`POST /internal/analyze`, `GET /internal/analyze/{id}`), 커넥션 풀·사전 미리 읽기·분석 스레드 한도, 공통 500 응답. 동시성 테스트(두 연결, 분석 1회) 포함.
 - [ ] **2.4 LLM 풀이 잡**: Postgres 큐(`SKIP LOCKED`), structured outputs, 인덱스 범위 검증, refusal 처리, 지수 백오프.
   - 테스트: 모의 클라이언트로 성공·스키마 위반·refusal·429. 실제 API로 합성 기사 3건 스모크.
 - [ ] **2.5 OpenAPI → `packages/contracts` TS 타입 생성**

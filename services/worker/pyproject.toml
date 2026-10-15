@@ -10,6 +10,7 @@ requires-python = ">=3.13"
 dependencies = [
     "anthropic>=1.13.0",
     "fastapi>=0.143.0",
+    "psycopg-pool>=3.3.3",
     "psycopg[binary]>=3.3.6",
     "pydantic-settings>=2.15.0",
     # 사전 릴리스마다 토큰화 결과가 달라지므로 정확한 버전에 고정한다

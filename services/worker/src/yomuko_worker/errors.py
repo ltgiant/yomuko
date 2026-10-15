@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -5,7 +7,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from yomuko_worker.envelope import fail
 
-_CODES = {401: "unauthorized", 403: "forbidden", 404: "not_found", 405: "method_not_allowed"}
+logger = logging.getLogger("yomuko_worker")
+
+_CODES = {
+    401: "unauthorized",
+    403: "forbidden",
+    404: "not_found",
+    405: "method_not_allowed",
+    422: "invalid_input",
+}
 _DEFAULT_MESSAGES = {404: "찾을 수 없습니다", 405: "허용되지 않는 메서드입니다"}
 
 
@@ -23,4 +33,12 @@ def register_error_handlers(app: FastAPI) -> None:
         # 입력값을 되돌려 주지 않는다
         return JSONResponse(
             fail("invalid_input", "요청 형식이 올바르지 않습니다").model_dump(), status_code=422
+        )
+
+    @app.exception_handler(Exception)
+    async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
+        # 내부 사정은 로그에만 남기고 응답에는 넣지 않는다
+        logger.error("처리하지 못한 오류", exc_info=exc)
+        return JSONResponse(
+            fail("internal_error", "서버 오류가 발생했습니다").model_dump(), status_code=500
         )

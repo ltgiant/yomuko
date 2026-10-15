@@ -128,6 +128,25 @@ def lookup(
     return lookups, used
 
 
+def entry_views(conn: psycopg.Connection, ids: Iterable[int]) -> dict[int, DictEntryView]:
+    """사전 항목을 지금 DB 상태로 읽는다. 분석 뒤에 생긴 번역도 응답에 반영하기 위함이다."""
+    wanted = sorted(set(ids))
+    if not wanted:
+        return {}
+    rows = conn.execute(
+        "SELECT id, headwords, readings, senses FROM dict_entry WHERE id = ANY(%s)", (wanted,)
+    ).fetchall()
+    return {
+        entry_id: DictEntryView(
+            id=entry_id,
+            headwords=tuple(headwords),
+            readings=tuple(readings),
+            senses=_visible_senses(senses),
+        )
+        for entry_id, headwords, readings, senses in rows
+    }
+
+
 def _is_searchable(token: Token) -> bool:
     return bool(token.pos) and token.pos[0] not in _SKIP_POS
 
