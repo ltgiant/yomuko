@@ -87,7 +87,7 @@ def test_get_returns_saved_analysis_or_404(client: TestClient) -> None:
     created = client.post("/internal/analyze", json=body("test-api-4"), headers=AUTH).json()["data"]
 
     found = client.get(f"/internal/analyze/{created['analysisId']}?gloss=true", headers=AUTH)
-    missing = client.get("/internal/analyze/an_missing", headers=AUTH)
+    missing = client.get("/internal/analyze/an_" + "0" * 32, headers=AUTH)
 
     assert found.status_code == 200
     assert found.json()["data"]["analysisId"] == created["analysisId"]
@@ -110,3 +110,43 @@ def test_unexpected_errors_use_the_envelope_without_details(
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "internal_error"
     assert "secret" not in response.text
+
+
+def test_get_requires_token_and_a_valid_id(client: TestClient) -> None:
+    assert client.get("/internal/analyze/an_missing").status_code == 401
+    bad = client.get("/internal/analyze/not-an-id", headers=AUTH)
+    assert bad.status_code == 422
+
+
+def test_oversized_bodies_are_rejected_before_parsing(client: TestClient) -> None:
+    huge = b'{"text": "' + b"a" * 300_000 + b'"}'
+    response = client.post(
+        "/internal/analyze", content=huge, headers=AUTH | {"Content-Type": "application/json"}
+    )
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "payload_too_large"
+
+
+def test_field_lengths_are_limited(client: TestClient) -> None:
+    response = client.post(
+        "/internal/analyze", json=body("test-api-6", externalId="x" * 65), headers=AUTH
+    )
+    assert response.status_code == 422
+
+
+def test_database_timeouts_become_503_with_retry_after(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import psycopg.errors
+
+    from yomuko_worker import app as app_module
+
+    def slow(*args: object, **kwargs: object) -> None:
+        raise psycopg.errors.QueryCanceled("canceling statement due to statement timeout")
+
+    monkeypatch.setattr(app_module, "get_or_create", slow)
+    response = client.post("/internal/analyze", json=body("test-api-7"), headers=AUTH)
+
+    assert response.status_code == 503
+    assert response.headers["retry-after"] == "5"
+    assert response.json()["error"]["code"] == "unavailable"

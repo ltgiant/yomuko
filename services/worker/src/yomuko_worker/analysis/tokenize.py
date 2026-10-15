@@ -71,6 +71,7 @@ _SYMBOL_POS = "補助記号"
 _NUMERAL_POS = "数詞"
 # 숫자로만 된 수사: Sudachi는 미등록 숫자에 'いちれい' 같은 엉터리 읽기를 붙인다
 _DIGITS = re.compile(r"[\d.,．，]+")
+_HAS_DIGIT = re.compile(r"[0-9０-９]")
 
 _SENTENCE_END = frozenset("。！？!?‼⁇⁈⁉｡")
 _ASCII_SENTENCE_END = frozenset("!?")
@@ -333,10 +334,11 @@ def _reading(morpheme: Morpheme, surface: str, pos: Sequence[str]) -> str:
     """히라가나 읽기. 기호와 숫자 수사는 읽기를 믿을 수 없어 표층형을 그대로 쓴다.
 
     Sudachi는 기호(補助記号)의 읽기에 자리표시자 'キゴウ'나 전각 '．'을 넣고, 미등록
-    숫자에는 `１０` → 'イチレイ' 같은 엉터리 읽기를 붙인다.
+    숫자에는 `１０` → 'イチレイ', `600万` → 'ロクレイレイマン' 같은 엉터리 읽기를 붙인다.
+    아라비아 숫자가 섞인 토큰은 모두 표층형을 쓴다.
     """
     is_digits = len(pos) > 1 and pos[1] == _NUMERAL_POS and _DIGITS.fullmatch(surface)
-    if pos[0] == _SYMBOL_POS or is_digits:
+    if pos[0] == _SYMBOL_POS or is_digits or _HAS_DIGIT.search(surface):
         return surface
     reading = morpheme.reading_form()
     return reading if _is_katakana(surface) else _to_hiragana(reading)

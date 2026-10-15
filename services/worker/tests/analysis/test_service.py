@@ -19,6 +19,7 @@ from yomuko_worker.analysis.service import (
 
 TEXT = "図書館で本を借りる。"
 URL = "https://news.web.nhk/news/easy/20990101de00001/20990101de00001.html"
+X1_URL = "https://news.web.nhk/news/easy/x1/x1.html"
 
 
 def counting_analyze() -> tuple[Callable, list[int]]:
@@ -62,16 +63,65 @@ def test_valid_request_returns_the_recomputed_hash() -> None:
 @pytest.mark.parametrize(
     ("source", "external_id", "url", "text", "claimed", "code"),
     [
-        ("asahi", "x1", URL, TEXT, None, "unknown_source"),
-        ("nhk-easy", "bad id!", URL, TEXT, None, "invalid_external_id"),
-        ("nhk-easy", "x" * 65, URL, TEXT, None, "invalid_external_id"),
+        ("asahi", "x1", X1_URL, TEXT, None, "unknown_source"),
+        ("nhk-easy", "bad id!", X1_URL, TEXT, None, "invalid_external_id"),
+        ("nhk-easy", "x" * 65, X1_URL, TEXT, None, "invalid_external_id"),
         ("nhk-easy", "x1", "http://news.web.nhk/news/easy/x", TEXT, None, "invalid_url"),
         ("nhk-easy", "x1", "https://evil.example/news/easy/x", TEXT, None, "invalid_url"),
         ("nhk-easy", "x1", "https://news.web.nhk.evil.example/x", TEXT, None, "invalid_url"),
-        ("nhk-easy", "x1", URL, "", None, "invalid_text"),
-        ("nhk-easy", "x1", URL, "あ" * 20_001, None, "invalid_text"),
-        ("nhk-easy", "x1", URL, "あ\ud800い", None, "invalid_text"),
-        ("nhk-easy", "x1", URL, TEXT, "sha256:" + "0" * 64, "content_hash_mismatch"),
+        (
+            "nhk-easy",
+            "x1",
+            "https://evil.example\\@news.web.nhk/news/easy/x1/x1.html",
+            TEXT,
+            None,
+            "invalid_url",
+        ),
+        (
+            "nhk-easy",
+            "x1",
+            "https://u@news.web.nhk/news/easy/x1/x1.html",
+            TEXT,
+            None,
+            "invalid_url",
+        ),
+        (
+            "nhk-easy",
+            "x1",
+            "https://news.web.nhk:8443/news/easy/x1/x1.html",
+            TEXT,
+            None,
+            "invalid_url",
+        ),
+        (
+            "nhk-easy",
+            "x1",
+            "https://news.web.nhk/news/easy/x1/x1\x00.html",
+            TEXT,
+            None,
+            "invalid_url",
+        ),
+        ("nhk-easy", "x1", "https://news.web.nhk/news/easy/x1/x 1.html", TEXT, None, "invalid_url"),
+        (
+            "nhk-easy",
+            "x1",
+            "https://news.web.nhk/news/easy/other/other.html",
+            TEXT,
+            None,
+            "invalid_url",
+        ),
+        (
+            "nhk-easy",
+            "x1",
+            "https://news.web.nhk/news/easy/x1/" + "a" * 2100 + ".html",
+            TEXT,
+            None,
+            "invalid_url",
+        ),
+        ("nhk-easy", "x1", X1_URL, "", None, "invalid_text"),
+        ("nhk-easy", "x1", X1_URL, "あ" * 20_001, None, "invalid_text"),
+        ("nhk-easy", "x1", X1_URL, "あ\ud800い", None, "invalid_text"),
+        ("nhk-easy", "x1", X1_URL, TEXT, "sha256:" + "0" * 64, "content_hash_mismatch"),
     ],
 )
 def test_invalid_requests_are_rejected_with_a_code(
@@ -110,12 +160,15 @@ def test_changed_text_gets_its_own_analysis(conn: psycopg.Connection) -> None:
 
 
 @pytestmark_db
-def test_new_analyzer_version_recomputes_and_resets_gloss(conn: psycopg.Connection) -> None:
+def test_new_analyzer_version_recomputes_and_resets_gloss_when_tokens_change(
+    conn: psycopg.Connection,
+) -> None:
     analyze_fn, calls = counting_analyze()
     first = create(conn, analyze_fn=analyze_fn)
+    # 예전 분석기의 토큰 경계가 달랐던 상황
     conn.execute(
-        "UPDATE article_analysis SET analyzer = 'old', gloss = '{}', gloss_status = 'ready'"
-        " WHERE id = %s",
+        "UPDATE article_analysis SET analyzer = 'old', tokens = '[]', gloss = '{}',"
+        " gloss_status = 'ready' WHERE id = %s",
         (first.id,),
     )
 
@@ -180,8 +233,12 @@ def test_response_uses_current_dictionary_and_gloss_state(conn: psycopg.Connecti
         "UPDATE article_analysis SET gloss = %s, gloss_status = 'ready' WHERE id = %s",
         (Jsonb({"tokens": []}), record.id),
     )
-    ready = to_response(conn, load(conn, record.id), want_gloss=False)
-    assert (ready["glossStatus"], ready["gloss"]) == ("ready", {"tokens": []})
+    ready = load(conn, record.id)
+    # 비로그인 요청에는 이미 만든 풀이도 주지 않는다 (LLM 비용, system_design §7)
+    hidden = to_response(conn, ready, want_gloss=False)
+    assert (hidden["glossStatus"], hidden["gloss"]) == ("disabled", None)
+    shown = to_response(conn, ready, want_gloss=True)
+    assert (shown["glossStatus"], shown["gloss"]) == ("ready", {"tokens": []})
 
 
 @pytestmark_db
@@ -217,10 +274,67 @@ def test_concurrent_requests_analyze_once(db_url: str) -> None:
 
 def test_analyzer_version_names_the_dictionary_release() -> None:
     assert "sudachidict-core-" in ANALYZER_VERSION
-    assert service.ANALYZER_VERSION.endswith("/lookup-v1")
+    assert service.ANALYZER_VERSION.endswith("/lookup-v2")
 
 
 @pytestmark_db
 def test_refuses_autocommit_connections(db_url: str) -> None:
     with psycopg.connect(db_url, autocommit=True) as auto, pytest.raises(ValueError):
         create(auto, external_id="test-autocommit")
+
+
+@pytestmark_db
+def test_reanalysis_keeps_gloss_when_tokens_are_unchanged(conn: psycopg.Connection) -> None:
+    first = create(conn)
+    conn.execute(
+        "UPDATE article_analysis SET analyzer = 'old', gloss = %s, gloss_status = 'ready'"
+        " WHERE id = %s",
+        (Jsonb({"tokens": []}), first.id),
+    )
+
+    again = create(conn)
+
+    assert (again.analyzer, again.gloss_status, again.gloss) == (
+        ANALYZER_VERSION,
+        "ready",
+        {"tokens": []},
+    )
+
+
+@pytestmark_db
+def test_failed_gloss_is_retried_when_asked_again(conn: psycopg.Connection) -> None:
+    record = create(conn)
+    conn.execute("UPDATE article_analysis SET gloss_status = 'failed' WHERE id = %s", (record.id,))
+
+    again = create(conn, want_gloss=True)
+
+    assert again.gloss_status == "pending"
+    assert conn.execute(
+        "SELECT count(*) FROM gloss_job WHERE analysis_id = %s AND status = 'queued'", (record.id,)
+    ).fetchone() == (1,)
+
+
+@pytestmark_db
+def test_response_drops_dictionary_ids_that_no_longer_exist(conn: psycopg.Connection) -> None:
+    conn.execute(
+        """INSERT INTO dict_entry (id, headwords, readings, senses, source_ver, en_hash, nf_rank)
+           VALUES (8000501, '{図書館}', '{としょかん}', %s, 'test', 'h', 1)""",
+        (Jsonb([{"pos": ["n"], "en": ["library"], "ko": []}]),),
+    )
+    record = create(conn)
+    conn.execute("DELETE FROM dict_entry WHERE id = 8000501")
+
+    body = to_response(conn, load(conn, record.id), want_gloss=False)
+
+    assert body["tokens"][0]["dictIds"] == []
+    assert "8000501" not in body["dict"]
+
+
+@pytestmark_db
+def test_tokenizer_failures_become_invalid_text(conn: psycopg.Connection) -> None:
+    def failing(conn: psycopg.Connection, text: str):
+        raise ValueError("Sudachi가 분석하지 못하는 텍스트입니다")
+
+    with pytest.raises(InvalidRequest) as exc:
+        create(conn, external_id="test-tokenizer-fail", analyze_fn=failing)
+    assert exc.value.code == "invalid_text"

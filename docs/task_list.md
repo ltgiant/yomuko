@@ -39,6 +39,7 @@
   - 완료: `analysis/lookup.py` (`lookup`, `analyze`). 품사·가나 표기 우선 정렬로 조사·조동사 오연결(の → 野, ます → 鱒)을 막음. 실데이터 2문장 약 27ms.
 - [x] **2.3 `/internal/analyze` + 캐시**: 같은 (source, externalId, hash)에 동시 요청이 와도 분석은 1회만 한다.
   - 완료: `analysis/service.py`, `app.py`(`POST /internal/analyze`, `GET /internal/analyze/{id}`), 커넥션 풀·사전 미리 읽기·분석 스레드 한도, 공통 500 응답. 동시성 테스트(두 연결, 분석 1회) 포함.
+  - 리뷰 반영: 키 분할 질의(2만 자 60초 이상 → 0.6초), 순위 개선(lookup-v2), 본문 256KB 제한, URL 엄격 검사, 비로그인 풀이 숨김, DB 타임아웃 → 503, 토큰 경계가 같으면 풀이 유지.
 - [ ] **2.4 LLM 풀이 잡**: Postgres 큐(`SKIP LOCKED`), structured outputs, 인덱스 범위 검증, refusal 처리, 지수 백오프.
   - 테스트: 모의 클라이언트로 성공·스키마 위반·refusal·429. 실제 API로 합성 기사 3건 스모크.
 - [ ] **2.5 OpenAPI → `packages/contracts` TS 타입 생성**

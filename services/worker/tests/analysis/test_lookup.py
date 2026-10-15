@@ -196,3 +196,108 @@ def test_kana_written_words_prefer_usually_kana_entries(particles: psycopg.Conne
 
     lookups, _ = lookup(particles, [token("こと", "こと", "こと")])
     assert lookups[0].dict_ids[0] == 8000205  # 事(uk)가 古都보다 먼저
+
+
+# 리뷰 반영: 순위·성능 -------------------------------------------------------------
+
+
+def _insert(conn: psycopg.Connection, rows: list[tuple]) -> None:
+    with conn.cursor() as cur:
+        for entry_id, headwords, readings, senses, nf_rank, priority in rows:
+            cur.execute(
+                """INSERT INTO dict_entry
+                     (id, headwords, readings, senses, source_ver, en_hash, nf_rank, priority,
+                      ko_status)
+                   VALUES (%s, %s, %s, %s, 'test', 'h', %s, %s, 'done')""",
+                (entry_id, headwords, readings, Jsonb(senses), nf_rank, priority),
+            )
+
+
+def _token(surface: str, lemma: str, reading: str, pos: str = "名詞") -> Token:
+    return Token(
+        i=0, start=0, end=len(surface), surface=surface, lemma=lemma, reading=reading, pos=(pos,)
+    )
+
+
+def _sense(pos: str, en: str, misc: list[str] | None = None) -> list[dict]:
+    sense = {"pos": [pos], "en": [en], "ko": []}
+    if misc:
+        sense["misc"] = misc
+    return [sense]
+
+
+def test_conjugated_verbs_match_dictionary_readings_by_stem(conn: psycopg.Connection) -> None:
+    _insert(
+        conn,
+        [
+            (8000401, ["上がる", "上る"], ["あがる"], _sense("v5r", "to rise"), 5, []),
+            (8000402, ["上る", "登る"], ["のぼる"], _sense("v5r", "to climb"), 10, []),
+        ],
+    )
+    lookups, _ = lookup(conn, [_token("上っ", "上る", "のぼっ", "動詞")])
+    assert lookups[0].dict_ids[0] == 8000402  # 읽기 のぼ가 맞는 항목이 먼저
+
+
+def test_katakana_dictionary_readings_match_hiragana_token_readings(
+    conn: psycopg.Connection,
+) -> None:
+    _insert(
+        conn,
+        [
+            (8000411, ["煙草"], ["えんそう"], _sense("n", "smoke grass"), 1, []),
+            (8000412, ["煙草"], ["タバコ"], _sense("n", "tobacco"), 20, []),
+        ],
+    )
+    lookups, _ = lookup(conn, [_token("煙草", "煙草", "たばこ")])
+    assert lookups[0].dict_ids[0] == 8000412
+
+
+def test_priority_tags_rank_common_words_first(conn: psycopg.Connection) -> None:
+    _insert(
+        conn,
+        [
+            (8000421, ["誤判"], ["ごはん"], _sense("n", "misjudgement"), 32, ["news2", "nf32"]),
+            (8000422, ["ご飯"], ["ごはん"], _sense("n", "cooked rice"), 47, ["ichi1", "nf47"]),
+        ],
+    )
+    lookups, _ = lookup(conn, [_token("ごはん", "ごはん", "ごはん")])
+    assert lookups[0].dict_ids[0] == 8000422
+
+
+def test_common_kana_verbs_use_the_preferred_entry(conn: psycopg.Connection) -> None:
+    _insert(
+        conn,
+        [
+            (8000431, ["要る"], ["いる"], _sense("v5r", "to need", ["uk"]), 10, ["news1", "nf10"]),
+            (8000432, ["居る"], ["いる"], _sense("v1", "to be (animate)", ["uk"]), None, ["ichi1"]),
+        ],
+    )
+    lookups, _ = lookup(conn, [_token("いる", "いる", "いる", "動詞")])
+    assert lookups[0].dict_ids[0] == 8000432
+
+
+def test_ascii_lemmas_match_fullwidth_headwords(conn: psycopg.Connection) -> None:
+    _insert(conn, [(8000441, ["ＡＩ"], ["エーアイ"], _sense("n", "AI"), 5, [])])
+    lookups, _ = lookup(conn, [_token("AI", "AI", "えーあい")])
+    assert lookups[0].dict_ids == (8000441,)
+
+
+def test_large_key_sets_are_queried_in_chunks_with_identical_results(
+    conn: psycopg.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from yomuko_worker.analysis import lookup as lookup_module
+
+    rows = [
+        (8100000 + n, [f"語{n:04d}"], [f"よみ{n:04d}"], _sense("n", f"word {n}"), None, [])
+        for n in range(600)
+    ]
+    _insert(conn, rows)
+    tokens = [_token(f"語{n:04d}", f"語{n:04d}", f"よみ{n:04d}") for n in range(600)]
+
+    monkeypatch.setattr(lookup_module, "_QUERY_CHUNK", 64)
+    small, _ = lookup(conn, tokens)
+    monkeypatch.setattr(lookup_module, "_QUERY_CHUNK", 10_000)
+    whole, _ = lookup(conn, tokens)
+
+    assert small == whole
+    assert all(found.dict_ids == (8100000 + n,) for n, found in enumerate(small))

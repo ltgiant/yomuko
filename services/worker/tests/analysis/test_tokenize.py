@@ -516,3 +516,10 @@ class TestThreadSafety:
         tokenize_module.warm_up()
 
         assert tokenize_module._shared_dictionary() is tokenize_module._shared_dictionary()
+
+
+def test_tokens_with_digits_keep_their_surface_as_reading() -> None:
+    from yomuko_worker.analysis.tokenize import tokenize as _tokenize
+
+    readings = {t.surface: t.reading for t in _tokenize("600万円と5000億円")}
+    assert all(readings[s] == s for s in readings if any(c.isdigit() for c in s))
