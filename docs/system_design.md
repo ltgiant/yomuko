@@ -132,7 +132,7 @@ sequenceDiagram
 | 메서드 | 경로 | 설명 |
 |---|---|---|
 | GET | `/api/vocab?query=&cursor=` | 단어장 목록 (커서 페이지네이션) |
-| POST | `/api/vocab` | `{lemma, reading, dictId?, meaningKo, example: {text, url, analysisId, sentenceIndex}}`. 같은 (lemma, reading)이면 예문만 추가 |
+| POST | `/api/vocab` | `{clientRequestId, lemma, reading, dictId?, meaningKo, example: {text, url, analysisId, sentenceIndex}}`. 같은 (lemma, reading)이면 예문만 추가. `clientRequestId`(확장 오프라인 큐 항목 ID)가 같은 요청은 한 번만 반영한다(전송 뒤 저장 전에 서비스 워커가 끝나 다시 보내는 경우) |
 | DELETE | `/api/vocab/{id}` | 단어와 카드 삭제 |
 | GET | `/api/review/due?limit=20` | 오늘 복습할 카드 |
 | POST | `/api/review/{cardId}` | `{rating: 1-4, reviewedAt, clientReviewId}`. `clientReviewId`로 중복 평가 방지 |

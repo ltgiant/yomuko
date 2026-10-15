@@ -81,7 +81,14 @@
 - [x] **3.6 번역 토글 (F3)**: 문단 뒤 블록 삽입·제거, 문장 하이라이트 연동.
   - 완료: `translation/{blocks,controller}.ts`. `t` 키와 툴바 '번역' 버튼(페이지 단위, 저장하지 않음). 문장 시작 위치가 든 블록(문단·제목)마다 접힌 번역 블록(`yomuko-translation`, 닫힌 Shadow DOM, `data-yomuko`라 텍스트 맵에서 빠짐)을 그 뒤에 넣고 원문 노드는 건드리지 않는다. 번역 문장에 포인터를 올리면 원문 문장을 단어 하이라이트와 다른 이름(`yomuko-sentence`)으로 칠한다. 생성 중이면 버튼에 `aria-busy`, 도착하면 자동 삽입(펼침 상태 유지, 같은 내용이면 다시 그리지 않음). 실패면 제목 뒤에 '번역을 불러오지 못함 · 재시도', 비로그인이면 로그인 안내. content script 연결과 재시도 요청은 3.7.
   - 리뷰 반영: 블록에 배경·글자색 짝(다크 모드에서 안 보이던 문제), 안내는 화면에 보이는 첫 문단 뒤에 띄우고 툴바 live region(`announce`)으로도 알림, CSS 스피너(움직임 줄이기 존중)와 상태가 바뀔 때만 갱신, 버튼 라벨 고정('문단 N 번역')과 `aria-expanded`, 호스트 인라인 `display:block !important`·`visibility: inherit`, 페이지가 블록을 지우면 다시 그림, 그룹은 기사 루트 안으로 제한하고 같은 블록끼리 합침, 재시도 연타 방지, 빈 번역 무시, 위쪽에 삽입될 때 읽던 위치 보정. 원문 `innerHTML`과 분석 본문(캐시 키)이 그대로인지 테스트.
-- [ ] **3.7 service worker**: API 클라이언트, gloss 폴링(2초, 최대 60초), 단어 저장 오프라인 큐.
+- [x] **3.7 service worker**: API 클라이언트, gloss 폴링(2초, 최대 60초), 단어 저장 오프라인 큐.
+  - 완료: 서비스 워커가 웹 앱 API를 호출한다(`api/client.ts`: 공통 봉투, 오류 분류·`Retry-After`·15초 타임아웃, 쿠키 없이 확장 토큰만, 분석 ID 형식 검사). content script와는 `yomuko:analyze`·`getAnalysis`·`saveVocab` 메시지로만 주고받고(`api/messages.ts`, 우리 확장 출처만 받음), 단어 저장은 `storage.local` 큐(`api/vocab-queue.ts`: 순서대로, 일시 실패·로그아웃이면 남기고 거부되면 버림, 500개 상한, 5분 알람·시작 때 재전송).
+  - content 쪽 `analysis/session.ts`: 본문 해시(워커와 같은 `sha256:` 형식)를 붙여 분석 요청, `pending`이면 2초마다 최대 60초 폴링(바뀔 때만 알림, 일시 실패는 계속, 시간 초과는 '문맥 풀이가 늦어지고 있습니다 · 재시도'). `analysis/overlay.ts`가 첫 분석으로 사전 모드·번역을 시작하고 이후 갱신을 넘긴다. 툴바에 분석 상태(분석 중·오류+재시도).
+  - 웹 출처는 빌드 때 `WXT_WEB_ORIGIN`(기본 `http://localhost:3000`). manifest `host_permissions`와 `/credits` 링크가 이 값을 쓴다.
+  - 남음: 실제 BFF(`/api/analyze`, 4.2)와 확장 토큰(4.3). 그 전에는 분석 요청이 '서버에 연결하지 못했습니다'로 끝나고 후리가나만 동작한다.
+  - 리뷰 반영: Chrome에서도 응답이 오도록 `onMessage`는 `sendResponse` + `return true`(`createMessageListener`), 우리 메시지가 아니면 답하지 않음, 분석 요청은 다섯 필드만 다시 조립(`gloss`는 BFF가 정함), 단어 필드 형식·길이 검증, 처리기 전체 예외 처리. 단어 큐는 서버가 명시적으로 거부한 요청(봉투가 있는 400·413·422)만 버리고 리다이렉트(로그인 페이지)·HTML·404는 남김, 같은 단어가 5번 잇달아 실패하면 뒤로 돌림, 멱등 키 `clientRequestId`, 저장 즉시 응답. 폴링은 `Retry-After`(최대 30초)를 지키고 401·404를 상태로 알림. 웹 출처는 `.env` 로드 뒤 manifest에서 읽고 http는 localhost만 허용(토큰 평문 전송 방지). Safari 사이트 접근 권한이 없으면 요청하지 않고 안내. 알람은 없을 때만 만들고, `storage.local`은 `TRUSTED_CONTEXTS`로 좁힌다(content script는 `sync:`만 쓴다).
+  - 4.2에 넘길 것: `GET /api/analyze/{id}`는 부분 응답이 아닌 전체 `Analysis`를 줘야 한다(확장이 모양을 검사한다). 계약 테스트로 고정한다.
+
 ## Phase 4 — 웹앱 (1.5주)
 
 - [ ] **4.1 로그인 (F6)**: Auth.js, 제공자 결정(Google / Kakao).

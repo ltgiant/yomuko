@@ -1,13 +1,17 @@
 import { adapterFor } from '../adapters';
 import { waitForArticle } from '../adapters/wait';
+import { createOverlay, toolbarStatus } from '../analysis/overlay';
+import { type AnalysisSession, startAnalysisSession } from '../analysis/session';
+import { CREDITS_URL } from '../config';
 import { startFuriganaControls } from '../furigana/controller';
 import { loadFuriganaMode } from '../furigana/settings';
+import { buildTextMap } from '../text/text-map';
 
 // WXT는 컨텍스트를 확인할 때만 확장 업데이트·비활성화를 알아채고 ctx.signal을 중단한다.
 // ctx.setInterval은 매번 확인하므로 이것으로 주기적으로 확인하게 한다
 const CONTEXT_CHECK_MS = 5_000;
 
-// 매체 어댑터로 기사를 찾은 뒤 오버레이를 붙인다. 팝업·번역·분석 요청은 3.5~3.7에서 붙인다
+// 매체 어댑터로 기사를 찾고, 후리가나를 적용한 뒤 분석을 요청해 팝업·번역을 붙인다
 export default defineContentScript({
   matches: ['https://news.web.nhk/news/easy/*'],
   async main(ctx) {
@@ -19,6 +23,32 @@ export default defineContentScript({
     initialMode.catch(() => {}); // 실패는 컨트롤러가 처리한다
     const article = await waitForArticle(adapter, document, url, { signal: ctx.signal });
     if (article === null) return;
-    await startFuriganaControls({ doc: document, adapter, signal: ctx.signal, initialMode });
+    const map = buildTextMap(article.blocks);
+    const controls = await startFuriganaControls({
+      doc: document,
+      adapter,
+      signal: ctx.signal,
+      initialMode,
+    });
+    if (controls === null) return;
+
+    let session: AnalysisSession | null = null;
+    const retry = (): void => session?.retry();
+    const overlay = createOverlay({
+      doc: document,
+      map,
+      signal: ctx.signal,
+      toolbar: controls.toolbar,
+      creditsUrl: CREDITS_URL,
+      retry,
+    });
+    session = startAnalysisSession({
+      target: article,
+      text: map.text,
+      signal: ctx.signal,
+      send: (message) => browser.runtime.sendMessage(message),
+      onAnalysis: (analysis) => overlay.onAnalysis(analysis),
+      onStatus: (status) => controls.toolbar.setStatus(toolbarStatus(status, retry)),
+    });
   },
 });

@@ -1,2 +1,41 @@
-// API 클라이언트와 오프라인 큐는 Phase 3에서 구현한다 (docs/task_list.md 3.7).
-export default defineBackground(() => {});
+import { createApiClient } from '../api/client';
+import { createMessageListener } from '../api/messages';
+import { loadExtensionToken } from '../api/token';
+import { createVocabQueue } from '../api/vocab-queue';
+import { WEB_ORIGIN } from '../config';
+
+const VOCAB_FLUSH_ALARM = 'yomuko:vocab-flush';
+
+// 서비스 워커: 웹 앱 API 호출과 단어 저장 큐. 리스너는 시작할 때 동기로 등록한다 (MV3 이벤트로 깨어남)
+export default defineBackground(() => {
+  const client = createApiClient({ baseUrl: WEB_ORIGIN, getToken: loadExtensionToken });
+  const queue = createVocabQueue({ client });
+  const flush = (): void => {
+    queue.flush().catch(() => {}); // 실패는 큐가 로그로 남긴다
+  };
+
+  browser.runtime.onMessage.addListener(
+    createMessageListener(
+      {
+        client,
+        queue,
+        // Safari는 사용자가 사이트 접근을 허용해야 한다. 없으면 요청을 보내지 않고 안내한다
+        hasHostPermission: () => browser.permissions.contains({ origins: [`${WEB_ORIGIN}/*`] }),
+      },
+      browser.runtime.id,
+    ),
+  );
+
+  // 오프라인이었던 단어 저장을 주기적으로·시작할 때 다시 보낸다. 깨어날 때마다 주기가 초기화되지 않게
+  browser.alarms.onAlarm.addListener((alarm) => {
+    if (alarm.name === VOCAB_FLUSH_ALARM) flush();
+  });
+  void browser.alarms.get(VOCAB_FLUSH_ALARM).then((alarm) => {
+    if (!alarm) void browser.alarms.create(VOCAB_FLUSH_ALARM, { periodInMinutes: 5 });
+  });
+
+  // 확장 토큰이 든 storage.local을 content script가 읽지 못하게 한다 (지원하는 브라우저에서만)
+  const local = browser.storage.local as { setAccessLevel?: (options: { accessLevel: string }) => Promise<void> };
+  local.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' }).catch(() => {});
+  flush();
+});
