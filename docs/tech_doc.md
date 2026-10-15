@@ -130,7 +130,7 @@
 |---|---|---|---|
 | JMdict-ko 파일럿 (빈도 상위 993항목) | 일반 Messages API, 요청당 50항목, 4개 병렬 | `claude-sonnet-5-5`, `claude-haiku-5-5` 비교 | structured outputs, adaptive thinking, effort `medium` |
 | JMdict-ko 전체 생성 (약 21.9만 항목, task 1.4) | Message Batches API(50% 할인) | `claude-haiku-5-5` | 파일럿과 같은 프롬프트·검증 |
-| 기사 문맥 풀이·번역 | 일반 Messages API, 잡 워커 | 파일럿 후 결정 | structured outputs, 시스템 프롬프트 캐시 |
+| 기사 문맥 풀이·번역 (task 2.4) | 일반 Messages API, 잡 워커 | `claude-haiku-5-5` | structured outputs, adaptive thinking, effort `medium`, `max_tokens` 16,000. 시스템 프롬프트가 캐시 최소 길이보다 짧아 프롬프트 캐시는 쓰지 않는다 |
 
 구현 메모 (Claude API 현행 규칙, 코드: `services/worker/src/yomuko_worker/dictionary/translate.py`):
 
@@ -152,7 +152,7 @@
 |---|---|---|
 | JMdict-ko 파일럿 (993항목) | 약 $1 | 약 $0.1 |
 | JMdict-ko 전체 생성 (배치, 약 21.9만 항목) | 약 $110 | 약 $11 (파일럿 실측 항목당 약 $0.0001 기준, 상한 추정) |
-| 기사 1건 풀이 | 약 $0.05 | 약 $0.003 |
+| 기사 1건 풀이 | 약 $0.05 | 약 $0.003 (실측: 3문장·51토큰 기사 $0.0012) |
 | 기사 풀이 월간 (150건, 공유 캐시) | 약 $7 | 약 $0.5 |
 
 - 사용자별 비공유 캐시로 후퇴하면(ADR-4) 기사 풀이 비용은 사용자 수에 비례해 늘어난다.

@@ -21,8 +21,10 @@
   - 결과: 11,934자, nf02 이내 표제어 한자 98.8% 커버. 미커버 10자는 후속 보정표(闘 등). [tech_doc.md](tech_doc.md) §3 Unihan.
 - [x] **1.3 JMdict-ko 파일럿** *(사용자 검수 필요)*: 신문 빈도 상위 993항목(nf01~02)을 Sonnet 5.5와 Haiku 5.5로 번역해 비교한다. Opus 5.5는 제외(사용자 결정). `pnpm dict:pilot-ko` → `services/worker/data/pilot/<실행 시각>/review.html`(모델 이름을 가린 무작위 100개). sense마다 학습자 필요 여부를 먼저 판단해 불필요한 sense는 숨김 표시(규칙 + 모델, [tech_doc.md](tech_doc.md) §4.3).
   - 완료 기준: 사용자가 표본 100개를 검수하고, 프롬프트와 모델을 확정한다.
-- [ ] **1.4 전체 배치 번역**: Batches API, `custom_id` 매칭, sense 개수 검증, 실패분 재요청, 진행률 로그.
+- [x] **1.4 전체 배치 번역**: Batches API, `custom_id` 매칭, sense 개수 검증, 실패분 재요청, 진행률 로그.
   - 구현 완료: `pnpm dict:ko-submit / ko-status / ko-collect` ([tech_doc.md](tech_doc.md) §4.5). 모델 Haiku 5.5, effort medium.
+  - 1차 실행(2026-10-15): 212,805항목 제출, 번역 207,333, 실패 5,472(모든 sense 숨김 5,186, sense 개수 273, 뜻 형식 10, 누락 3), 비용 약 $9.07. 숨긴 sense 16,454개(전문용어 4,451, 규칙 arch 3,795, 규칙 rare 3,160, 고어 1,495, 중복 844, 약어 739, 규칙 obs 739, 기타 731, 고유명사 500).
+  - 재제출: 5,472항목 중 번역 4,831, 실패 641(모든 sense 숨김 631), 약 $0.19. 결과 `done` 218,268 / 218,909 = **99.7%**, 합계 약 $9.26. 남은 641항목은 `pending`으로 두고 영어 뜻을 보여준다.
   - 완료 기준: `ko_status = done` 비율 99% 이상.
 - [ ] **1.5 라이선스 고지**: EDRDG, Unicode, Sudachi 고지문. JMdict-ko 공개 방식(CC BY-SA 4.0) 결정.
   - 완료: [NOTICE.md](../NOTICE.md), Unicode 고지 전문(`licenses/`), 웹 `/credits` 페이지, JMdict-ko는 CC BY-SA 4.0으로 제공.
@@ -40,8 +42,11 @@
 - [x] **2.3 `/internal/analyze` + 캐시**: 같은 (source, externalId, hash)에 동시 요청이 와도 분석은 1회만 한다.
   - 완료: `analysis/service.py`, `app.py`(`POST /internal/analyze`, `GET /internal/analyze/{id}`), 커넥션 풀·사전 미리 읽기·분석 스레드 한도, 공통 500 응답. 동시성 테스트(두 연결, 분석 1회) 포함.
   - 리뷰 반영: 키 분할 질의(2만 자 60초 이상 → 0.6초), 순위 개선(lookup-v2), 본문 256KB 제한, URL 엄격 검사, 비로그인 풀이 숨김, DB 타임아웃 → 503, 토큰 경계가 같으면 풀이 유지.
-- [ ] **2.4 LLM 풀이 잡**: Postgres 큐(`SKIP LOCKED`), structured outputs, 인덱스 범위 검증, refusal 처리, 지수 백오프.
-  - 테스트: 모의 클라이언트로 성공·스키마 위반·refusal·429. 실제 API로 합성 기사 3건 스모크.
+- [x] **2.4 LLM 풀이 잡**: Postgres 큐(`SKIP LOCKED`), structured outputs, 인덱스 범위 검증, refusal 처리, 지수 백오프.
+  - 완료: `analysis/gloss.py`, `pnpm gloss:run [--once]` / `gloss:reclaim` ([system_design.md](system_design.md) §6). 모델 Haiku 5.5.
+  - 테스트: 모의 클라이언트로 성공·형식/구조 오류·출력 항목 걸러내기·refusal·요청 오류·일시적 장애·인증 오류·잘림·큰 기사, 호출 중 재분석(경계 변경 → 폐기, 버전만 변경 → 유지), 회수 뒤 늦게 끝난 워커, SKIP LOCKED, 중단 시 잡 반납, 멈춘 잡 회수, 실패 분석 재큐잉 정책, CLI.
+  - 리뷰 반영: 잡 소유권 확인(`started_at`), 루프 안 자동 회수, 실패 재큐잉 쿨다운·영구 실패(`gloss_job.finished_at` 마이그레이션), 일시적 장애는 시도를 쓰지 않음, 출력 검증 강화, 프롬프트 인젝션 대비, 잠금 순서 통일.
+  - 스모크: 확장 픽스처 기사(3문장)를 Haiku 5.5로 풀이, 문맥 뜻 19~22개·문장 번역 3개·문법 4개, 약 $0.0012~0.0014.
 - [x] **2.5 OpenAPI → `packages/contracts` TS 타입 생성**
   - 완료: pydantic 계약 모델(`contracts.py`) → JSON Schema → `json-schema-to-typescript`. 워커 API 요청 모델도 같은 모델을 쓴다. 실제 응답이 모델과 같은지 계약 테스트, CI에서 스키마·생성 타입 동기화 검사. LLM 풀이(`Gloss`) 구조도 여기서 정의(2.4가 사용).
 
@@ -84,5 +89,5 @@
 | JMdict-ko 모델 | ✅ 결정 | Haiku 5.5 (파일럿 블라인드 검수 Haiku 23 : Sonnet 5 : 비슷 72, 비용 약 1/10) |
 | 기사 풀이 모델 | Phase 2.4 전 | Haiku 5.5 우선 검토 (Opus 제외, 2026-10-14 사용자 결정) |
 | 호스팅 | Phase 0 | Vercel + Fly.io + Neon |
-| Apple Developer Program 가입·iOS 지원 | MVP가 맥 Safari에서 동작한 뒤 | 보류 |
+| Apple Developer Program 가입·iOS 지원 | MVP가 맥 Safari에서 동작한 뒤 | 보류. iOS는 스냅샷 모드 먼저, Safari 지원 다음 ([PRD.md](PRD.md) §8, 2026-10-15 사용자 결정) |
 | 배포 DB 역할 분리 | 첫 배포 전 | 마이그레이션 소유자 / 웹 / 워커(사전·분석·잡 테이블만) 역할 분리. Supabase를 고르면 모든 테이블에 RLS 활성화 |

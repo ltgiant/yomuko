@@ -73,8 +73,8 @@ sequenceDiagram
 - 거부(422, `error.code`): `unknown_source`, `invalid_external_id`(`[A-Za-z0-9_-]{1,64}`), `invalid_url`(매체별 기사 URL 정규식, NHK Easy는 `https://news.web.nhk/news/easy/{externalId}/{파일}.html`, 2048자 이하), `invalid_text`(비었거나 2만 자 초과·짝 없는 서로게이트·분석기가 받지 못하는 본문), `content_hash_mismatch`(워커가 다시 계산한 해시와 다름), `invalid_input`(형식·모르는 필드·필드 길이 초과).
 - 413 `payload_too_large`: 본문 256KB 초과(파싱 전에 거부). 503 `unavailable` + `Retry-After: 5`: DB 쿼리 10초·잠금 8초 초과, 풀 고갈, 연결 오류.
 - 비로그인 요청(`gloss: false`)에는 이미 만든 풀이도 주지 않는다(`glossStatus: disabled`, `gloss: null`). 실패한 풀이는 `gloss: true` 요청이 오면 다시 큐에 넣는다.
-- 캐시: (source, externalId, 워커 계산 해시)마다 분석 한 번. 캐시 적중은 잠금 없이 읽고, 없거나 분석기 버전(`sudachidict-core-<판>/lookup-v2`)이 다를 때만 advisory lock을 잡고 다시 확인한 뒤 분석한다(동시 요청도 분석 1회). 다시 분석해도 토큰 경계(i, start, end, surface)가 같으면 LLM 풀이를 유지하고, 다르면 버린다. 사전 뜻(`dict`)은 캐시하지 않고 응답할 때 읽으며, 사라지거나 모든 sense가 숨겨진 항목의 ID는 `dictIds`에서 뺀다.
-- 2.4 주의: 풀이 잡은 결과를 쓰기 전에 분석 행의 `analyzer`와 토큰 경계가 잡을 시작할 때와 같은지 확인해야 한다(그사이 다시 분석될 수 있음).
+- 캐시: (source, externalId, 워커 계산 해시)마다 분석 한 번. 캐시 적중은 잠금 없이 읽고, 없거나 분석기 버전(`sudachidict-core-<판>/lookup-v2`)이 다를 때만 advisory lock을 잡고 다시 확인한 뒤 분석한다(동시 요청도 분석 1회). 다시 분석해도 토큰 경계(i, start, end, surface)와 문장 경계(s, start, end)가 같으면 LLM 풀이를 유지하고, 다르면 버린다(이전 풀이 실패 이력도 지운다, §6). 사전 뜻(`dict`)은 캐시하지 않고 응답할 때 읽으며, 사라지거나 모든 sense가 숨겨진 항목의 ID는 `dictIds`에서 뺀다.
+- 풀이 잡은 결과를 쓰기 전에 토큰 경계가 잡을 시작할 때와 같은지 확인한다(그사이 다시 분석될 수 있음, §6).
 - 실측(개발 DB, 2문장 47자): 첫 요청 약 86ms, 캐시 약 5ms.
 
 응답 `data`:
@@ -165,6 +165,7 @@ sequenceDiagram
 - `review_card.user_id`는 단어 소유자와 복합 FK로 묶여 항상 일치한다. `GET /api/review/due`는 `(user_id, due)` 인덱스를 쓴다.
 - `client_review_id`는 사용자별로 유일하다.
 - 같은 분석에 대기·실행 중인 `gloss_job`은 하나만 존재한다.
+- `running` 잡은 `started_at`, `done`·`failed` 잡은 `finished_at`이 반드시 있다. 끝난 잡 행은 지우지 않는다(실패 재큐잉 정책이 실패 이력을 본다, §6). 예외로 경계가 바뀌게 재분석되면 그 분석의 `failed` 잡을 지운다. `deferrals`는 일시적 장애로 미룬 횟수다.
 
 ## 5. 토큰화 규칙 (워커)
 
@@ -181,11 +182,23 @@ sequenceDiagram
 
 ## 6. LLM 풀이 잡
 
-- 입력: 문장 목록과 각 문장의 토큰(인덱스, 표층형, 원형, 읽기, 품사, 사전 뜻 후보).
-- 출력: structured outputs(JSON Schema)로 `tokens[].meaningKo`, `sentences[].translationKo`, `grammar[]`를 받는다. 조사·기호 토큰은 `meaningKo`를 생략할 수 있다.
-- 검증: 응답의 토큰·문장 인덱스가 입력 범위 안인지 확인하고, 실패하면 1회 재시도한 뒤 `failed`로 처리한다.
-- 재시도: 429·5xx는 지수 백오프로 최대 3회.
-- 잡 회수: `running`으로 바꿀 때 `started_at`을 기록한다. `started_at`이 10분 넘게 지난 `running` 잡은 `queued`로 되돌리고 `attempts`를 올린다. 3회를 넘기면 `failed`.
+코드: `services/worker/src/yomuko_worker/analysis/gloss.py`, 명령: `pnpm gloss:run [--once]`, `pnpm gloss:reclaim`.
+
+- 꺼내기: `queued`이고 `run_after`가 지난 잡 하나를 `FOR UPDATE SKIP LOCKED`로 골라 `running`, `started_at = now()`, `attempts + 1`로 바꾸는 것까지 한 문장으로 커밋한다. `started_at`이 소유권 표시다. 이후 잡을 바꾸는 모든 UPDATE는 `status = 'running' AND started_at = <꺼낸 값>`일 때만 적용되고, 아니면 결과를 버린다(`lost`). 너무 오래 걸려 회수된 워커가 늦게 끝나도 다른 워커의 잡을 덮어쓰지 않는다.
+- 입력: `<article>` 태그 안에 문장(토큰 표층형을 이어 붙인 텍스트, 번호 `s`)과 내용어(번호 `i`, 표층형, 원형, 읽기, 품사, 문장 번호, 사전 힌트)를 JSON 한 줄씩 넣는다. 본문의 `<`, `>`는 JSON 이스케이프한다. 기호·공백·조사·조동사는 보내지 않는다(쓰임은 문장 번역과 문법 항목에서 다룬다). 힌트는 첫 사전 후보의 첫 sense 한국어 뜻(번역 전이면 영어 2개)이다. 시스템 프롬프트는 `<article>` 안의 내용을 지시가 아닌 데이터로 다루라고 명시한다.
+- 출력: structured outputs(JSON Schema)로 `tokens[]{i, meaningKo, note}`, `sentences[]{s, translationKo}`, `grammar[]{s, pattern, explanationKo}`를 받는다.
+- 검증(구조 오류는 실패 처리): 계약 모델 `Gloss`, 보낸 내용어 번호만 허용, 없는 문장 번호, 번호 중복, 내용어가 있는 문장의 번역 누락. 화면에 못 보일 항목은 빼고 저장한다: 빈 문자열(`note` 제외), 길이 상한 초과, 제어·제로폭·양방향 서식 문자, 기사에 없는 URL, 한글 없음. 문법은 5개까지. 빈 `note`는 `null`.
+- 쓰기: LLM 호출은 트랜잭션 밖에서 한다. 쓰기 전에 분석 행을 `FOR UPDATE`로 잠그고 토큰·문장 경계(`service.gloss_anchors`)가 잡을 시작할 때와 같은지 본다. 다르면 결과를 버리고 시도 하나로 세어 바로 다시 큐에 넣는다(`stale`). 분석기 버전만 바뀌고 경계가 같으면 그대로 쓴다(§3 분석 캐시 규칙과 같다). 이미 `ready`인 분석의 잡은 모델을 부르지 않고 끝낸다.
+- 실패와 재시도:
+  - 형식 오류, 구조 오류, `refusal`, 요청 오류(400 등), 타임아웃, 내부 오류, `stale`: 시도 1회. `2^attempts`분 뒤 다시, 3회째에 잡과 분석을 `failed`.
+  - 다시 해도 같을 실패(`max_tokens` 잘림, 내용어 400개 초과 기사): 바로 `failed`.
+  - 일시적 API 장애(429, 5xx, 과부하, 연결 오류. SDK가 먼저 2회 재시도): 시도를 쓰지 않고 1분 뒤로 미룬다(`deferred`, `gloss_job.deferrals` + 1). 워커는 60초 쉬고, 5번 이어지면 멈춘다. 한 잡이 10번 미뤄진 뒤에는 시도로 센다(특정 입력만 계속 실패할 때 무한 반복 방지). 타임아웃은 입력 탓일 수 있고 끊긴 요청도 과금될 수 있어 미루지 않고 시도로 센다.
+  - 요청 오류가 3번 이어지면 모델·요청 설정 문제로 보고 워커를 멈춘다.
+  - 인증 오류(키 없음 포함), Ctrl+C, SIGTERM: 시도를 쓰지 않고 잡을 돌려놓고 멈춘다. DB 오류는 잡을 `running`으로 둔 채 멈추고 회수에 맡긴다.
+- 다시 요청될 때(§3 `_queue_gloss`): `failed` 분석은 로그인 사용자가 다시 요청하면 `pending`으로 돌아가 새 잡이 생긴다. 단, 영구 실패(`too_large`, `max_tokens`)가 있거나, 마지막 실패가 60분 안이거나, 실패 잡이 3개 이상이면 다시 넣지 않는다(요청마다 LLM 비용이 반복되지 않도록). 경계가 바뀌게 재분석되면 분석이 `pending`으로 돌아가고 예전 토큰 기준의 실패 잡을 지우므로 새로 시작한다.
+- 잡 회수: `run` 루프가 시작할 때와 60초마다 `started_at`이 15분 넘게 지난 `running` 잡을 `queued`로 되돌린다. 응답 하나의 최악 시간(3 × 180초 = 9분)보다 길게 잡아 살아 있는 워커의 잡은 회수하지 않는다. 이미 3회를 쓴 잡은 워커를 계속 죽이는 잡일 수 있으므로 `failed`(`worker_lost`).
+- 잠금 순서: 분석 → 잡. 워커와 `service.py` 모두 지킨다(교착 방지).
+- 신뢰 경계: 기사 본문은 신뢰할 수 없는 입력이다. 출력은 위 검증을 거쳐도 문자열일 뿐이므로, 확장은 풀이 문자열을 HTML로 해석하지 말고 텍스트로만 넣는다(3.5). 분석 캐시는 본문 해시 단위라 한 기사의 오염이 다른 기사로 번지지 않는다. 본문을 바꿔 가며 잡을 만드는 남용은 BFF의 사용자별 쿼터로 막는다(4.2).
 - 모델과 비용: [tech_doc.md](tech_doc.md) §4.
 
 ## 7. 보안·제한

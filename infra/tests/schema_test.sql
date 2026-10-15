@@ -68,7 +68,9 @@ SELECT pg_temp.expect_error($$UPDATE article_analysis SET gloss_status = 'disabl
 INSERT INTO gloss_job (analysis_id) VALUES ('an_1');
 SELECT pg_temp.expect_error($$INSERT INTO gloss_job (analysis_id) VALUES ('an_1')$$, '23505', 'one active gloss_job per analysis');
 SELECT pg_temp.expect_error($$UPDATE gloss_job SET status = 'running'$$, '23514', 'running requires started_at');
-UPDATE gloss_job SET status = 'done';
+SELECT pg_temp.expect_error($$UPDATE gloss_job SET status = 'done'$$, '23514', 'done requires finished_at');
+SELECT pg_temp.expect_error($$UPDATE gloss_job SET deferrals = -1$$, '23514', 'deferrals >= 0');
+UPDATE gloss_job SET status = 'done', finished_at = now();
 INSERT INTO gloss_job (analysis_id) VALUES ('an_1');  -- 끝난 잡이 있으면 새 잡 허용
 
 -- 사전 항목을 지워도 단어장은 남고 dict_id만 비운다 (사전 재적재 대비)

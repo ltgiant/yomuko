@@ -38,6 +38,7 @@ pnpm db:up                  # 개발 DB 생성 + 마이그레이션
 | `pnpm dict:download` / `pnpm dict:load-jmdict` | JMdict 원본 다운로드 / 개발 DB 적재 |
 | `pnpm dict:download-unihan` / `pnpm dict:load-unihan` | Unihan(한국 한자음) 다운로드 / 개발 DB 적재 |
 | `pnpm dict:ko-submit [--limit N]` / `dict:ko-status` / `dict:ko-collect [--wait]` | JMdict-ko 전체 생성: Message Batch 제출·진행 확인·수거 (Haiku 5.5, 유료) |
+| `pnpm gloss:run [--once]` / `pnpm gloss:reclaim` | 기사 LLM 풀이 잡 처리(Haiku 5.5, 유료) / 멈춘 잡 되돌리기 |
 | `pnpm dict:pilot-ko [--limit N]` | JMdict-ko 파일럿: Sonnet 5.5·Haiku 5.5 번역 비교와 검수 페이지 (`.env`에 `ANTHROPIC_API_KEY` 필요, 유료) |
 | `pnpm db:test:schema` | 테스트 DB 마이그레이션 + 스키마 제약 테스트 |
 | `pnpm --filter @yomuko/extension dev` | 확장 개발 모드 (Chrome 자동 실행) |

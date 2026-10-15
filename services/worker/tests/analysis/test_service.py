@@ -314,6 +314,97 @@ def test_failed_gloss_is_retried_when_asked_again(conn: psycopg.Connection) -> N
     ).fetchone() == (1,)
 
 
+def fail_gloss(conn: psycopg.Connection, analysis_id: str, error: str, ago: str) -> None:
+    """끝난 지 `ago` 지난 실패 잡을 남기고 분석을 failed로 둔다."""
+    conn.execute(
+        """INSERT INTO gloss_job (analysis_id, status, attempts, last_error, finished_at)
+           VALUES (%s, 'failed', 3, %s, now() - %s::interval)""",
+        (analysis_id, error, ago),
+    )
+    conn.execute(
+        "UPDATE article_analysis SET gloss_status = 'failed' WHERE id = %s", (analysis_id,)
+    )
+
+
+def queued_jobs(conn: psycopg.Connection, analysis_id: str) -> int:
+    return conn.execute(
+        "SELECT count(*) FROM gloss_job WHERE analysis_id = %s AND status = 'queued'",
+        (analysis_id,),
+    ).fetchone()[0]
+
+
+@pytestmark_db
+@pytest.mark.parametrize("error", ["too_large", "max_tokens"])
+def test_permanent_gloss_failures_are_not_retried(conn: psycopg.Connection, error: str) -> None:
+    record = create(conn)
+    fail_gloss(conn, record.id, error, "2 days")
+
+    again = create(conn, want_gloss=True)
+
+    assert again.gloss_status == "failed"
+    assert queued_jobs(conn, record.id) == 0
+
+
+@pytestmark_db
+def test_recent_gloss_failures_wait_for_a_cooldown(conn: psycopg.Connection) -> None:
+    record = create(conn)
+    fail_gloss(conn, record.id, "schema", "10 minutes")
+
+    assert create(conn, want_gloss=True).gloss_status == "failed"
+    assert queued_jobs(conn, record.id) == 0
+
+    conn.execute(
+        "UPDATE gloss_job SET finished_at = now() - interval '2 hours' WHERE analysis_id = %s",
+        (record.id,),
+    )
+    assert create(conn, want_gloss=True).gloss_status == "pending"
+    assert queued_jobs(conn, record.id) == 1
+
+
+@pytestmark_db
+def test_gloss_retries_stop_after_too_many_failed_jobs(conn: psycopg.Connection) -> None:
+    record = create(conn)
+    for _ in range(service.MAX_FAILED_GLOSS_JOBS):
+        fail_gloss(conn, record.id, "schema", "2 days")
+
+    assert create(conn, want_gloss=True).gloss_status == "failed"
+    assert queued_jobs(conn, record.id) == 0
+
+
+@pytestmark_db
+def test_reanalysis_with_new_boundaries_clears_the_failure_history(
+    conn: psycopg.Connection,
+) -> None:
+    record = create(conn)
+    fail_gloss(conn, record.id, "max_tokens", "10 minutes")
+    conn.execute(
+        "UPDATE article_analysis SET analyzer = 'old', tokens = '[]' WHERE id = %s", (record.id,)
+    )
+
+    again = create(conn, want_gloss=True)
+
+    assert again.gloss_status == "pending"
+    assert queued_jobs(conn, record.id) == 1
+    assert conn.execute(
+        "SELECT count(*) FROM gloss_job WHERE analysis_id = %s AND status = 'failed'",
+        (record.id,),
+    ).fetchone() == (0,)
+
+
+@pytestmark_db
+def test_reanalysis_drops_gloss_when_sentences_change(conn: psycopg.Connection) -> None:
+    first = create(conn)
+    conn.execute(
+        """UPDATE article_analysis SET analyzer = 'old', sentences = '[]', gloss = %s,
+             gloss_status = 'ready' WHERE id = %s""",
+        (Jsonb({"tokens": []}), first.id),
+    )
+
+    again = create(conn)
+
+    assert (again.gloss_status, again.gloss) == ("pending", None)
+
+
 @pytestmark_db
 def test_response_drops_dictionary_ids_that_no_longer_exist(conn: psycopg.Connection) -> None:
     conn.execute(

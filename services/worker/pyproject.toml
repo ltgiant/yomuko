@@ -23,6 +23,7 @@ dependencies = [
 yomuko-worker = "yomuko_worker.server:main"
 yomuko-dict = "yomuko_worker.dictionary.cli:main"
 yomuko-contracts = "yomuko_worker.contracts:main"
+yomuko-gloss = "yomuko_worker.analysis.gloss:main"
 
 [build-system]
 requires = ["uv_build>=0.10.9,<0.11.0"]

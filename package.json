@@ -28,6 +28,8 @@
     "dict:ko-submit": "uv --directory services/worker run --env-file ../../.env yomuko-dict ko-submit",
     "dict:ko-status": "uv --directory services/worker run --env-file ../../.env yomuko-dict ko-status",
     "dict:ko-collect": "uv --directory services/worker run --env-file ../../.env yomuko-dict ko-collect",
+    "gloss:run": "uv --directory services/worker run --env-file ../../.env yomuko-gloss run",
+    "gloss:reclaim": "uv --directory services/worker run --env-file ../../.env yomuko-gloss reclaim",
     "contracts:generate": "uv --directory services/worker run yomuko-contracts && pnpm --filter @yomuko/contracts generate"
   },
   "devDependencies": {
