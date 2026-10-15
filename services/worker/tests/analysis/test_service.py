@@ -1,5 +1,7 @@
+import json
 import threading
 from collections.abc import Callable
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -429,3 +431,29 @@ def test_tokenizer_failures_become_invalid_text(conn: psycopg.Connection) -> Non
     with pytest.raises(InvalidRequest) as exc:
         create(conn, external_id="test-tokenizer-fail", analyze_fn=failing)
     assert exc.value.code == "invalid_text"
+
+
+ARTICLE_URL_CASES = json.loads(
+    (
+        Path(__file__).resolve().parents[4] / "packages/contracts/fixtures/article-urls.json"
+    ).read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize(
+    "case", ARTICLE_URL_CASES["nhk-easy"]["accept"], ids=lambda case: case["url"][-40:]
+)
+def test_article_urls_the_extension_sends_are_accepted(case: dict) -> None:
+    text = "本文"
+    assert validate_request("nhk-easy", case["id"], case["url"], text, content_hash(text))
+
+
+@pytest.mark.parametrize("url", ARTICLE_URL_CASES["nhk-easy"]["reject"], ids=lambda url: url[-40:])
+def test_article_urls_the_extension_refuses_are_rejected(url: str) -> None:
+    text = "本文"
+    for external_id in ("a", "x"):  # 형식이 맞는 ID여도 URL 규칙 때문에 거부된다
+        with pytest.raises(InvalidRequest) as exc:
+            validate_request("nhk-easy", external_id, url, text, content_hash(text))
+        assert exc.value.code == "invalid_url"
+    with pytest.raises(InvalidRequest):
+        validate_request("nhk-easy", url.rstrip("/").split("/")[-2], url, text, content_hash(text))

@@ -1,0 +1,38 @@
+{
+  "$comment": "확장 어댑터와 워커 요청 검증이 같은 기사 URL 규칙을 쓰는지 확인하는 공유 케이스. accept는 어댑터가 보내는 정규화된 URL과 기사 ID, reject는 둘 다 거부해야 하는 URL이다. 확장(vitest)과 워커(pytest)가 함께 읽는다.",
+  "nhk-easy": {
+    "accept": [
+      {
+        "url": "https://news.web.nhk/news/easy/20261014de59131/20261014de59131.html",
+        "id": "20261014de59131"
+      },
+      {
+        "url": "https://news.web.nhk/news/easy/a_b-c/other.name_1-2.html",
+        "id": "a_b-c"
+      },
+      {
+        "url": "https://news.web.nhk/news/easy/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/a.html",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "url": "https://news.web.nhk/news/easy/x/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.html",
+        "id": "x"
+      }
+    ],
+    "reject": [
+      "https://news.web.nhk/news/easy/",
+      "http://news.web.nhk/news/easy/a/a.html",
+      "https://news.web.nhk.evil.example/news/easy/a/a.html",
+      "https://news.web.nhk:8443/news/easy/a/a.html",
+      "https://user@news.web.nhk/news/easy/a/a.html",
+      "https://news.web.nhk/news/easy/a/",
+      "https://news.web.nhk/news/easy/a/a.HTML",
+      "https://news.web.nhk/news/easy//a.html",
+      "https://news.web.nhk/news/easy/a/b/a.html",
+      "https://news.web.nhk/news/a/a.html",
+      "https://news.web.nhk/news/easy/bad%20id/a.html",
+      "https://news.web.nhk/news/easy/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/a.html",
+      "https://news.web.nhk/news/easy/x/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.html"
+    ]
+  }
+}

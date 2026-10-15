@@ -52,12 +52,24 @@
 
 ## Phase 3 — 확장 (1.5주)
 
-- [ ] **3.1 어댑터 인터페이스 + `nhk-easy` 어댑터**: 게이트 감지, `MutationObserver` 대기, 기사 ID 추출.
-- [ ] **3.2 텍스트·오프셋 맵**: `rt`·`rp` 제외, 블록 경계 `\n`, 양방향 변환.
-- [ ] **3.3 후리가나 3모드 (F1)**: 툴바, `f` 키, `storage.sync`(Safari는 기기별), 입력창 포커스 시 무시. NHK 자체 토글(`#easy-wrapper.is-no-ruby`)과의 우선순위를 정한다([tech_doc.md](tech_doc.md) §2).
-- [ ] **3.4 커서 → 토큰 hit-test**: `caretPositionFromPoint` → `caretRangeFromPoint` 폴백, 이진 탐색, CSS Custom Highlight(기능 감지 후 오버레이 박스 폴백).
+- [x] **3.1 어댑터 인터페이스 + `nhk-easy` 어댑터**: 게이트 감지, `MutationObserver` 대기, 기사 ID 추출.
+  - 완료: `adapters/{types,nhk-easy,wait,index}.ts`. 본문 루트에 글자가 생겨야 기사로 본다. URL 규칙은 워커와 공유 케이스로 교차 검증.
+- [x] **3.2 텍스트·오프셋 맵**: `rt`·`rp` 제외, 블록 경계 `\n`, 양방향 변환.
+  - 완료: `text/text-map.ts`. 줄 안 공백 접기(CSS white-space: normal), 줄 앞뒤 공백 자르기, 짝 없는 서로게이트 → U+FFFD, 낡은 맵 감지(`isTextMapCurrent`). [system_design.md](system_design.md) §2.
+- [x] **3.3 후리가나 3모드 (F1)**: 툴바, `f` 키, `storage.sync`(Safari는 기기별), 입력창 포커스 시 무시. NHK 자체 토글(`#easy-wrapper.is-no-ruby`)과의 우선순위를 정한다([tech_doc.md](tech_doc.md) §2).
+  - 완료: `furigana/{mode,style,shortcut,toolbar,settings,controller}.ts`, content script 연결. 우리 모드가 우선하고 NHK 버튼을 누르면 그 선택을 따라 저장한다([tech_doc.md](tech_doc.md) §2). `f` 키는 입력창(Shadow DOM 포함)·수정키·IME 조합·키 반복을 무시한다. 다른 탭의 변경을 따라가고, 콘텐츠 스크립트가 무효화되면 페이지를 원래대로 되돌린다.
+  - 리뷰 반영: 저장 디바운스(300ms)와 자기 저장의 변경 알림 무시(연타 때 되돌아감 방지), 한글·가나 입력 상태에서도 물리 키 F로 동작, 5초마다 컨텍스트 확인(WXT는 확인할 때만 무효화를 알아챈다), 보일 때 `visibility: inherit`(숨겨진 패널 안 후리가나가 튀어나오지 않게), 터치 기기에서 hover는 항상 보임, 툴바 접근성(`lang=ko`, 상태 알림, 고대비).
+- [x] **3.4 커서 → 토큰 hit-test**: `caretPositionFromPoint` → `caretRangeFromPoint` 폴백, 이진 탐색, CSS Custom Highlight(기능 감지 후 오버레이 박스 폴백).
+  - 완료: `hit-test/{tokens,hit,highlight,hover}.ts`. caret 뒤·앞 글자 중 좌표를 실제로 덮는 글자를 골라 줄 끝 빈 곳에서 단어가 잡히지 않게 했다. 후리가나(rt) 위에서는 그 읽기의 단어를 고른다. 마우스 이동은 프레임당 한 번, 우리 UI(툴바·팝업) 위에서는 지금 단어를 유지한다. 분석 응답 픽스처(`adapters/__fixtures__/nhk-easy-analysis.json`)로 테스트. content script 연결은 분석 요청(3.7)과 함께 한다.
 - [ ] **3.4a Safari 조기 점검** *(사용자 확인 필요)*: `build:safari` → `xcrun safari-web-extension-packager` → 맥 Safari에서 fixture 페이지와 실제 NHK 기사로 후리가나 토글·hit-test·하이라이트를 확인한다.
   - 완료 기준: Safari에서 3.3·3.4 동작이 Chrome과 같다. 차이가 있으면 3.5 전에 고친다.
+  - 실측 항목(코드 리뷰에서 나온 것, happy-dom으로는 확인 불가):
+    - 게이트 통과 후 실제 DOM이 `#easy-wrapper`·`js-toggle-ruby`·`is-no-ruby`·`ruby/rt` 가정과 맞는지, 제목·본문이 나중에 채워지지 않는지(본문 해시가 둘 생기는지).
+    - `getComputedStyle(rt).visibility`가 세 모드에서 기대대로인지(NHK `is-no-ruby` 상태 포함), 모드를 바꿔도 글자 `getBoundingClientRect`가 같은지.
+    - hover 모드에서 rt 위에 올렸을 때 `ruby:hover`가 걸리는지.
+    - 한글 IME를 켠 상태에서 `f` 키, 닫힌 Shadow DOM 툴바의 클릭·포커스.
+    - `caretPositionFromPoint`/`caretRangeFromPoint` 결과와 CSS Custom Highlight 표시, 줄 끝 빈 곳에서 단어가 잡히지 않는지.
+    - 확장을 끄거나 업데이트했을 때 5초 안에 툴바·스타일이 사라지는지.
 - [ ] **3.5 팝업 (F2)**: Shadow DOM, 한자음·사전 뜻·문맥 뜻·구성 단어, 생성 중 상태, `Esc`. 하단에 JMdict 출처 표시(EDRDG 조건).
 - [ ] **3.6 번역 토글 (F3)**: 문단 뒤 블록 삽입·제거, 문장 하이라이트 연동.
 - [ ] **3.7 service worker**: API 클라이언트, gloss 폴링(2초, 최대 60초), 단어 저장 오프라인 큐.

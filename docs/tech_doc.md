@@ -37,11 +37,15 @@
 
 구현 규칙:
 
-- 게이트 화면(`.article-body` 없음)에서는 아무것도 하지 않는다. 본문 루트가 나타날 때까지 `MutationObserver`로 최대 10초 기다린다.
+- 게이트 화면(`.article-body` 없음)에서는 아무것도 하지 않는다. 본문 루트에 글자가 생길 때까지 `MutationObserver`로 최대 10초 기다린다(`apps/extension/src/adapters/wait.ts`). 기사 URL이 아니면 기다리지 않는다.
+- 본문 준비 판정은 실제로 보낼 텍스트(후리가나·숨김 제외)가 있는지로 한다. 제목은 선택이다. **실측 필요(3.4a)**: 실제 NHK 페이지에서 제목·본문이 나중에 채워지는지(그러면 같은 기사에 본문 해시가 둘 생긴다). 그렇다면 제목을 필수로 하거나 마지막 변경 뒤 짧게 안정을 기다린다.
+- 기사 URL 규칙은 워커 요청 검증과 같아야 한다. 공유 케이스 `packages/contracts/fixtures/article-urls.json`을 확장(vitest)과 워커(pytest)가 함께 읽어 확인한다.
 - 분석 대상은 제목(`h1.article-title`)과 본문(`.article-body`) 두 블록이다. 제목을 첫 블록으로 둔다.
 - 셀렉터는 어댑터 한 곳에만 두고, 위 fixture로 계약 테스트를 만든다.
 - 고유명사 색 span(`colorN`·`colorL`·`colorC`)은 토큰 품사 보정 힌트로 쓸 수 있다(Post-MVP).
-- 우리 후리가나 모드(F1)는 NHK 토글과 독립적으로 동작해야 한다. 우리 모드가 `always`인데 사용자가 NHK 버튼을 누르면 `is-no-ruby`가 rt를 숨긴다. 처리 방식은 task 3.3에서 정한다.
+- 후리가나 모드(F1, task 3.3)와 NHK 자체 토글: **우리 모드가 우선한다.** `<html data-yomuko-furigana="always|hover|never">`와 `!important` 규칙으로 `is-no-ruby`보다 강하게 적용한다. 사용자가 NHK 버튼을 누르면(`#easy-wrapper`의 `is-no-ruby` 변화) 그것도 사용자의 선택으로 보고 우리 모드를 `never`/`always`로 바꿔 저장한다. 반대로 우리 툴바로 바꿀 때 NHK 상태는 건드리지 않는다(페이지 상태를 바꾸지 않음. NHK 버튼 문구가 실제 표시와 어긋날 수 있다).
+- 후리가나는 `display`가 아닌 `visibility`로 숨긴다. 줄 높이가 그대로라 모드를 바꿔도 글자 위치(hit-test)가 흔들리지 않는다. 보일 때는 `visible`이 아닌 `inherit`이라 페이지가 숨겨 둔 영역 안의 후리가나는 같이 숨는다.
+- 알려진 한계: NHK는 토글 상태를 저장하지 않아 매번 '보임'으로 시작한다. 저장한 모드가 `never`면 NHK 버튼이 '消す'인데 후리가나는 숨은 상태가 되고, 그 버튼의 첫 클릭은 변화가 없다(우리도 `never`). 페이지 상태를 바꾸지 않기 위해 감수한다.
 
 ## 3. 기술 스택과 라이선스
 
