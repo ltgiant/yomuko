@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isFuriganaShortcut } from './shortcut';
+import { isShortcut } from './shortcut';
 
 /** 실제 브라우저처럼 리스너 안에서 판정한다 (dispatch가 끝나면 composedPath가 비어 있다) */
 function press(target: EventTarget, init: KeyboardEventInit = {}): boolean {
   let result: boolean | undefined;
   const listener = (event: Event) => {
-    result = isFuriganaShortcut(event as KeyboardEvent);
+    result = isShortcut(event as KeyboardEvent, 'f');
   };
   document.addEventListener('keydown', listener);
   target.dispatchEvent(
@@ -15,7 +15,20 @@ function press(target: EventTarget, init: KeyboardEventInit = {}): boolean {
   return result!;
 }
 
-describe('isFuriganaShortcut', () => {
+describe('isShortcut', () => {
+  it('works for other letters such as d, also in Korean IME', () => {
+    let result: boolean[] = [];
+    const listener = (event: Event) => result.push(isShortcut(event as KeyboardEvent, 'd'));
+    document.addEventListener('keydown', listener);
+    for (const init of [{ key: 'd', code: 'KeyD' }, { key: 'ㅇ', code: 'KeyD' }, { key: 'f', code: 'KeyF' }]) {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true }));
+    }
+    document.removeEventListener('keydown', listener);
+
+    expect(result).toEqual([true, true, false]);
+    result = [];
+  });
+
   it('accepts a plain f on the page', () => {
     expect(press(document.body)).toBe(true);
   });
@@ -86,6 +99,6 @@ describe('isFuriganaShortcut', () => {
       composedPath: () => [input, host, document.body],
     } as unknown as KeyboardEvent;
 
-    expect(isFuriganaShortcut(event)).toBe(false);
+    expect(isShortcut(event, 'f')).toBe(false);
   });
 });

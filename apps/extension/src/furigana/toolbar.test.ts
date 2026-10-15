@@ -47,3 +47,34 @@ describe('createFuriganaToolbar', () => {
     expect(toolbar.host.isConnected).toBe(false);
   });
 });
+
+describe('toolbar toggles', () => {
+  it('adds a pressed-state button for another feature', () => {
+    const onToggle = vi.fn();
+    const toolbar = createFuriganaToolbar(document, { mode: 'always', onSelect: () => {} });
+
+    const toggle = toolbar.addToggle({
+      label: '사전',
+      title: '단어 팝업 사전 (d 키로 켜고 끄기)',
+      shortcut: 'd',
+      pressed: true,
+      onToggle,
+    });
+    const button = toolbar.root.querySelector<HTMLButtonElement>('button[data-toggle="사전"]')!;
+
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('d');
+    button.click();
+    expect(onToggle).toHaveBeenCalledWith(false);
+
+    toggle.setPressed(false);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(toolbar.root.querySelector('[role="status"]')?.textContent).toBe('사전: 끔');
+    button.click();
+    expect(onToggle).toHaveBeenLastCalledWith(true);
+
+    toggle.remove();
+    expect(toolbar.root.querySelector('button[data-toggle="사전"]')).toBeNull();
+    toolbar.destroy();
+  });
+});

@@ -1,4 +1,5 @@
 import { OVERLAY_ATTRIBUTE } from '../text/text-map';
+import { applyShadowStyles } from '../ui/shadow-style';
 import { FURIGANA_MODES, type FuriganaMode } from './mode';
 
 const LABELS: Record<FuriganaMode, string> = {
@@ -16,6 +17,7 @@ span.title { align-self: center; padding: 0 6px; color: #555; }
 button { border: 1px solid transparent; border-radius: 6px; padding: 4px 8px;
   background: transparent; color: #333; font: inherit; cursor: pointer; }
 button[aria-pressed='true'] { background: #1a73e8; color: #fff; }
+.separator { width: 1px; margin: 2px 4px; background: #ddd; }
 button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
 .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (prefers-color-scheme: dark) {
@@ -25,10 +27,28 @@ button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
 @media print { :host { display: none !important; } }
 `;
 
+export interface ToolbarToggleOptions {
+  label: string;
+  title: string;
+  shortcut: string;
+  pressed: boolean;
+  onToggle(pressed: boolean): void;
+}
+
+export interface ToolbarToggle {
+  setPressed(pressed: boolean): void;
+  remove(): void;
+}
+
+/**
+ * 화면 오른쪽 아래 툴바. 후리가나 컨트롤러가 만들고, 다른 기능(사전 모드 등)은 addToggle로
+ * 켜고 끄는 버튼을 덧붙인다.
+ */
 export interface FuriganaToolbar {
   readonly host: HTMLElement;
   readonly root: ShadowRoot;
   setMode(mode: FuriganaMode): void;
+  addToggle(options: ToolbarToggleOptions): ToolbarToggle;
   destroy(): void;
 }
 
@@ -53,8 +73,6 @@ export function createFuriganaToolbar(
     host.style.setProperty(name!, value!, 'important');
   }
   const root = host.attachShadow({ mode: 'closed' });
-  const style = doc.createElement('style');
-  style.textContent = CSS;
   const group = doc.createElement('div');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', '후리가나');
@@ -80,7 +98,8 @@ export function createFuriganaToolbar(
   status.className = 'status';
   status.setAttribute('role', 'status');
   group.append(status);
-  root.append(style, group);
+  applyShadowStyles(root, CSS);
+  root.append(group);
   // body에 transform이 있으면 fixed가 깨지고, 프레임워크가 body를 갈아끼울 수도 있다
   doc.documentElement.append(host);
 
@@ -94,5 +113,33 @@ export function createFuriganaToolbar(
     current = next;
   };
   setMode(mode);
-  return { host, root, setMode, destroy: () => host.remove() };
+
+  const addToggle = ({ label, title, shortcut, pressed, onToggle }: ToolbarToggleOptions) => {
+    const separator = doc.createElement('span');
+    separator.className = 'separator';
+    separator.setAttribute('aria-hidden', 'true');
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.dataset.toggle = label;
+    button.textContent = label;
+    button.title = title;
+    button.setAttribute('aria-keyshortcuts', shortcut);
+    let state = pressed;
+    const render = () => button.setAttribute('aria-pressed', String(state));
+    button.addEventListener('click', () => onToggle(!state));
+    render();
+    status.before(separator, button);
+    return {
+      setPressed(next: boolean) {
+        if (next !== state) status.textContent = `${label}: ${next ? '켬' : '끔'}`;
+        state = next;
+        render();
+      },
+      remove() {
+        separator.remove();
+        button.remove();
+      },
+    };
+  };
+  return { host, root, setMode, addToggle, destroy: () => host.remove() };
 }

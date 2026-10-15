@@ -1,14 +1,10 @@
 import type { SourceAdapter } from '../adapters/types';
+import { type SyncedSetting, openSyncedSetting } from '../settings/synced';
+import { isShortcut } from '../ui/shortcut';
 import { DEFAULT_FURIGANA_MODE, type FuriganaMode, nextFuriganaMode } from './mode';
 import { loadFuriganaMode, saveFuriganaMode, watchFuriganaMode } from './settings';
-import { isFuriganaShortcut } from './shortcut';
 import { applyFuriganaMode } from './style';
 import { type FuriganaToolbar, type ToolbarOptions, createFuriganaToolbar } from './toolbar';
-
-// storage.sync는 쓰기 횟수 제한(분당 120회)이 있어 연달아 바꾸면 마지막 값만 저장한다
-const SAVE_DELAY_MS = 300;
-// 우리가 쓴 값이 storage 변경 알림으로 되돌아오는 동안은 무시한다(연타 때 모드가 되돌아가지 않게)
-const ECHO_WINDOW_MS = 2000;
 
 export interface FuriganaControlsOptions {
   doc: Document;
@@ -24,87 +20,73 @@ export interface FuriganaControlsOptions {
   createToolbar?: (doc: Document, options: ToolbarOptions) => FuriganaToolbar;
 }
 
-async function resolveMode(initial: Promise<FuriganaMode> | undefined): Promise<FuriganaMode> {
-  try {
-    return await (initial ?? loadFuriganaMode());
-  } catch (error) {
-    console.warn('[YomuKo] 후리가나 모드를 읽지 못해 기본값을 씁니다', error);
-    return DEFAULT_FURIGANA_MODE;
-  }
+export interface FuriganaControls {
+  /** 다른 기능(사전 모드 등)이 토글을 덧붙이는 툴바 */
+  readonly toolbar: FuriganaToolbar;
 }
+
+const FURIGANA_STORE = { load: loadFuriganaMode, save: saveFuriganaMode, watch: watchFuriganaMode };
 
 /**
  * 후리가나 3모드(F1, task 3.3): 저장된 모드 적용, 툴바, `f` 키, 다른 탭과의 동기화,
  * 페이지 자체 토글 반영. 사용자가 고른 모드(툴바·키·페이지 버튼)는 storage.sync에 저장한다.
+ * 시작 전에 중단됐으면 null.
  */
 export async function startFuriganaControls({
   doc,
   adapter,
   signal,
   initialMode,
-  saveDelayMs = SAVE_DELAY_MS,
+  saveDelayMs,
   createToolbar = createFuriganaToolbar,
-}: FuriganaControlsOptions): Promise<void> {
-  if (signal.aborted) return;
-  let mode = await resolveMode(initialMode);
-  if (signal.aborted) return;
+}: FuriganaControlsOptions): Promise<FuriganaControls | null> {
+  if (signal.aborted) return null;
+  let toolbar: FuriganaToolbar | null = null;
+  const show = (next: FuriganaMode): void => {
+    applyFuriganaMode(doc, next);
+    toolbar?.setMode(next);
+  };
+  const setting: SyncedSetting<FuriganaMode> = await openSyncedSetting(FURIGANA_STORE, {
+    fallback: DEFAULT_FURIGANA_MODE,
+    initial: initialMode,
+    saveDelayMs,
+    onExternalChange: show,
+  });
+  if (signal.aborted) {
+    setting.dispose();
+    return null;
+  }
 
   // 정리 작업은 만드는 즉시 등록한다. 시작 도중 예외가 나도 페이지를 되돌릴 수 있게
-  const cleanups: (() => void)[] = [];
+  const cleanups: (() => void)[] = [() => setting.dispose()];
   signal.addEventListener(
     'abort',
     () => {
-      // DOM 복원이 먼저다. 무효화된 컨텍스트에서는 확장 API 해제가 던질 수 있다
-      for (const cleanup of cleanups.reverse()) {
-        try {
-          cleanup();
-        } catch {
-          // 컨텍스트가 사라져 해제할 리스너도 함께 사라졌다
-        }
-      }
+      // DOM 복원이 먼저다(나중에 넣은 것부터). 설정 구독 해제는 맨 마지막
+      for (const cleanup of cleanups.reverse()) cleanup();
     },
     { once: true },
   );
 
-  let saveTimer: ReturnType<typeof setTimeout> | undefined;
-  const ownWrites = new Map<FuriganaMode, number>();
-  const toolbar = createToolbar(doc, { mode, onSelect: (next) => choose(next) });
-  cleanups.push(() => applyFuriganaMode(doc, null), () => toolbar.destroy());
-  cleanups.push(() => clearTimeout(saveTimer));
-
-  const show = (next: FuriganaMode): void => {
-    mode = next;
-    applyFuriganaMode(doc, next);
-    toolbar.setMode(next);
-  };
   const choose = (next: FuriganaMode): void => {
+    setting.set(next);
     show(next);
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      ownWrites.set(next, Date.now() + ECHO_WINDOW_MS);
-      saveFuriganaMode(next).catch((error: unknown) => {
-        // 저장에 실패해도 이 페이지에서는 바뀐 모드로 계속 보인다
-        console.warn('[YomuKo] 후리가나 모드를 저장하지 못했습니다', error);
-      });
-    }, saveDelayMs);
   };
+  const created = createToolbar(doc, { mode: setting.get(), onSelect: choose });
+  toolbar = created;
+  cleanups.push(() => applyFuriganaMode(doc, null), () => created.destroy());
+  applyFuriganaMode(doc, setting.get());
 
-  applyFuriganaMode(doc, mode);
   doc.addEventListener(
     'keydown',
     (event) => {
-      if (isFuriganaShortcut(event)) choose(nextFuriganaMode(mode));
+      if (isShortcut(event, 'f')) choose(nextFuriganaMode(setting.get()));
     },
     { signal },
   );
-  const unwatch = watchFuriganaMode((next) => {
-    const echoUntil = ownWrites.get(next);
-    if (echoUntil !== undefined && Date.now() < echoUntil) return;
-    if (next !== mode) show(next);
-  });
-  cleanups.unshift(unwatch); // 확장 API 해제는 마지막에
   const stopNative = adapter.watchNativeFurigana?.(doc, (shown) =>
     choose(shown ? 'always' : 'never'),
   );
   if (stopNative) cleanups.push(stopNative);
+  return { toolbar: created };
 }
