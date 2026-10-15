@@ -33,6 +33,7 @@ pnpm db:up                  # 개발 DB 생성 + 마이그레이션
 | `pnpm test:coverage` | contracts · extension · web 테스트 (커버리지 80% 게이트) |
 | `pnpm build` | 확장(`.output/chrome-mv3`)·웹 빌드 |
 | `pnpm --filter @yomuko/extension build:safari` | Safari용 확장 빌드(`.output/safari-mv3`). 앱 래퍼는 [tech_doc §5](docs/tech_doc.md) 참고 |
+| `pnpm --filter @yomuko/extension build:safari-app` | Safari 확장을 macOS 앱으로 묶어 로컬 실행용으로 빌드(Xcode 필요). 사용법은 [tech_doc §5](docs/tech_doc.md) |
 | `pnpm worker:test` / `pnpm worker:lint` | Python 워커 테스트 (커버리지 80% 게이트)·ruff 린트·포맷 검사 |
 | `pnpm worker:dev` | 루트 `.env`로 워커 실행 (127.0.0.1:8001) |
 | `pnpm dict:download` / `pnpm dict:load-jmdict` | JMdict 원본 다운로드 / 개발 DB 적재 |
