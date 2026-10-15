@@ -43,7 +43,7 @@ pnpm db:up                  # 개발 DB 생성 + 마이그레이션
 | `pnpm dict:pilot-ko [--limit N]` | JMdict-ko 파일럿: Sonnet 5.5·Haiku 5.5 번역 비교와 검수 페이지 (`.env`에 `ANTHROPIC_API_KEY` 필요, 유료) |
 | `pnpm db:test:schema` | 테스트 DB 마이그레이션 + 스키마 제약 테스트 |
 | `pnpm --filter @yomuko/extension dev` | 확장 개발 모드 (Chrome 자동 실행). 웹 앱 출처는 `WXT_WEB_ORIGIN`(기본 `http://localhost:3000`) |
-| `pnpm --filter @yomuko/web dev` | 웹 개발 서버 |
+| `pnpm --filter @yomuko/web dev` | 웹 개발 서버 (`/api/analyze`는 워커가 떠 있어야 한다: `pnpm worker:dev`) |
 | `pnpm db:new <이름>` | 새 마이그레이션 파일 |
 | `pnpm contracts:generate` | 워커 계약 모델 → JSON Schema → `@yomuko/contracts` TS 타입 |
 

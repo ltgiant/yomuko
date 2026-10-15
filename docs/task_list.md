@@ -93,6 +93,11 @@
 
 - [ ] **4.1 로그인 (F6)**: Auth.js, 제공자 결정(Google / Kakao).
 - [ ] **4.2 `/api/analyze` 프록시**: zod 검증, 허용 도메인, 사용자·IP rate limit, 비로그인 `glossStatus: disabled`.
+  - 진행(비로그인 부분, 2026-10-15): `POST /api/analyze`, `GET /api/analyze/{id}` (`apps/web/src/app/api/analyze/`). zod 엄격 검증(모르는 필드 거부: `gloss`는 BFF가 정한다), 본문 256KB 상한(선언·실제 모두), 클라이언트별 rate limit(분석 20/분, 폴링 120/분, 프로세스 메모리 고정 창 — 여러 인스턴스면 공유 저장소로 바꿔야 함, `TRUST_PROXY=true`일 때만 X-Forwarded-For), 워커 호출은 서비스 토큰·20초 타임아웃, 워커의 성공·거부(200·404·413·422 봉투)만 그대로 넘기고 나머지는 503 + `Retry-After: 5`. 모두 비로그인이라 `gloss: false`(`glossStatus: disabled`).
+  - 실측(로컬 워커+웹): 픽스처 기사 첫 분석 약 260ms(라우트 컴파일 포함), 캐시 15ms. 거부 경로(모르는 필드·해시 불일치·허용 밖 URL·없는 분석) 확인.
+  - 루트 `.env`는 `src/instrumentation.ts`의 `register()`에서 읽는다(next.config의 loadEnvConfig는 요청 처리 환경까지 오지 않았다).
+  - 보안 리뷰 반영: rate limit 키는 신뢰 프록시 한 단 뒤의 X-Forwarded-For 맨 오른쪽(형식 검증, IPv6는 /64), 프로덕션은 디스크 `.env`를 읽지 않고 설정을 시작 때 확인(서비스 토큰·워커 주소 오류, `TRUST_PROXY` 미설정 경고), 워커 호출 `redirect: 'error'`·12초 타임아웃·클라이언트가 끊으면 함께 끊음, 모든 응답 `Cache-Control: no-store`, 비로그인 응답에 풀이가 섞이면 503, JSON이 아닌 본문 415(단순 교차 사이트 전송 차단), 짝 없는 서로게이트는 앞단에서 422.
+  - 남음: 로그인 사용자의 `gloss: true`와 사용자별 한도·LLM 일일 쿼터(4.1·4.3 뒤), 허용 도메인은 지금은 워커 검증에 맡긴다. 비로그인 요청도 분석 행을 만들 수 있어(해시만 맞으면 어떤 본문이든) 배포 전에 새 분석 생성의 전역 일일 상한과 오래된 분석의 보존 기간(TTL) 정리가 필요하다.
 - [ ] **4.3 확장 토큰**: 발급·폐기·만료, 연결 페이지 + content script `postMessage` 핸드오프(origin·nonce 검증, [system_design.md](system_design.md) §3).
 - [ ] **4.4 단어장 (F4)**: API, 중복 병합, 목록·검색·삭제 화면.
 - [ ] **4.5 복습 (F5)**: `ts-fsrs`, `clientReviewId` 중복 방지, 카드 화면, 단축키, 완료 요약.
@@ -117,4 +122,6 @@
 | 기사 풀이 모델 | Phase 2.4 전 | Haiku 5.5 우선 검토 (Opus 제외, 2026-10-14 사용자 결정) |
 | 호스팅 | Phase 0 | Vercel + Fly.io + Neon |
 | Apple Developer Program 가입·iOS 지원 | MVP가 맥 Safari에서 동작한 뒤 | 보류. iOS는 스냅샷 모드 먼저, Safari 지원 다음 ([PRD.md](PRD.md) §8, 2026-10-15 사용자 결정) |
+| rate limit 저장소 | 첫 배포 전 | 지금은 프로세스 메모리(인스턴스 하나에서만 정확). 서버리스·다중 인스턴스면 Upstash Redis 등 공유 저장소 |
+| 분석 보존 기간·비로그인 일일 상한 | 첫 배포 전 | 비로그인 새 분석 생성 일일 상한, 오래된 `article_analysis` 정리(예: 마지막 사용 90일) |
 | 배포 DB 역할 분리 | 첫 배포 전 | 마이그레이션 소유자 / 웹 / 워커(사전·분석·잡 테이블만) 역할 분리. Supabase를 고르면 모든 테이블에 RLS 활성화 |
