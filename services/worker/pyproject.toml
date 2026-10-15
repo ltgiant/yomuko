@@ -12,6 +12,9 @@ dependencies = [
     "fastapi>=0.143.0",
     "psycopg[binary]>=3.3.6",
     "pydantic-settings>=2.15.0",
+    # 사전 릴리스마다 토큰화 결과가 달라지므로 정확한 버전에 고정한다
+    "sudachidict-core==20260723.1",
+    "sudachipy>=0.7.0,<0.8",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -50,3 +53,8 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# 일본어 전각 문장부호·숫자·따옴표는 토큰화와 문장 분할의 정상 입력이라 혼동 가능 문자 검사를 끈다
+"src/yomuko_worker/analysis/*.py" = ["RUF001", "RUF002", "RUF003"]
+"tests/analysis/*.py" = ["RUF001", "RUF002", "RUF003"]
