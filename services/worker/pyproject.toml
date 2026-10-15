@@ -12,8 +12,9 @@ dependencies = [
     "fastapi>=0.143.0",
     "psycopg[binary]>=3.3.6",
     "pydantic-settings>=2.15.0",
-    "sudachidict-core>=20260723.1",
-    "sudachipy>=0.7.0",
+    # 사전 릴리스마다 토큰화 결과가 달라지므로 정확한 버전에 고정한다
+    "sudachidict-core==20260723.1",
+    "sudachipy>=0.7.0,<0.8",
     "uvicorn[standard]>=0.54.0",
 ]
 

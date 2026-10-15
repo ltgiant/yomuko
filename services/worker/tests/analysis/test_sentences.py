@@ -69,6 +69,29 @@ def test_closing_brackets_after_terminator_stay_with_the_sentence(
     assert sentence_texts(text) == expected
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("すごい！\ufe0f次です。", ["すごい！\ufe0f", "次です。"]),
+        ("本当？\ufe0f\u20e3次です。", ["本当？\ufe0f\u20e3", "次です。"]),
+        ("えっ！\ufe0f？次です。", ["えっ！\ufe0f？", "次です。"]),
+    ],
+)
+def test_variation_selectors_after_a_terminator_stay_with_the_sentence(
+    text: str, expected: list[str]
+) -> None:
+    assert sentence_texts(text) == expected
+
+
+def test_token_with_variation_selector_stays_inside_its_sentence() -> None:
+    text = "すごい！\ufe0f次です。"
+    sentences = split_sentences(text)
+
+    for token in tokenize(text):
+        owners = [s for s in sentences if s.start <= token.start and token.end <= s.end]
+        assert len(owners) == 1, token
+
+
 def test_unmatched_closer_does_not_break_following_splits() -> None:
     assert sentence_texts("閉じだけ」です。次。") == ["閉じだけ」です。", "次。"]
 

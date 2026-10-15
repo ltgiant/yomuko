@@ -1034,8 +1034,8 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.143.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.6" },
     { name = "pydantic-settings", specifier = ">=2.15.0" },
-    { name = "sudachidict-core", specifier = ">=20260723.1" },
-    { name = "sudachipy", specifier = ">=0.7.0" },
+    { name = "sudachidict-core", specifier = "==20260723.1" },
+    { name = "sudachipy", specifier = ">=0.7.0,<0.8" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
 ]
 

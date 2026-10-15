@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import pairwise
 
 import pytest
+from sudachipy.errors import SudachiError
 
 from tests.analysis.helpers import utf16_slice
 from yomuko_worker.analysis import tokenize as tokenize_module
@@ -220,6 +221,25 @@ def test_invisible_characters_do_not_glue_to_punctuation() -> None:
     assert (tokens[1].start, tokens[1].end) == (3, 4)
 
 
+@pytest.mark.parametrize("control", ["\x00", "\x01", "\x1f", "\x7f", "\x85", "\x9f"])
+def test_control_characters_never_reach_a_token(control: str) -> None:
+    # NUL 등은 Postgres jsonb가 거부하므로 토큰 표층형에 남으면 안 된다
+    tokens = tokenize(f"あ{control}い")
+
+    assert [t.surface for t in tokens] == ["あ", "い"]
+    assert [(t.start, t.end) for t in tokens] == [(0, 1), (2, 3)]
+
+
+@pytest.mark.parametrize("separator", ["\u2028", "\u2029"])
+def test_line_separators_do_not_glue_to_punctuation(separator: str) -> None:
+    text = f"終わり。{separator}次です。"
+
+    tokens = tokenize(text)
+
+    assert [t.surface for t in tokens] == ["終わり", "。", "次", "です", "。"]
+    assert (tokens[1].start, tokens[1].end) == (3, 4)
+
+
 @pytest.mark.parametrize("text", ["", " ", "\n\n", "\u3000\t\r\n"])
 def test_empty_or_blank_text_yields_no_tokens(text: str) -> None:
     assert tokenize(text) == []
@@ -246,6 +266,26 @@ def test_tokens_are_frozen() -> None:
         token.start = 1  # type: ignore[misc]
     assert isinstance(token.pos, tuple)
     assert isinstance(token.parts, tuple)
+
+
+class TestSymbolAndNumeralReadings:
+    def test_symbols_use_their_surface_as_reading(self) -> None:
+        tokens = {t.surface: t for t in tokenize("本当？はい！そうです。「はい」、ええ。")}
+
+        for symbol in "？！。「」、":
+            assert tokens[symbol].reading == symbol
+
+    def test_digit_numerals_use_their_surface_as_reading(self) -> None:
+        tokens = {t.surface: t for t in tokenize(NUMBERS)}
+
+        assert tokens["１０"].reading == "１０"
+        assert tokens["３５.５"].reading == "３５.５"
+        assert tokens["３"].reading == "３"
+
+    def test_kanji_numerals_keep_a_hiragana_reading(self) -> None:
+        tokens = {t.surface: t for t in tokenize("三人で行く")}
+
+        assert tokens["三"].reading == "さん"
 
 
 class TestLimits:
@@ -297,6 +337,97 @@ class TestLimits:
 
         for token in tokenize(text):
             assert utf16_slice(text, token.start, token.end) == token.surface
+
+
+class TestNormalizedSizeLimit:
+    """Sudachi는 정규화(NFKC)한 텍스트도 65,535바이트까지만 받는다."""
+
+    @pytest.mark.parametrize(
+        "text",
+        ["㍿" * 6000, "ﷺ" * 10000, "㌀。" * 10000],
+        ids=["kabushiki", "salla", "apaato"],
+    )
+    def test_nfkc_expanding_text_is_tokenized(self, text: str) -> None:
+        tokens = tokenize(text)
+
+        assert "".join(t.surface for t in tokens) == text
+        assert tokens[-1].end == len(text)
+        assert all(a.end == b.start for a, b in pairwise(tokens))
+
+    @pytest.mark.parametrize("text", ["㍿" * 6000, "ﷺ" * 10000, "㌀。" * 10000])
+    def test_chunks_are_budgeted_by_the_larger_of_original_and_normalized_size(
+        self, text: str
+    ) -> None:
+        spans = list(tokenize_module._chunk_spans(text))
+
+        assert spans[0][0] == 0
+        assert spans[-1][1] == len(text)
+        assert all(a[1] == b[0] for a, b in pairwise(spans))
+        assert len(spans) > 1
+        for start, end in spans:
+            assert tokenize_module._byte_cost(text[start:end]) <= tokenize_module._MAX_CHUNK_BYTES
+
+    def test_byte_cost_counts_the_larger_side(self) -> None:
+        assert tokenize_module._byte_cost("あ") == 3
+        assert tokenize_module._byte_cost("㍿") == 12  # 株式会社
+        assert tokenize_module._byte_cost("ﷺ") == 33
+        assert tokenize_module._byte_cost("İ") == 3  # 소문자화하면 i + 결합 점으로 늘어난다
+
+    def test_hard_split_budgets_each_character(self) -> None:
+        text = "ﷺ" * 3000  # 구분 지점이 없고 글자당 33바이트
+
+        spans = list(tokenize_module._chunk_spans(text))
+
+        assert len(spans) > 1
+        for start, end in spans:
+            assert tokenize_module._byte_cost(text[start:end]) <= tokenize_module._MAX_CHUNK_BYTES
+
+    def test_safety_net_resplits_when_the_estimate_is_too_small(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(tokenize_module, "_byte_cost", lambda text: 1)
+        text = "㍿" * 6000
+
+        tokens = tokenize(text)
+
+        assert "".join(t.surface for t in tokens) == text
+        assert tokens[-1].end == len(text)
+
+    def test_safety_net_prefers_to_cut_after_a_sentence_end(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(tokenize_module, "_byte_cost", lambda text: 1)
+        text = "㍿。" * 5000  # 원문은 3만 바이트지만 정규화하면 7.5만 바이트
+
+        tokens = tokenize(text)
+
+        assert "".join(t.surface for t in tokens) == text
+        assert [t.surface for t in tokens[:2]] == ["㍿", "。"]
+
+    def test_halfway_cuts_after_the_last_break_before_the_middle(self) -> None:
+        text = "あい。うえおかき"
+
+        assert tokenize_module._halfway(text, 0, len(text)) == 3
+        assert tokenize_module._halfway("あいうえ", 0, 4) == 2  # 구분 지점이 없으면 정가운데
+
+    def test_unanalyzable_text_raises_value_error_not_sudachi_error(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        class Refusing:
+            def tokenize(self, text: str, mode: object) -> list[object]:
+                raise SudachiError("Input is too long")
+
+        monkeypatch.setattr(tokenize_module, "_tokenizer", lambda: Refusing())
+
+        with pytest.raises(ValueError, match="분석"):
+            tokenize("今日は雨です。")
+
+
+def test_cjk_extension_j_counts_as_kanji_compound() -> None:
+    pattern = tokenize_module._KANJI_COMPOUND
+
+    assert pattern.fullmatch(chr(0x323B0) + chr(0x3347F))
+    assert not pattern.fullmatch(chr(0x33480) * 2)
 
 
 class TestReadingConversion:

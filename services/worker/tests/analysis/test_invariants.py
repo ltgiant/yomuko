@@ -10,11 +10,41 @@ from yomuko_worker.analysis.tokenize import split_sentences, tokenize
 ALPHABET = [
     *"今日は雨ですが国際協力機構理事長。！？!?「」『』（）()\n\r \t",
     *"😀𠮟ABCabc123１２３コンピューターカタカナ、…ー〜々",
-    # 전각 공백, ZWSP, BOM, 짝 없는 서로게이트(앞·뒤)
-    *(chr(code) for code in (0x3000, 0x200B, 0xFEFF, 0xD800, 0xDC00)),
+    # NFKC로 길이가 달라지는 글자와 반각 가타카나(탁점 따로)
+    *"㈱㍿㌔㎏ｶﾞﾊﾟ",
+    # 전각 공백, ZWSP, ZWJ, BOM, 줄 구분자 U+2028/2029, 제어 문자(NUL, 0x1f, NEL),
+    # 변이 선택자, 키캡 결합 기호, 짝 없는 서로게이트(앞·뒤)
+    *(
+        chr(code)
+        for code in (
+            0x3000,
+            0x200B,
+            0x200D,
+            0xFEFF,
+            0x2028,
+            0x2029,
+            0x00,
+            0x1F,
+            0x85,
+            0xFE0F,
+            0x20E3,
+            0xD800,
+            0xDC00,
+        )
+    ),
 ]
-# 분석 전에 서로게이트는 U+FFFD로, 보이지 않는 문자는 공백으로 바뀐다 (글자 수는 그대로)
-SANITIZED = str.maketrans({0xD800: 0xFFFD, 0xDC00: 0xFFFD, 0x200B: 0x20, 0xFEFF: 0x20})
+# 분석 전에 서로게이트는 U+FFFD로, 보이지 않는 문자·제어 문자·줄 구분자는 공백으로 바뀐다
+# (글자 수는 그대로)
+SANITIZED = str.maketrans(
+    {0xD800: 0xFFFD, 0xDC00: 0xFFFD}
+    | {code: 0x20 for code in (0x200B, 0x200D, 0xFEFF, 0x2028, 0x2029, 0x00, 0x1F, 0x85)}
+)
+# Sudachi가 공백에 붙여 버려 토큰에서 같이 빠질 수 있는 결합 문자
+LOOSE_MARKS = frozenset(chr(code) for code in (0xFE0F, 0x20E3))
+
+
+def visible(text: str) -> str:
+    return "".join(c for c in text if not c.isspace() and c not in LOOSE_MARKS)
 
 
 def random_texts(count: int) -> list[str]:
@@ -30,6 +60,7 @@ def check_contract(text: str) -> None:
     for token in tokens:
         assert utf16_slice(analyzed, token.start, token.end) == token.surface
         assert token.surface.strip()
+        assert "\x00" not in token.surface
         for part in token.parts:
             assert token.start <= part.start < part.end <= token.end
             assert utf16_slice(analyzed, part.start, part.end) == part.surface
@@ -37,15 +68,18 @@ def check_contract(text: str) -> None:
     assert all(a.end <= b.start for a, b in pairwise(tokens))
 
     # 건너뛴 글자는 공백뿐이다
-    assert "".join(t.surface for t in tokens) == "".join(analyzed.split())
+    assert visible("".join(t.surface for t in tokens)) == visible(analyzed)
 
     assert all(s.start < s.end for s in sentences)
     assert all(a.end <= b.start for a, b in pairwise(sentences))
     assert [s.s for s in sentences] == list(range(len(sentences)))
-    # 모든 토큰은 정확히 한 문장에 들어간다
+    # 모든 토큰의 시작은 정확히 한 문장 안에 있다. 단어(글자·숫자만으로 된 토큰)는 문장 경계를
+    # 넘지 않는다. 기호는 Sudachi가 서로 이어 붙여 한 토큰으로 만들 수 있어 예외다
     for token in tokens:
-        owners = [s for s in sentences if s.start <= token.start and token.end <= s.end]
+        owners = [s for s in sentences if s.start <= token.start < s.end]
         assert len(owners) == 1
+        if token.surface.isalnum():
+            assert token.end <= owners[0].end
 
 
 def test_random_texts_keep_the_token_and_sentence_contract() -> None:
