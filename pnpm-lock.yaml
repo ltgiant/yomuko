@@ -28,6 +28,10 @@ importers:
         version: 2.36.0
 
   apps/extension:
+    dependencies:
+      '@yomuko/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
     devDependencies:
       '@vitest/coverage-v8':
         specifier: 'catalog:'

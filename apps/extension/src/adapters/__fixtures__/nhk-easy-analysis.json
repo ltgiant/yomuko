@@ -1,0 +1,5556 @@
+{
+ "$comment": "apps/extension/src/adapters/__fixtures__/nhk-easy-article.html 본문을 워커로 분석한 응답. 다시 만들기: pnpm fixtures:extension (services/worker/scripts/extension_fixture.py). 사전 뜻은 JMdict(EDRDG, CC BY-SA 4.0)와 JMdict-ko.",
+ "text": "町の図書館で新しいサービスが始まる\n東京の町の図書館で、新しいサービスが始まりました。\n本を借りる人は、スマートフォンで予約することができます。\n図書館の山田花子さんは「たくさんの人に来てほしいです」と話しています。",
+ "contentHash": "sha256:778c3ac5ad6b64c1e84a8a5bd897f23b2b991d508208d7bec8b89615117dd652",
+ "analysis": {
+  "analysisId": "an_00000000000000000000000000000000",
+  "tokens": [
+   {
+    "i": 0,
+    "end": 1,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "정"
+      ],
+      "char": "町"
+     }
+    ],
+    "lemma": "町",
+    "parts": [],
+    "start": 0,
+    "dictIds": [
+     1603990,
+     2853569
+    ],
+    "reading": "まち",
+    "surface": "町"
+   },
+   {
+    "i": 1,
+    "end": 2,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "の",
+    "parts": [],
+    "start": 1,
+    "dictIds": [
+     1469800,
+     1537250,
+     2578110
+    ],
+    "reading": "の",
+    "surface": "の"
+   },
+   {
+    "i": 2,
+    "end": 5,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "도"
+      ],
+      "char": "図"
+     },
+     {
+      "ko": [
+       "서"
+      ],
+      "char": "書"
+     },
+     {
+      "ko": [
+       "관"
+      ],
+      "char": "館"
+     }
+    ],
+    "lemma": "図書館",
+    "parts": [
+     {
+      "end": 4,
+      "lemma": "図書",
+      "start": 2,
+      "reading": "としょ",
+      "surface": "図書"
+     },
+     {
+      "end": 5,
+      "lemma": "館",
+      "start": 4,
+      "reading": "かん",
+      "surface": "館"
+     }
+    ],
+    "start": 2,
+    "dictIds": [
+     1370420
+    ],
+    "reading": "としょかん",
+    "surface": "図書館"
+   },
+   {
+    "i": 3,
+    "end": 6,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "で",
+    "parts": [],
+    "start": 5,
+    "dictIds": [
+     2028980,
+     2654270,
+     2854413
+    ],
+    "reading": "で",
+    "surface": "で"
+   },
+   {
+    "i": 4,
+    "end": 9,
+    "pos": [
+     "形容詞",
+     "一般",
+     "*",
+     "*",
+     "形容詞",
+     "連体形-一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "신"
+      ],
+      "char": "新"
+     }
+    ],
+    "lemma": "新しい",
+    "parts": [],
+    "start": 6,
+    "dictIds": [
+     1361490
+    ],
+    "reading": "あたらしい",
+    "surface": "新しい"
+   },
+   {
+    "i": 5,
+    "end": 13,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "サ変可能"
+    ],
+    "hanja": [],
+    "lemma": "サービス",
+    "parts": [],
+    "start": 9,
+    "dictIds": [
+     1055000
+    ],
+    "reading": "サービス",
+    "surface": "サービス"
+   },
+   {
+    "i": 6,
+    "end": 14,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "が",
+    "parts": [],
+    "start": 13,
+    "dictIds": [
+     2028930,
+     2835619,
+     2872273
+    ],
+    "reading": "が",
+    "surface": "が"
+   },
+   {
+    "i": 7,
+    "end": 17,
+    "pos": [
+     "動詞",
+     "一般",
+     "*",
+     "*",
+     "五段-ラ行",
+     "終止形-一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "시"
+      ],
+      "char": "始"
+     }
+    ],
+    "lemma": "始まる",
+    "parts": [],
+    "start": 14,
+    "dictIds": [
+     1307500
+    ],
+    "reading": "はじまる",
+    "surface": "始まる"
+   },
+   {
+    "i": 8,
+    "end": 20,
+    "pos": [
+     "名詞",
+     "固有名詞",
+     "地名",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "동"
+      ],
+      "char": "東"
+     },
+     {
+      "ko": [
+       "경"
+      ],
+      "char": "京"
+     }
+    ],
+    "lemma": "東京",
+    "parts": [],
+    "start": 18,
+    "dictIds": [
+     1447690
+    ],
+    "reading": "とうきょう",
+    "surface": "東京"
+   },
+   {
+    "i": 9,
+    "end": 21,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "の",
+    "parts": [],
+    "start": 20,
+    "dictIds": [
+     1469800,
+     1537250,
+     2578110
+    ],
+    "reading": "の",
+    "surface": "の"
+   },
+   {
+    "i": 10,
+    "end": 22,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "정"
+      ],
+      "char": "町"
+     }
+    ],
+    "lemma": "町",
+    "parts": [],
+    "start": 21,
+    "dictIds": [
+     1603990,
+     2853569
+    ],
+    "reading": "まち",
+    "surface": "町"
+   },
+   {
+    "i": 11,
+    "end": 23,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "の",
+    "parts": [],
+    "start": 22,
+    "dictIds": [
+     1469800,
+     1537250,
+     2578110
+    ],
+    "reading": "の",
+    "surface": "の"
+   },
+   {
+    "i": 12,
+    "end": 26,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "도"
+      ],
+      "char": "図"
+     },
+     {
+      "ko": [
+       "서"
+      ],
+      "char": "書"
+     },
+     {
+      "ko": [
+       "관"
+      ],
+      "char": "館"
+     }
+    ],
+    "lemma": "図書館",
+    "parts": [
+     {
+      "end": 25,
+      "lemma": "図書",
+      "start": 23,
+      "reading": "としょ",
+      "surface": "図書"
+     },
+     {
+      "end": 26,
+      "lemma": "館",
+      "start": 25,
+      "reading": "かん",
+      "surface": "館"
+     }
+    ],
+    "start": 23,
+    "dictIds": [
+     1370420
+    ],
+    "reading": "としょかん",
+    "surface": "図書館"
+   },
+   {
+    "i": 13,
+    "end": 27,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "で",
+    "parts": [],
+    "start": 26,
+    "dictIds": [
+     2028980,
+     2654270,
+     2854413
+    ],
+    "reading": "で",
+    "surface": "で"
+   },
+   {
+    "i": 14,
+    "end": 28,
+    "pos": [
+     "補助記号",
+     "読点"
+    ],
+    "hanja": [],
+    "lemma": "、",
+    "parts": [],
+    "start": 27,
+    "dictIds": [],
+    "reading": "、",
+    "surface": "、"
+   },
+   {
+    "i": 15,
+    "end": 31,
+    "pos": [
+     "形容詞",
+     "一般",
+     "*",
+     "*",
+     "形容詞",
+     "連体形-一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "신"
+      ],
+      "char": "新"
+     }
+    ],
+    "lemma": "新しい",
+    "parts": [],
+    "start": 28,
+    "dictIds": [
+     1361490
+    ],
+    "reading": "あたらしい",
+    "surface": "新しい"
+   },
+   {
+    "i": 16,
+    "end": 35,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "サ変可能"
+    ],
+    "hanja": [],
+    "lemma": "サービス",
+    "parts": [],
+    "start": 31,
+    "dictIds": [
+     1055000
+    ],
+    "reading": "サービス",
+    "surface": "サービス"
+   },
+   {
+    "i": 17,
+    "end": 36,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "が",
+    "parts": [],
+    "start": 35,
+    "dictIds": [
+     2028930,
+     2835619,
+     2872273
+    ],
+    "reading": "が",
+    "surface": "が"
+   },
+   {
+    "i": 18,
+    "end": 39,
+    "pos": [
+     "動詞",
+     "一般",
+     "*",
+     "*",
+     "五段-ラ行",
+     "連用形-一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "시"
+      ],
+      "char": "始"
+     }
+    ],
+    "lemma": "始まる",
+    "parts": [],
+    "start": 36,
+    "dictIds": [
+     1307500
+    ],
+    "reading": "はじまり",
+    "surface": "始まり"
+   },
+   {
+    "i": 19,
+    "end": 41,
+    "pos": [
+     "助動詞",
+     "*",
+     "*",
+     "*",
+     "助動詞-マス",
+     "連用形-一般"
+    ],
+    "hanja": [],
+    "lemma": "ます",
+    "parts": [],
+    "start": 39,
+    "dictIds": [
+     2210290,
+     1127800,
+     1524900
+    ],
+    "reading": "まし",
+    "surface": "まし"
+   },
+   {
+    "i": 20,
+    "end": 42,
+    "pos": [
+     "助動詞",
+     "*",
+     "*",
+     "*",
+     "助動詞-タ",
+     "終止形-一般"
+    ],
+    "hanja": [],
+    "lemma": "た",
+    "parts": [],
+    "start": 41,
+    "dictIds": [
+     2654250,
+     2871946,
+     1949190
+    ],
+    "reading": "た",
+    "surface": "た"
+   },
+   {
+    "i": 21,
+    "end": 43,
+    "pos": [
+     "補助記号",
+     "句点"
+    ],
+    "hanja": [],
+    "lemma": "。",
+    "parts": [],
+    "start": 42,
+    "dictIds": [],
+    "reading": "。",
+    "surface": "。"
+   },
+   {
+    "i": 22,
+    "end": 45,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "본"
+      ],
+      "char": "本"
+     }
+    ],
+    "lemma": "本",
+    "parts": [],
+    "start": 44,
+    "dictIds": [
+     1522150,
+     1260670
+    ],
+    "reading": "ほん",
+    "surface": "本"
+   },
+   {
+    "i": 23,
+    "end": 46,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "を",
+    "parts": [],
+    "start": 45,
+    "dictIds": [
+     2029010
+    ],
+    "reading": "を",
+    "surface": "を"
+   },
+   {
+    "i": 24,
+    "end": 49,
+    "pos": [
+     "動詞",
+     "一般",
+     "*",
+     "*",
+     "上一段-ラ行",
+     "連体形-一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "차"
+      ],
+      "char": "借"
+     }
+    ],
+    "lemma": "借りる",
+    "parts": [],
+    "start": 46,
+    "dictIds": [
+     1323560
+    ],
+    "reading": "かりる",
+    "surface": "借りる"
+   },
+   {
+    "i": 25,
+    "end": 50,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "인"
+      ],
+      "char": "人"
+     }
+    ],
+    "lemma": "人",
+    "parts": [],
+    "start": 49,
+    "dictIds": [
+     1580640,
+     1366410,
+     2149890
+    ],
+    "reading": "ひと",
+    "surface": "人"
+   },
+   {
+    "i": 26,
+    "end": 51,
+    "pos": [
+     "助詞",
+     "係助詞"
+    ],
+    "hanja": [],
+    "lemma": "は",
+    "parts": [],
+    "start": 50,
+    "dictIds": [
+     2028920,
+     2029740,
+     2069620
+    ],
+    "reading": "は",
+    "surface": "は"
+   },
+   {
+    "i": 27,
+    "end": 52,
+    "pos": [
+     "補助記号",
+     "読点"
+    ],
+    "hanja": [],
+    "lemma": "、",
+    "parts": [],
+    "start": 51,
+    "dictIds": [],
+    "reading": "、",
+    "surface": "、"
+   },
+   {
+    "i": 28,
+    "end": 59,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [],
+    "lemma": "スマートフォン",
+    "parts": [],
+    "start": 52,
+    "dictIds": [
+     2304550
+    ],
+    "reading": "スマートフォン",
+    "surface": "スマートフォン"
+   },
+   {
+    "i": 29,
+    "end": 60,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "で",
+    "parts": [],
+    "start": 59,
+    "dictIds": [
+     2028980,
+     2654270,
+     2854413
+    ],
+    "reading": "で",
+    "surface": "で"
+   },
+   {
+    "i": 30,
+    "end": 62,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "サ変可能"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "여"
+      ],
+      "char": "予"
+     },
+     {
+      "ko": [
+       "약",
+       "요"
+      ],
+      "char": "約"
+     }
+    ],
+    "lemma": "予約",
+    "parts": [],
+    "start": 60,
+    "dictIds": [
+     1543750
+    ],
+    "reading": "よやく",
+    "surface": "予約"
+   },
+   {
+    "i": 31,
+    "end": 64,
+    "pos": [
+     "動詞",
+     "非自立可能",
+     "*",
+     "*",
+     "サ行変格",
+     "連体形-一般"
+    ],
+    "hanja": [],
+    "lemma": "する",
+    "parts": [],
+    "start": 62,
+    "dictIds": [
+     1157170,
+     1567440,
+     1595910
+    ],
+    "reading": "する",
+    "surface": "する"
+   },
+   {
+    "i": 32,
+    "end": 66,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [],
+    "lemma": "こと",
+    "parts": [],
+    "start": 64,
+    "dictIds": [
+     1313580,
+     1241450,
+     1956230
+    ],
+    "reading": "こと",
+    "surface": "こと"
+   },
+   {
+    "i": 33,
+    "end": 67,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "が",
+    "parts": [],
+    "start": 66,
+    "dictIds": [
+     2028930,
+     2835619,
+     2872273
+    ],
+    "reading": "が",
+    "surface": "が"
+   },
+   {
+    "i": 34,
+    "end": 69,
+    "pos": [
+     "動詞",
+     "非自立可能",
+     "*",
+     "*",
+     "上一段-カ行",
+     "連用形-一般"
+    ],
+    "hanja": [],
+    "lemma": "できる",
+    "parts": [],
+    "start": 67,
+    "dictIds": [
+     1340450,
+     1339500
+    ],
+    "reading": "でき",
+    "surface": "でき"
+   },
+   {
+    "i": 35,
+    "end": 71,
+    "pos": [
+     "助動詞",
+     "*",
+     "*",
+     "*",
+     "助動詞-マス",
+     "終止形-一般"
+    ],
+    "hanja": [],
+    "lemma": "ます",
+    "parts": [],
+    "start": 69,
+    "dictIds": [
+     2210290,
+     1127800,
+     1524900
+    ],
+    "reading": "ます",
+    "surface": "ます"
+   },
+   {
+    "i": 36,
+    "end": 72,
+    "pos": [
+     "補助記号",
+     "句点"
+    ],
+    "hanja": [],
+    "lemma": "。",
+    "parts": [],
+    "start": 71,
+    "dictIds": [],
+    "reading": "。",
+    "surface": "。"
+   },
+   {
+    "i": 37,
+    "end": 76,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "도"
+      ],
+      "char": "図"
+     },
+     {
+      "ko": [
+       "서"
+      ],
+      "char": "書"
+     },
+     {
+      "ko": [
+       "관"
+      ],
+      "char": "館"
+     }
+    ],
+    "lemma": "図書館",
+    "parts": [
+     {
+      "end": 75,
+      "lemma": "図書",
+      "start": 73,
+      "reading": "としょ",
+      "surface": "図書"
+     },
+     {
+      "end": 76,
+      "lemma": "館",
+      "start": 75,
+      "reading": "かん",
+      "surface": "館"
+     }
+    ],
+    "start": 73,
+    "dictIds": [
+     1370420
+    ],
+    "reading": "としょかん",
+    "surface": "図書館"
+   },
+   {
+    "i": 38,
+    "end": 77,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "の",
+    "parts": [],
+    "start": 76,
+    "dictIds": [
+     1469800,
+     1537250,
+     2578110
+    ],
+    "reading": "の",
+    "surface": "の"
+   },
+   {
+    "i": 39,
+    "end": 79,
+    "pos": [
+     "名詞",
+     "固有名詞",
+     "人名",
+     "姓"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "산"
+      ],
+      "char": "山"
+     },
+     {
+      "ko": [
+       "전"
+      ],
+      "char": "田"
+     }
+    ],
+    "lemma": "山田",
+    "parts": [],
+    "start": 77,
+    "dictIds": [],
+    "reading": "やまだ",
+    "surface": "山田"
+   },
+   {
+    "i": 40,
+    "end": 81,
+    "pos": [
+     "名詞",
+     "固有名詞",
+     "人名",
+     "名"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "화"
+      ],
+      "char": "花"
+     },
+     {
+      "ko": [
+       "자"
+      ],
+      "char": "子"
+     }
+    ],
+    "lemma": "花子",
+    "parts": [],
+    "start": 79,
+    "dictIds": [
+     2221360
+    ],
+    "reading": "はなこ",
+    "surface": "花子"
+   },
+   {
+    "i": 41,
+    "end": 83,
+    "pos": [
+     "接尾辞",
+     "名詞的",
+     "一般"
+    ],
+    "hanja": [],
+    "lemma": "さん",
+    "parts": [],
+    "start": 81,
+    "dictIds": [
+     1005340,
+     2085690,
+     2106250
+    ],
+    "reading": "さん",
+    "surface": "さん"
+   },
+   {
+    "i": 42,
+    "end": 84,
+    "pos": [
+     "助詞",
+     "係助詞"
+    ],
+    "hanja": [],
+    "lemma": "は",
+    "parts": [],
+    "start": 83,
+    "dictIds": [
+     2028920,
+     2029740,
+     2069620
+    ],
+    "reading": "は",
+    "surface": "は"
+   },
+   {
+    "i": 43,
+    "end": 85,
+    "pos": [
+     "補助記号",
+     "括弧開"
+    ],
+    "hanja": [],
+    "lemma": "「",
+    "parts": [],
+    "start": 84,
+    "dictIds": [],
+    "reading": "「",
+    "surface": "「"
+   },
+   {
+    "i": 44,
+    "end": 89,
+    "pos": [
+     "形状詞",
+     "一般"
+    ],
+    "hanja": [],
+    "lemma": "たくさん",
+    "parts": [],
+    "start": 85,
+    "dictIds": [
+     1415870
+    ],
+    "reading": "たくさん",
+    "surface": "たくさん"
+   },
+   {
+    "i": 45,
+    "end": 90,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "の",
+    "parts": [],
+    "start": 89,
+    "dictIds": [
+     1469800,
+     1537250,
+     2578110
+    ],
+    "reading": "の",
+    "surface": "の"
+   },
+   {
+    "i": 46,
+    "end": 91,
+    "pos": [
+     "名詞",
+     "普通名詞",
+     "一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "인"
+      ],
+      "char": "人"
+     }
+    ],
+    "lemma": "人",
+    "parts": [],
+    "start": 90,
+    "dictIds": [
+     1580640,
+     1366410,
+     2149890
+    ],
+    "reading": "ひと",
+    "surface": "人"
+   },
+   {
+    "i": 47,
+    "end": 92,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "に",
+    "parts": [],
+    "start": 91,
+    "dictIds": [
+     2028990,
+     2029750,
+     1461140
+    ],
+    "reading": "に",
+    "surface": "に"
+   },
+   {
+    "i": 48,
+    "end": 93,
+    "pos": [
+     "動詞",
+     "非自立可能",
+     "*",
+     "*",
+     "カ行変格",
+     "連用形-一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "래"
+      ],
+      "char": "来"
+     }
+    ],
+    "lemma": "来る",
+    "parts": [],
+    "start": 92,
+    "dictIds": [
+     1547720,
+     1591270
+    ],
+    "reading": "き",
+    "surface": "来"
+   },
+   {
+    "i": 49,
+    "end": 94,
+    "pos": [
+     "助詞",
+     "接続助詞"
+    ],
+    "hanja": [],
+    "lemma": "て",
+    "parts": [],
+    "start": 93,
+    "dictIds": [
+     2086960,
+     2654270,
+     1327190
+    ],
+    "reading": "て",
+    "surface": "て"
+   },
+   {
+    "i": 50,
+    "end": 97,
+    "pos": [
+     "形容詞",
+     "非自立可能",
+     "*",
+     "*",
+     "形容詞",
+     "終止形-一般"
+    ],
+    "hanja": [],
+    "lemma": "ほしい",
+    "parts": [],
+    "start": 94,
+    "dictIds": [
+     1547330,
+     1637720
+    ],
+    "reading": "ほしい",
+    "surface": "ほしい"
+   },
+   {
+    "i": 51,
+    "end": 99,
+    "pos": [
+     "助動詞",
+     "*",
+     "*",
+     "*",
+     "助動詞-デス",
+     "終止形-一般"
+    ],
+    "hanja": [],
+    "lemma": "です",
+    "parts": [],
+    "start": 97,
+    "dictIds": [
+     1628500,
+     1920060,
+     2701430
+    ],
+    "reading": "です",
+    "surface": "です"
+   },
+   {
+    "i": 52,
+    "end": 100,
+    "pos": [
+     "補助記号",
+     "括弧閉"
+    ],
+    "hanja": [],
+    "lemma": "」",
+    "parts": [],
+    "start": 99,
+    "dictIds": [],
+    "reading": "」",
+    "surface": "」"
+   },
+   {
+    "i": 53,
+    "end": 101,
+    "pos": [
+     "助詞",
+     "格助詞"
+    ],
+    "hanja": [],
+    "lemma": "と",
+    "parts": [],
+    "start": 100,
+    "dictIds": [
+     1008490,
+     2029780,
+     2842571
+    ],
+    "reading": "と",
+    "surface": "と"
+   },
+   {
+    "i": 54,
+    "end": 103,
+    "pos": [
+     "動詞",
+     "一般",
+     "*",
+     "*",
+     "五段-サ行",
+     "連用形-一般"
+    ],
+    "hanja": [
+     {
+      "ko": [
+       "화"
+      ],
+      "char": "話"
+     }
+    ],
+    "lemma": "話す",
+    "parts": [],
+    "start": 101,
+    "dictIds": [
+     1562350
+    ],
+    "reading": "はなし",
+    "surface": "話し"
+   },
+   {
+    "i": 55,
+    "end": 104,
+    "pos": [
+     "助詞",
+     "接続助詞"
+    ],
+    "hanja": [],
+    "lemma": "て",
+    "parts": [],
+    "start": 103,
+    "dictIds": [
+     2086960,
+     2654270,
+     1327190
+    ],
+    "reading": "て",
+    "surface": "て"
+   },
+   {
+    "i": 56,
+    "end": 105,
+    "pos": [
+     "動詞",
+     "非自立可能",
+     "*",
+     "*",
+     "上一段-ア行",
+     "連用形-一般"
+    ],
+    "hanja": [],
+    "lemma": "いる",
+    "parts": [],
+    "start": 104,
+    "dictIds": [
+     1577980,
+     1546640,
+     1465580
+    ],
+    "reading": "い",
+    "surface": "い"
+   },
+   {
+    "i": 57,
+    "end": 107,
+    "pos": [
+     "助動詞",
+     "*",
+     "*",
+     "*",
+     "助動詞-マス",
+     "終止形-一般"
+    ],
+    "hanja": [],
+    "lemma": "ます",
+    "parts": [],
+    "start": 105,
+    "dictIds": [
+     2210290,
+     1127800,
+     1524900
+    ],
+    "reading": "ます",
+    "surface": "ます"
+   },
+   {
+    "i": 58,
+    "end": 108,
+    "pos": [
+     "補助記号",
+     "句点"
+    ],
+    "hanja": [],
+    "lemma": "。",
+    "parts": [],
+    "start": 107,
+    "dictIds": [],
+    "reading": "。",
+    "surface": "。"
+   }
+  ],
+  "sentences": [
+   {
+    "s": 0,
+    "end": 17,
+    "start": 0
+   },
+   {
+    "s": 1,
+    "end": 43,
+    "start": 18
+   },
+   {
+    "s": 2,
+    "end": 72,
+    "start": 44
+   },
+   {
+    "s": 3,
+    "end": 108,
+    "start": 73
+   }
+  ],
+  "dict": {
+   "1327190": {
+    "headwords": [
+     "手"
+    ],
+    "readings": [
+     "て"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "hand",
+       "arm"
+      ],
+      "ko": [
+       "손",
+       "팔"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "forepaw",
+       "foreleg"
+      ],
+      "ko": [
+       "앞발"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "handle"
+      ],
+      "ko": [
+       "손잡이"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "hand",
+       "worker",
+       "help"
+      ],
+      "ko": [
+       "일손"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "trouble",
+       "care",
+       "effort"
+      ],
+      "ko": [
+       "수고",
+       "노고"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "means",
+       "way",
+       "trick",
+       "move",
+       "technique",
+       "workmanship"
+      ],
+      "ko": [
+       "수단",
+       "솜씨"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "hand",
+       "handwriting"
+      ],
+      "ko": [
+       "필체",
+       "글씨"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "kind",
+       "type",
+       "sort"
+      ],
+      "ko": [
+       "종류"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "one's hands",
+       "one's possession"
+      ],
+      "ko": [
+       "수중",
+       "손안"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "ability to cope"
+      ],
+      "ko": [
+       "대처 능력"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "hand (of cards)"
+      ],
+      "ko": [
+       "패"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "direction"
+      ],
+      "ko": [
+       "방향"
+      ]
+     },
+     {
+      "pos": [
+       "n",
+       "n-suf",
+       "ctr"
+      ],
+      "en": [
+       "move (in go, shogi, etc.)"
+      ],
+      "ko": [
+       "수",
+       "착수"
+      ]
+     }
+    ]
+   },
+   "1447690": {
+    "headwords": [
+     "東京",
+     "東亰"
+    ],
+    "readings": [
+     "とうきょう",
+     "とうけい"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "Tokyo"
+      ],
+      "ko": [
+       "도쿄"
+      ]
+     }
+    ]
+   },
+   "1461140": {
+    "headwords": [
+     "二",
+     "２",
+     "弐",
+     "弍",
+     "貳",
+     "貮"
+    ],
+    "readings": [
+     "に",
+     "ふた",
+     "ふ",
+     "ふう"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "num"
+      ],
+      "en": [
+       "two",
+       "2"
+      ],
+      "ko": [
+       "이",
+       "둘"
+      ]
+     }
+    ]
+   },
+   "1522150": {
+    "headwords": [
+     "本"
+    ],
+    "readings": [
+     "ほん"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "book",
+       "volume",
+       "script"
+      ],
+      "ko": [
+       "책",
+       "권"
+      ]
+     },
+     {
+      "pos": [
+       "pref"
+      ],
+      "en": [
+       "this",
+       "present",
+       "current",
+       "... in question",
+       "... at issue"
+      ],
+      "ko": [
+       "이",
+       "이번"
+      ]
+     },
+     {
+      "pos": [
+       "pref"
+      ],
+      "en": [
+       "main",
+       "head",
+       "principal"
+      ],
+      "ko": [
+       "주요",
+       "주된"
+      ]
+     },
+     {
+      "pos": [
+       "pref"
+      ],
+      "en": [
+       "real",
+       "genuine",
+       "regular",
+       "proper"
+      ],
+      "ko": [
+       "진짜",
+       "정식"
+      ]
+     },
+     {
+      "pos": [
+       "ctr"
+      ],
+      "en": [
+       "counter for long, thin objects (sticks, tubes, strings, bottles, pillars, rivers, rail lines, etc.)"
+      ],
+      "ko": [
+       "개",
+       "가닥"
+      ]
+     },
+     {
+      "pos": [
+       "ctr"
+      ],
+      "en": [
+       "counter for films, TV shows, etc."
+      ],
+      "ko": [
+       "편"
+      ]
+     },
+     {
+      "pos": [
+       "ctr"
+      ],
+      "en": [
+       "counter for telephone calls, letters, and emails"
+      ],
+      "ko": [
+       "통"
+      ]
+     },
+     {
+      "pos": [
+       "ctr"
+      ],
+      "en": [
+       "counter for goals, home runs, etc."
+      ],
+      "ko": [
+       "개"
+      ]
+     },
+     {
+      "pos": [
+       "ctr"
+      ],
+      "en": [
+       "counter for rounds or points (in judo, kendo, etc.)"
+      ],
+      "ko": [
+       "점"
+      ]
+     }
+    ]
+   },
+   "1005340": {
+    "headwords": [],
+    "readings": [
+     "さん"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "suf"
+      ],
+      "en": [
+       "Mr",
+       "Mrs",
+       "Miss",
+       "Ms",
+       "-san"
+      ],
+      "ko": [
+       "씨"
+      ]
+     }
+    ]
+   },
+   "1637720": {
+    "headwords": [
+     "糒",
+     "干し飯",
+     "乾し飯",
+     "干飯",
+     "乾飯"
+    ],
+    "readings": [
+     "ほしい",
+     "ほしいい"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "dried boiled rice used mainly as provisions of samurai troops and travelers (travellers)"
+      ],
+      "ko": [
+       "건반",
+       "말린 밥"
+      ]
+     }
+    ]
+   },
+   "2069620": {
+    "headwords": [],
+    "readings": [
+     "はあ",
+     "はー",
+     "は",
+     "はぁ",
+     "はあっ",
+     "はーッ",
+     "はあーっ",
+     "はあー",
+     "はーっ",
+     "はぁっ",
+     "はぁー",
+     "はーあ",
+     "はぁーっ",
+     "ハア",
+     "ハァ",
+     "ハーッ",
+     "ハアーッ",
+     "ハァー",
+     "ハ〜",
+     "ハアー",
+     "ハァ〜",
+     "ハアア",
+     "ハァーッ"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "int"
+      ],
+      "en": [
+       "yes",
+       "indeed",
+       "well"
+      ],
+      "ko": [
+       "예",
+       "그래"
+      ]
+     },
+     {
+      "pos": [
+       "int"
+      ],
+      "en": [
+       "ha!"
+      ],
+      "ko": [
+       "하"
+      ]
+     },
+     {
+      "pos": [
+       "int"
+      ],
+      "en": [
+       "what?",
+       "huh?"
+      ],
+      "ko": [
+       "뭐?",
+       "응?"
+      ]
+     },
+     {
+      "pos": [
+       "int"
+      ],
+      "en": [
+       "sigh"
+      ],
+      "ko": [
+       "하아",
+       "휴"
+      ]
+     }
+    ]
+   },
+   "1340450": {
+    "headwords": [
+     "出来る",
+     "出きる",
+     "出來る"
+    ],
+    "readings": [
+     "できる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to be able to do",
+       "to be possible",
+       "to be permitted (to do)"
+      ],
+      "ko": [
+       "할 수 있다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to be good at",
+       "to do well",
+       "to be proficient (in)",
+       "to be capable"
+      ],
+      "ko": [
+       "잘하다",
+       "능숙하다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to come into existence",
+       "to form",
+       "to appear",
+       "to come up (of a matter)",
+       "to be born",
+       "to make (a friend)",
+       "to get (a girlfriend, free time, etc.)"
+      ],
+      "ko": [
+       "생기다",
+       "만들어지다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to be made",
+       "to be built",
+       "to be constructed",
+       "to be formed",
+       "to be established",
+       "to be set up"
+      ],
+      "ko": [
+       "만들어지다",
+       "세워지다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to be finished",
+       "to be completed",
+       "to be done",
+       "to be ready"
+      ],
+      "ko": [
+       "완성되다",
+       "끝나다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to grow (of a crop)",
+       "to be produced"
+      ],
+      "ko": [
+       "자라다",
+       "생산되다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to be mature and well-balanced",
+       "to be of fine character"
+      ],
+      "ko": [
+       "성숙하다",
+       "훌륭하다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to be by nature",
+       "to be born ..."
+      ],
+      "ko": [
+       "타고나다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to become (sexually) involved (with)",
+       "to become intimate (with)",
+       "to take up (with someone)"
+      ],
+      "ko": [
+       "사귀다",
+       "관계를 맺다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to get pregnant"
+      ],
+      "ko": [
+       "임신하다"
+      ]
+     }
+    ]
+   },
+   "1920060": {
+    "headwords": [],
+    "readings": [
+     "デス"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "death"
+      ],
+      "ko": [
+       "죽음"
+      ]
+     }
+    ]
+   },
+   "1547330": {
+    "headwords": [
+     "欲しい"
+    ],
+    "readings": [
+     "ほしい"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "adj-i"
+      ],
+      "en": [
+       "wanting (to have)",
+       "desiring",
+       "wishing for"
+      ],
+      "ko": [
+       "갖고 싶다",
+       "원하다"
+      ]
+     },
+     {
+      "pos": [
+       "adj-i",
+       "aux-adj"
+      ],
+      "en": [
+       "I want (you, them, etc.) to (do)"
+      ],
+      "ko": [
+       "-어 주기를 바라다"
+      ]
+     }
+    ]
+   },
+   "1415870": {
+    "headwords": [
+     "沢山"
+    ],
+    "readings": [
+     "たくさん"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "adj-no",
+       "adj-na",
+       "n",
+       "adv"
+      ],
+      "en": [
+       "a lot",
+       "lots",
+       "plenty",
+       "many",
+       "a large number",
+       "much",
+       "a great deal",
+       "a good deal"
+      ],
+      "ko": [
+       "많이",
+       "잔뜩"
+      ]
+     },
+     {
+      "pos": [
+       "adj-no",
+       "adj-na",
+       "n",
+       "adv"
+      ],
+      "en": [
+       "enough",
+       "sufficient"
+      ],
+      "ko": [
+       "충분하다"
+      ]
+     }
+    ]
+   },
+   "1366410": {
+    "headwords": [
+     "人"
+    ],
+    "readings": [
+     "じん"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "suf"
+      ],
+      "en": [
+       "-ian (e.g. Italian)",
+       "-ite (e.g. Tokyoite)"
+      ],
+      "ko": [
+       "-인"
+      ]
+     },
+     {
+      "pos": [
+       "suf"
+      ],
+      "en": [
+       "-er (e.g. performer, etc.)",
+       "person working with ..."
+      ],
+      "ko": [
+       "-자",
+       "-가"
+      ]
+     },
+     {
+      "pos": [
+       "suf"
+      ],
+      "en": [
+       "man",
+       "person",
+       "people"
+      ],
+      "ko": [
+       "사람"
+      ]
+     }
+    ]
+   },
+   "2149890": {
+    "headwords": [
+     "人"
+    ],
+    "readings": [
+     "にん"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "ctr"
+      ],
+      "en": [
+       "counter for people"
+      ],
+      "ko": [
+       "명"
+      ]
+     }
+    ]
+   },
+   "2701430": {
+    "headwords": [
+     "出洲",
+     "出州"
+    ],
+    "readings": [
+     "でず",
+     "です"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "spit (of land)"
+      ],
+      "ko": [
+       "모래톱",
+       "사주"
+      ]
+     }
+    ]
+   },
+   "1524900": {
+    "headwords": [
+     "鱒"
+    ],
+    "readings": [
+     "ます",
+     "マス"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "trout",
+       "sea trout"
+      ],
+      "ko": [
+       "송어"
+      ]
+     }
+    ]
+   },
+   "2029740": {
+    "headwords": [],
+    "readings": [
+     "ハ"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "3rd (in a sequence denoted by the iroha system)",
+       "c",
+       "iii"
+      ],
+      "ko": [
+       "하"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "C (note)"
+      ],
+      "ko": [
+       "다"
+      ]
+     }
+    ]
+   },
+   "2029750": {
+    "headwords": [],
+    "readings": [
+     "ニ"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "4th (in a sequence denoted by the iroha system)",
+       "d",
+       "iv"
+      ],
+      "ko": [
+       "니"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "D (note)"
+      ],
+      "ko": [
+       "레"
+      ]
+     }
+    ]
+   },
+   "2029780": {
+    "headwords": [],
+    "readings": [
+     "ト"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "7th (in a sequence denoted by the iroha system)",
+       "g",
+       "vii"
+      ],
+      "ko": [
+       "토"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "G (note)"
+      ],
+      "ko": [
+       "솔"
+      ]
+     }
+    ]
+   },
+   "2835619": {
+    "headwords": [],
+    "readings": [
+     "ガー",
+     "がー",
+     "ガ"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "(but) what about (the) ...",
+       "(but) what about those ..."
+      ],
+      "ko": [
+       "명사 뒤에 붙어 흉내 내며 놀리는 말"
+      ]
+     }
+    ]
+   },
+   "1313580": {
+    "headwords": [
+     "事",
+     "縡"
+    ],
+    "readings": [
+     "こと"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "thing",
+       "matter"
+      ],
+      "ko": [
+       "것",
+       "일"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "incident",
+       "occurrence",
+       "event",
+       "something serious",
+       "trouble",
+       "crisis"
+      ],
+      "ko": [
+       "사건",
+       "일"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "circumstances",
+       "situation",
+       "state of affairs"
+      ],
+      "ko": [
+       "사정",
+       "형편"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "work",
+       "business",
+       "affair"
+      ],
+      "ko": [
+       "일",
+       "업무"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "after an inflectable word, creates a noun phrase indicating something the speaker does not feel close to"
+      ],
+      "ko": [
+       "활용어 뒤에 붙어 거리감을 나타내는 명사구"
+      ]
+     },
+     {
+      "pos": [
+       "n-suf"
+      ],
+      "en": [
+       "nominalizing suffix"
+      ],
+      "ko": [
+       "명사를 만드는 접미사"
+      ]
+     },
+     {
+      "pos": [
+       "n-suf"
+      ],
+      "en": [
+       "pretending to ...",
+       "playing make-believe ..."
+      ],
+      "ko": [
+       "흉내 내기 놀이",
+       "척하기"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "alias",
+       "also known as",
+       "otherwise known as",
+       "or"
+      ],
+      "ko": [
+       "별명",
+       "다른 이름"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "necessity",
+       "need"
+      ],
+      "ko": [
+       "필요 없음",
+       "할 필요가 없음"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "you should ...",
+       "I advise that you ...",
+       "it's important to ..."
+      ],
+      "ko": [
+       "하는 것이 좋다"
+      ]
+     }
+    ]
+   },
+   "1260670": {
+    "headwords": [
+     "元",
+     "本",
+     "素",
+     "基",
+     "因"
+    ],
+    "readings": [
+     "もと"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "origin",
+       "source",
+       "beginning"
+      ],
+      "ko": [
+       "근원",
+       "기원"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "basis",
+       "base",
+       "foundation",
+       "root"
+      ],
+      "ko": [
+       "기초",
+       "토대"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "cause"
+      ],
+      "ko": [
+       "원인"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "(raw) material",
+       "ingredient",
+       "base",
+       "mix (e.g. for a cake)",
+       "(soup) stock"
+      ],
+      "ko": [
+       "재료",
+       "원료"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "capital",
+       "principal",
+       "cost price"
+      ],
+      "ko": [
+       "원금",
+       "원가"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "root (of a plant)",
+       "(tree) trunk"
+      ],
+      "ko": [
+       "뿌리",
+       "줄기"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "part (of a brush, chopsticks, etc.) one holds (with the hand)"
+      ],
+      "ko": [
+       "손잡이"
+      ]
+     },
+     {
+      "pos": [
+       "ctr"
+      ],
+      "en": [
+       "counter for plants or trees"
+      ],
+      "ko": [
+       "그루"
+      ]
+     }
+    ]
+   },
+   "2654250": {
+    "headwords": [],
+    "readings": [
+     "た",
+     "だ"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "aux-v"
+      ],
+      "en": [
+       "did",
+       "(have) done"
+      ],
+      "ko": [
+       "과거와 완료를 나타내는 조동사"
+      ]
+     },
+     {
+      "pos": [
+       "aux-v"
+      ],
+      "en": [
+       "(please) do"
+      ],
+      "ko": [
+       "가볍게 명령하는 어조를 나타내는 조동사"
+      ]
+     }
+    ]
+   },
+   "2654270": {
+    "headwords": [],
+    "readings": [
+     "て",
+     "で"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "and"
+      ],
+      "ko": [
+       "동사와 형용사를 이어 주는 연결 표현"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "(and) then"
+      ],
+      "ko": [
+       "그리고 나서"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "because (of)",
+       "so",
+       "since"
+      ],
+      "ko": [
+       "이유를 나타내는 연결 표현"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "through (that)",
+       "by"
+      ],
+      "ko": [
+       "수단을 나타내는 연결 표현"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "although",
+       "but",
+       "(and) yet"
+      ],
+      "ko": [
+       "역접을 나타내는 연결 표현"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "particle used to connect to auxiliary verbs"
+      ],
+      "ko": [
+       "보조 동사에 이어 붙이는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "particle used to form compound verbs"
+      ],
+      "ko": [
+       "복합 동사를 만드는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "please (do)"
+      ],
+      "ko": [
+       "문장 끝에서 가볍게 부탁하는 말"
+      ]
+     }
+    ]
+   },
+   "1628500": {
+    "headwords": [],
+    "readings": [
+     "です"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "cop",
+       "aux-v"
+      ],
+      "en": [
+       "be",
+       "is"
+      ],
+      "ko": [
+       "정중하게 서술을 맺는 말"
+      ]
+     }
+    ]
+   },
+   "1603990": {
+    "headwords": [
+     "町",
+     "街"
+    ],
+    "readings": [
+     "まち"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "town",
+       "block",
+       "neighbourhood",
+       "neighborhood"
+      ],
+      "ko": [
+       "동네",
+       "마을"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "downtown",
+       "main street"
+      ],
+      "ko": [
+       "번화가"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "street",
+       "road"
+      ],
+      "ko": [
+       "거리",
+       "길"
+      ]
+     }
+    ]
+   },
+   "1307500": {
+    "headwords": [
+     "始まる",
+     "創まる"
+    ],
+    "readings": [
+     "はじまる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v5r",
+       "vi"
+      ],
+      "en": [
+       "to begin",
+       "to start",
+       "to commence"
+      ],
+      "ko": [
+       "시작되다"
+      ]
+     },
+     {
+      "pos": [
+       "v5r",
+       "vi"
+      ],
+      "en": [
+       "to happen (again)",
+       "to begin (anew)"
+      ],
+      "ko": [
+       "다시 시작되다",
+       "재개되다"
+      ]
+     },
+     {
+      "pos": [
+       "v5r",
+       "vi"
+      ],
+      "en": [
+       "to date (from)",
+       "to originate (in)"
+      ],
+      "ko": [
+       "비롯되다",
+       "유래하다"
+      ]
+     }
+    ]
+   },
+   "1055000": {
+    "headwords": [],
+    "readings": [
+     "サービス",
+     "サーヴィス"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n",
+       "vs",
+       "vi"
+      ],
+      "en": [
+       "service",
+       "help",
+       "assistance",
+       "care",
+       "concern"
+      ],
+      "ko": [
+       "서비스",
+       "도움",
+       "봉사"
+      ]
+     },
+     {
+      "pos": [
+       "n",
+       "vs",
+       "vt",
+       "vi"
+      ],
+      "en": [
+       "discount",
+       "discounted item"
+      ],
+      "ko": [
+       "할인",
+       "할인품"
+      ]
+     },
+     {
+      "pos": [
+       "n",
+       "vs",
+       "vt",
+       "vi"
+      ],
+      "en": [
+       "free service",
+       "freebie",
+       "gift"
+      ],
+      "ko": [
+       "덤",
+       "사은품"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "service",
+       "utility",
+       "amenity",
+       "resource"
+      ],
+      "ko": [
+       "공공 서비스",
+       "편의"
+      ]
+     },
+     {
+      "pos": [
+       "n",
+       "vs",
+       "vi"
+      ],
+      "en": [
+       "(after-sales) service",
+       "servicing",
+       "(product) maintenance"
+      ],
+      "ko": [
+       "애프터서비스",
+       "사후 서비스",
+       "수리"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "service (e.g. in tennis)",
+       "serve"
+      ],
+      "ko": [
+       "서브"
+      ]
+     }
+    ]
+   },
+   "1562350": {
+    "headwords": [
+     "話す",
+     "咄す"
+    ],
+    "readings": [
+     "はなす"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v5s",
+       "vt"
+      ],
+      "en": [
+       "to talk",
+       "to speak",
+       "to converse",
+       "to chat"
+      ],
+      "ko": [
+       "말하다"
+      ]
+     },
+     {
+      "pos": [
+       "v5s",
+       "vt"
+      ],
+      "en": [
+       "to tell",
+       "to explain",
+       "to narrate",
+       "to mention",
+       "to describe",
+       "to discuss"
+      ],
+      "ko": [
+       "이야기하다",
+       "설명하다"
+      ]
+     },
+     {
+      "pos": [
+       "v5s",
+       "vt"
+      ],
+      "en": [
+       "to speak (a language)"
+      ],
+      "ko": [
+       "구사하다",
+       "말하다"
+      ]
+     }
+    ]
+   },
+   "1949190": {
+    "headwords": [
+     "他"
+    ],
+    "readings": [
+     "た"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "adv",
+       "n",
+       "adj-no"
+      ],
+      "en": [
+       "other (esp. people and abstract matters)"
+      ],
+      "ko": [
+       "그 밖의",
+       "다른"
+      ]
+     }
+    ]
+   },
+   "1591270": {
+    "headwords": [
+     "来る",
+     "来たる"
+    ],
+    "readings": [
+     "きたる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "adj-pn"
+      ],
+      "en": [
+       "next (e.g. \"next April\")",
+       "forthcoming",
+       "coming"
+      ],
+      "ko": [
+       "다음",
+       "다가오는"
+      ]
+     },
+     {
+      "pos": [
+       "v5r",
+       "vi"
+      ],
+      "en": [
+       "to come",
+       "to arrive",
+       "to be due to"
+      ],
+      "ko": [
+       "오다",
+       "도착하다"
+      ]
+     }
+    ]
+   },
+   "1241450": {
+    "headwords": [
+     "琴",
+     "箏",
+     "筝"
+    ],
+    "readings": [
+     "こと",
+     "そう"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "koto (13-stringed Japanese zither)"
+      ],
+      "ko": [
+       "고토",
+       "일본 전통 현악기"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "zheng (Chinese zither)",
+       "guzheng"
+      ],
+      "ko": [
+       "쟁",
+       "중국 전통 현악기"
+      ]
+     }
+    ]
+   },
+   "1547720": {
+    "headwords": [
+     "来る",
+     "來る"
+    ],
+    "readings": [
+     "くる",
+     "クる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "vk",
+       "vi"
+      ],
+      "en": [
+       "to come (spatially or temporally)",
+       "to approach",
+       "to arrive"
+      ],
+      "ko": [
+       "오다",
+       "다가오다"
+      ]
+     },
+     {
+      "pos": [
+       "vk",
+       "vi",
+       "aux-v"
+      ],
+      "en": [
+       "to come back",
+       "to do ... and come back"
+      ],
+      "ko": [
+       "~하고 오다"
+      ]
+     },
+     {
+      "pos": [
+       "vk",
+       "vi",
+       "aux-v"
+      ],
+      "en": [
+       "to come to be",
+       "to become",
+       "to get",
+       "to grow",
+       "to continue"
+      ],
+      "ko": [
+       "~해지다",
+       "~해 오다"
+      ]
+     },
+     {
+      "pos": [
+       "vk",
+       "vi"
+      ],
+      "en": [
+       "to come from",
+       "to be caused by",
+       "to derive from"
+      ],
+      "ko": [
+       "유래하다",
+       "비롯되다"
+      ]
+     },
+     {
+      "pos": [
+       "vk",
+       "vi"
+      ],
+      "en": [
+       "to come to (e.g. \"when it comes to spinach ...\")"
+      ],
+      "ko": [
+       "~에 관해서라면"
+      ]
+     }
+    ]
+   },
+   "1577980": {
+    "headwords": [
+     "居る"
+    ],
+    "readings": [
+     "いる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to be (of animate objects)",
+       "to exist"
+      ],
+      "ko": [
+       "있다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vi"
+      ],
+      "en": [
+       "to stay"
+      ],
+      "ko": [
+       "머무르다"
+      ]
+     },
+     {
+      "pos": [
+       "aux-v",
+       "v1"
+      ],
+      "en": [
+       "to be ...-ing"
+      ],
+      "ko": [
+       "동작의 진행을 나타냄"
+      ]
+     },
+     {
+      "pos": [
+       "aux-v",
+       "v1"
+      ],
+      "en": [
+       "to have ...-ed",
+       "to be ...-ed"
+      ],
+      "ko": [
+       "상태의 지속을 나타냄"
+      ]
+     }
+    ]
+   },
+   "2106250": {
+    "headwords": [
+     "産"
+    ],
+    "readings": [
+     "さん"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "(giving) birth",
+       "childbirth",
+       "delivery"
+      ],
+      "ko": [
+       "출산",
+       "해산"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "native (of)"
+      ],
+      "ko": [
+       "출신"
+      ]
+     },
+     {
+      "pos": [
+       "n-suf"
+      ],
+      "en": [
+       "product of",
+       "produced in",
+       "-grown",
+       "-bred"
+      ],
+      "ko": [
+       "~산"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "assets",
+       "property",
+       "fortune"
+      ],
+      "ko": [
+       "재산"
+      ]
+     }
+    ]
+   },
+   "2221360": {
+    "headwords": [
+     "花かご",
+     "花籠",
+     "華筥"
+    ],
+    "readings": [
+     "はなかご",
+     "けこ",
+     "はなこ"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "flower basket"
+      ],
+      "ko": [
+       "꽃바구니"
+      ]
+     }
+    ]
+   },
+   "2842571": {
+    "headwords": [
+     "土"
+    ],
+    "readings": [
+     "ト",
+     "と"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "Turkey"
+      ],
+      "ko": [
+       "터키"
+      ]
+     }
+    ]
+   },
+   "2578110": {
+    "headwords": [
+     "箆",
+     "篦"
+    ],
+    "readings": [
+     "の"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "shaft (of an arrow; made of bamboo)"
+      ],
+      "ko": [
+       "화살대"
+      ]
+     }
+    ]
+   },
+   "2210290": {
+    "headwords": [
+     "〼"
+    ],
+    "readings": [
+     "ます"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "aux-v"
+      ],
+      "en": [
+       "expresses politeness towards the listener (or reader)"
+      ],
+      "ko": [
+       "정중한 표현을 만드는 어미"
+      ]
+     }
+    ]
+   },
+   "1465580": {
+    "headwords": [
+     "入る"
+    ],
+    "readings": [
+     "いる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v5r",
+       "vi"
+      ],
+      "en": [
+       "to enter",
+       "to go in",
+       "to get in",
+       "to come in"
+      ],
+      "ko": [
+       "들어가다",
+       "들어오다"
+      ]
+     },
+     {
+      "pos": [
+       "v5r",
+       "vi"
+      ],
+      "en": [
+       "to set (of the sun or moon)",
+       "to sink",
+       "to go down"
+      ],
+      "ko": [
+       "지다"
+      ]
+     },
+     {
+      "pos": [
+       "v5r",
+       "vi"
+      ],
+      "en": [
+       "to attain (nirvana, enlightenment, etc.)",
+       "to achieve",
+       "to reach (e.g. a climax)"
+      ],
+      "ko": [
+       "이르다",
+       "도달하다"
+      ]
+     },
+     {
+      "pos": [
+       "suf",
+       "v5r"
+      ],
+      "en": [
+       "to do fully",
+       "to do intently",
+       "to do sincerely",
+       "to do deeply",
+       "to feel keenly"
+      ],
+      "ko": [
+       "깊이 하다"
+      ]
+     },
+     {
+      "pos": [
+       "suf",
+       "v5r"
+      ],
+      "en": [
+       "to (reach a state) completely"
+      ],
+      "ko": [
+       "완전히 되다"
+      ]
+     }
+    ]
+   },
+   "1127800": {
+    "headwords": [],
+    "readings": [
+     "マス",
+     "マッス"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "mass"
+      ],
+      "ko": [
+       "덩어리",
+       "매스"
+      ]
+     },
+     {
+      "pos": [
+       "adj-f"
+      ],
+      "en": [
+       "mass (media, production, etc.)"
+      ],
+      "ko": [
+       "대량의",
+       "대중의"
+      ]
+     }
+    ]
+   },
+   "2853569": {
+    "headwords": [
+     "町"
+    ],
+    "readings": [
+     "ちょう"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "town",
+       "block",
+       "neighbourhood",
+       "neighborhood"
+      ],
+      "ko": [
+       "동네",
+       "마을"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "street"
+      ],
+      "ko": [
+       "거리"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "chō (unit of length, approx. 109.09 m)"
+      ],
+      "ko": [
+       "길이 단위"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "chō (unit of land area, approx. 0.99 hectares)"
+      ],
+      "ko": [
+       "넓이 단위"
+      ]
+     }
+    ]
+   },
+   "1546640": {
+    "headwords": [
+     "要る"
+    ],
+    "readings": [
+     "いる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v5r",
+       "vi"
+      ],
+      "en": [
+       "to be needed",
+       "to be necessary",
+       "to be required",
+       "to be wanted",
+       "to need",
+       "to want"
+      ],
+      "ko": [
+       "필요하다"
+      ]
+     }
+    ]
+   },
+   "1543750": {
+    "headwords": [
+     "予約"
+    ],
+    "readings": [
+     "よやく"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n",
+       "vs",
+       "vt"
+      ],
+      "en": [
+       "reservation",
+       "appointment",
+       "booking",
+       "advance order"
+      ],
+      "ko": [
+       "예약"
+      ]
+     },
+     {
+      "pos": [
+       "n",
+       "vs",
+       "vt"
+      ],
+      "en": [
+       "contract",
+       "subscription",
+       "pledge"
+      ],
+      "ko": [
+       "약정",
+       "계약"
+      ]
+     },
+     {
+      "pos": [
+       "n",
+       "vs",
+       "vt"
+      ],
+      "en": [
+       "programming (e.g. a device)",
+       "setting (e.g. a timer)"
+      ],
+      "ko": [
+       "설정",
+       "예약 설정"
+      ]
+     }
+    ]
+   },
+   "2871946": {
+    "headwords": [],
+    "readings": [
+     "たあ",
+     "た"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "exp",
+       "prt"
+      ],
+      "en": [
+       "indicates word or phrase being defined"
+      ],
+      "ko": [
+       "~란"
+      ]
+     },
+     {
+      "pos": [
+       "exp",
+       "prt"
+      ],
+      "en": [
+       "used for quoting (thoughts, speech, etc.)"
+      ],
+      "ko": [
+       "~라고",
+       "~다고"
+      ]
+     },
+     {
+      "pos": [
+       "exp",
+       "prt"
+      ],
+      "en": [
+       "with"
+      ],
+      "ko": [
+       "~랑",
+       "~하고"
+      ]
+     },
+     {
+      "pos": [
+       "exp",
+       "prt"
+      ],
+      "en": [
+       "(not) as much as",
+       "(not) so much as"
+      ],
+      "ko": [
+       "~조차 않다"
+      ]
+     },
+     {
+      "pos": [
+       "exp",
+       "prt"
+      ],
+      "en": [
+       "the fact that",
+       "to think that",
+       "such a thing as"
+      ],
+      "ko": [
+       "~라니",
+       "~란 말이야"
+      ]
+     }
+    ]
+   },
+   "2086960": {
+    "headwords": [],
+    "readings": [
+     "って",
+     "て"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "you said",
+       "he said",
+       "she said",
+       "they said"
+      ],
+      "ko": [
+       "라고 하다"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "even if"
+      ],
+      "ko": [
+       "~었더라도"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "do you seriously think that"
+      ],
+      "ko": [
+       "설마 ~라고"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "I already told you",
+       "you should know by now that",
+       "of course"
+      ],
+      "ko": [
+       "그러니까 말했잖아",
+       "당연하지"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "as for ..."
+      ],
+      "ko": [
+       "~는"
+      ]
+     }
+    ]
+   },
+   "1567440": {
+    "headwords": [
+     "掏る"
+    ],
+    "readings": [
+     "する",
+     "スる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v5r",
+       "vt"
+      ],
+      "en": [
+       "to pickpocket",
+       "to steal"
+      ],
+      "ko": [
+       "소매치기하다"
+      ]
+     }
+    ]
+   },
+   "2872273": {
+    "headwords": [],
+    "readings": [
+     "が"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "partial equivalent of the \"no\" particle in standard Japanese"
+      ],
+      "ko": [
+       "일본 방언의 소유격 조사"
+      ]
+     }
+    ]
+   },
+   "1008490": {
+    "headwords": [],
+    "readings": [
+     "と"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "if",
+       "when"
+      ],
+      "ko": [
+       "~하면"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "and",
+       "as well as"
+      ],
+      "ko": [
+       "와",
+       "과"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "with",
+       "together with",
+       "accompanied by"
+      ],
+      "ko": [
+       "~와 함께",
+       "~와"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "used for quoting (thoughts, speech, etc.)"
+      ],
+      "ko": [
+       "라고",
+       "고"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "when",
+       "once"
+      ],
+      "ko": [
+       "~하면",
+       "~하자"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "with",
+       "against",
+       "to"
+      ],
+      "ko": [
+       "~에게",
+       "~와"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates manner of action",
+       "forms an adverb of manner"
+      ],
+      "ko": [
+       "~하게",
+       "~듯이"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "with",
+       "to (as in \"similar to\")",
+       "from (as in \"different from\")",
+       "than"
+      ],
+      "ko": [
+       "~와",
+       "~에 비해"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "when",
+       "as",
+       "as soon as",
+       "upon",
+       "the moment that",
+       "after"
+      ],
+      "ko": [
+       "~할 때",
+       "~하자마자"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "as",
+       "to"
+      ],
+      "ko": [
+       "~로",
+       "~라고"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "marks the outcome of a change",
+       "marks the result of an action"
+      ],
+      "ko": [
+       "~로"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "what's this?",
+       "what do you mean ...?",
+       "how can you ..."
+      ],
+      "ko": [
+       "~라니?",
+       "~라고?"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "... I think",
+       "I guess ...",
+       "it's that ...",
+       "... you mean?",
+       "... you're saying?"
+      ],
+      "ko": [
+       "~라고?",
+       "~인 거야?"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "... right",
+       "... OK",
+       "... there",
+       "let's see...",
+       "... check"
+      ],
+      "ko": [
+       "~지",
+       "~지 뭐"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "be it ... or ...",
+       "no matter (what, who, etc.)"
+      ],
+      "ko": [
+       "~든지"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates the order something is done in"
+      ],
+      "ko": [
+       "~하고",
+       "~며"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "(not) even",
+       "(less) than",
+       "(not) as much as",
+       "within"
+      ],
+      "ko": [
+       "고작",
+       "겨우"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "like",
+       "as"
+      ],
+      "ko": [
+       "~처럼",
+       "~같이"
+      ]
+     },
+     {
+      "pos": [
+       "conj"
+      ],
+      "en": [
+       "(and) then",
+       "and",
+       "thereupon",
+       "whereupon"
+      ],
+      "ko": [
+       "그러자",
+       "그러고 나서"
+      ]
+     }
+    ]
+   },
+   "2085690": {
+    "headwords": [
+     "山"
+    ],
+    "readings": [
+     "さん",
+     "ざん"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "suf"
+      ],
+      "en": [
+       "Mt.",
+       "Mount"
+      ],
+      "ko": [
+       "산"
+      ]
+     }
+    ]
+   },
+   "1537250": {
+    "headwords": [
+     "野",
+     "埜"
+    ],
+    "readings": [
+     "の"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "field",
+       "plain"
+      ],
+      "ko": [
+       "들판",
+       "벌판"
+      ]
+     },
+     {
+      "pos": [
+       "n-pref"
+      ],
+      "en": [
+       "wild (of an animal or plant)"
+      ],
+      "ko": [
+       "야생"
+      ]
+     }
+    ]
+   },
+   "1956230": {
+    "headwords": [
+     "言"
+    ],
+    "readings": [
+     "げん",
+     "こと"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "word",
+       "remark",
+       "statement"
+      ],
+      "ko": [
+       "말",
+       "발언"
+      ]
+     }
+    ]
+   },
+   "1469800": {
+    "headwords": [
+     "乃",
+     "之"
+    ],
+    "readings": [
+     "の"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates possessive"
+      ],
+      "ko": [
+       "소유를 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "nominalizes verbs and adjectives"
+      ],
+      "ko": [
+       "동사와 형용사를 명사로 만드는 말"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "substitutes for \"ga\" in subordinate phrases"
+      ],
+      "ko": [
+       "가 대신 종속절에 쓰는 말"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates a confident conclusion"
+      ],
+      "ko": [
+       "확신하는 단정을 나타내는 말"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates emotional emphasis"
+      ],
+      "ko": [
+       "감정을 강조하는 말"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates question"
+      ],
+      "ko": [
+       "의문을 나타내는 말"
+      ]
+     }
+    ]
+   },
+   "1339500": {
+    "headwords": [
+     "出切る"
+    ],
+    "readings": [
+     "できる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v5r",
+       "vt"
+      ],
+      "en": [
+       "to be out of",
+       "to have no more at hand"
+      ],
+      "ko": [
+       "동나다",
+       "다 떨어지다"
+      ]
+     }
+    ]
+   },
+   "2304550": {
+    "headwords": [],
+    "readings": [
+     "スマートフォン",
+     "スマート・フォン",
+     "スマートホン"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "smartphone",
+       "smart phone"
+      ],
+      "ko": [
+       "스마트폰"
+      ]
+     }
+    ]
+   },
+   "1323560": {
+    "headwords": [
+     "借りる",
+     "貸りる"
+    ],
+    "readings": [
+     "かりる"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v1",
+       "vt"
+      ],
+      "en": [
+       "to borrow"
+      ],
+      "ko": [
+       "빌리다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vt"
+      ],
+      "en": [
+       "to rent",
+       "to hire"
+      ],
+      "ko": [
+       "빌리다",
+       "세내다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vt"
+      ],
+      "en": [
+       "to make use of (another's help, wisdom, etc.)",
+       "to obtain",
+       "to receive"
+      ],
+      "ko": [
+       "빌리다",
+       "도움을 받다"
+      ]
+     },
+     {
+      "pos": [
+       "v1",
+       "vt"
+      ],
+      "en": [
+       "to use (for another purpose)",
+       "to put to a different use"
+      ],
+      "ko": [
+       "전용하다",
+       "다른 용도로 쓰다"
+      ]
+     }
+    ]
+   },
+   "1580640": {
+    "headwords": [
+     "人"
+    ],
+    "readings": [
+     "ひと",
+     "ヒト"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "person",
+       "someone",
+       "somebody"
+      ],
+      "ko": [
+       "사람"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "human beings",
+       "mankind",
+       "man",
+       "people",
+       "humans"
+      ],
+      "ko": [
+       "인간",
+       "인류"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "(other) people",
+       "others"
+      ],
+      "ko": [
+       "남",
+       "타인"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "character",
+       "personality",
+       "nature"
+      ],
+      "ko": [
+       "성격",
+       "인품"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "capable person",
+       "competent person",
+       "suitable person",
+       "right person"
+      ],
+      "ko": [
+       "적임자",
+       "인재"
+      ]
+     },
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "adult",
+       "grown-up"
+      ],
+      "ko": [
+       "어른",
+       "성인"
+      ]
+     }
+    ]
+   },
+   "2854413": {
+    "headwords": [
+     "ｄｅ"
+    ],
+    "readings": [
+     "デ"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "of (indicates possessive)"
+      ],
+      "ko": [
+       "소유를 나타내는 조사"
+      ]
+     }
+    ]
+   },
+   "1361490": {
+    "headwords": [
+     "新しい",
+     "新らしい"
+    ],
+    "readings": [
+     "あたらしい"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "adj-i"
+      ],
+      "en": [
+       "new",
+       "novel",
+       "fresh",
+       "recent",
+       "latest",
+       "up-to-date",
+       "modern"
+      ],
+      "ko": [
+       "새롭다"
+      ]
+     }
+    ]
+   },
+   "2028920": {
+    "headwords": [],
+    "readings": [
+     "は"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates sentence topic"
+      ],
+      "ko": [
+       "주제를 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates contrast with another option (stated or unstated)"
+      ],
+      "ko": [
+       "대비를 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "adds emphasis"
+      ],
+      "ko": [
+       "강조를 나타내는 조사"
+      ]
+     }
+    ]
+   },
+   "2028930": {
+    "headwords": [],
+    "readings": [
+     "が",
+     "ヶ",
+     "ケ"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates the subject of a sentence"
+      ],
+      "ko": [
+       "주어를 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates possession"
+      ],
+      "ko": [
+       "소유를 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "conj",
+       "prt"
+      ],
+      "en": [
+       "but",
+       "however",
+       "(and) yet",
+       "though",
+       "although",
+       "while"
+      ],
+      "ko": [
+       "그러나",
+       "하지만"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "and"
+      ],
+      "ko": [
+       "그리고"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "used after an introductory remark or explanation"
+      ],
+      "ko": [
+       "서두 뒤에 쓰는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "regardless of ...",
+       "whether ... (or not)",
+       "no matter ..."
+      ],
+      "ko": [
+       "~하든 말든"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates a desire or hope"
+      ],
+      "ko": [
+       "바람을 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "softens a statement"
+      ],
+      "ko": [
+       "말을 부드럽게 하는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates doubt"
+      ],
+      "ko": [
+       "의문을 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates scorn"
+      ],
+      "ko": [
+       "경멸을 나타내는 조사"
+      ]
+     }
+    ]
+   },
+   "2028980": {
+    "headwords": [],
+    "readings": [
+     "で"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "at",
+       "in"
+      ],
+      "ko": [
+       "~에서"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "at",
+       "when"
+      ],
+      "ko": [
+       "~에"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "by",
+       "with"
+      ],
+      "ko": [
+       "~으로",
+       "~로써"
+      ]
+     },
+     {
+      "pos": [
+       "conj"
+      ],
+      "en": [
+       "so",
+       "therefore",
+       "(and) then",
+       "accordingly"
+      ],
+      "ko": [
+       "그래서",
+       "그리고 나서"
+      ]
+     },
+     {
+      "pos": [
+       "conj"
+      ],
+      "en": [
+       "by the way",
+       "incidentally",
+       "now then",
+       "well"
+      ],
+      "ko": [
+       "그런데",
+       "그건 그렇고"
+      ]
+     }
+    ]
+   },
+   "2028990": {
+    "headwords": [],
+    "readings": [
+     "に"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "at",
+       "in",
+       "on"
+      ],
+      "ko": [
+       "~에",
+       "~에서"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "to",
+       "toward",
+       "into",
+       "for"
+      ],
+      "ko": [
+       "~로",
+       "~쪽으로"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "to",
+       "for",
+       "in order to"
+      ],
+      "ko": [
+       "~하러",
+       "~을 위해"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "because of",
+       "for",
+       "with",
+       "by",
+       "due to"
+      ],
+      "ko": [
+       "~때문에",
+       "~로 인해"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "marks the target of an action",
+       "marks the recipient of an action"
+      ],
+      "ko": [
+       "~에게",
+       "~를 향해"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "marks the outcome of a change",
+       "marks the result of an action"
+      ],
+      "ko": [
+       "~로",
+       "~이 되는 것"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "as (i.e. in the role of; e.g. as a teacher, as a gift)",
+       "for (as in \"in return for\")",
+       "on (i.e. on the occasion of)",
+       "from (e.g. the perspective of)"
+      ],
+      "ko": [
+       "~로서",
+       "~을 위해"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "by",
+       "from"
+      ],
+      "ko": [
+       "~로부터",
+       "~에서"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "per",
+       "in",
+       "for",
+       "a (as in \"once a month\")"
+      ],
+      "ko": [
+       "~마다",
+       "~에"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "with",
+       "to"
+      ],
+      "ko": [
+       "~와",
+       "~에 비해"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "concerning",
+       "regarding",
+       "on (as in \"knowledgeable on\")",
+       "in",
+       "for (as in \"suitable for\")",
+       "as for",
+       "about"
+      ],
+      "ko": [
+       "~에 대해",
+       "~에 관하여"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates manner of action",
+       "indicates a state"
+      ],
+      "ko": [
+       "~한 상태로",
+       "~하는 방식으로"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "by",
+       "with",
+       "using",
+       "via"
+      ],
+      "ko": [
+       "~로",
+       "~을 써서"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "marks the item of a decision",
+       "marks the thing being decided on"
+      ],
+      "ko": [
+       "~로 정함",
+       "~으로 정하다"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "forms a honorific verb"
+      ],
+      "ko": [
+       "존경의 뜻을 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates that an action is happening intensively",
+       "emphaticizes an action"
+      ],
+      "ko": [
+       "계속 ~함"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "and",
+       "in addition to"
+      ],
+      "ko": [
+       "그리고",
+       "~에 더해"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "I did ..., but",
+       "while it is true that ...",
+       "though there may be ..."
+      ],
+      "ko": [
+       "~하기는 하지만",
+       "~하긴 하는데"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates respect toward the subject of the sentence"
+      ],
+      "ko": [
+       "존경을 나타내는 조사"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "I can't ..., even if I wanted to"
+      ],
+      "ko": [
+       "~하고 싶어도 ~할 수 없다"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "although there should be ...",
+       "even though one would expect ..."
+      ],
+      "ko": [
+       "~하는 것 같지만",
+       "~할 법하지만"
+      ]
+     },
+     {
+      "pos": [
+       "prt",
+       "conj"
+      ],
+      "en": [
+       "when",
+       "if",
+       "on (e.g. reflection)"
+      ],
+      "ko": [
+       "~할 때",
+       "~하면"
+      ]
+     }
+    ]
+   },
+   "2029010": {
+    "headwords": [],
+    "readings": [
+     "を"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates direct object of action"
+      ],
+      "ko": [
+       "~을",
+       "~를"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates subject of causative expression"
+      ],
+      "ko": [
+       "~을"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates an area traversed"
+      ],
+      "ko": [
+       "~을 지나",
+       "~을 통과하여"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates time (period) over which action takes place"
+      ],
+      "ko": [
+       "~동안",
+       "~을"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates point of departure or separation of action"
+      ],
+      "ko": [
+       "~에서",
+       "~을 떠나"
+      ]
+     },
+     {
+      "pos": [
+       "prt"
+      ],
+      "en": [
+       "indicates object of desire, like, hate, etc."
+      ],
+      "ko": [
+       "~을",
+       "~를"
+      ]
+     }
+    ]
+   },
+   "1157170": {
+    "headwords": [
+     "為る"
+    ],
+    "readings": [
+     "する"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "vs-i"
+      ],
+      "en": [
+       "to do",
+       "to carry out",
+       "to perform"
+      ],
+      "ko": [
+       "하다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i"
+      ],
+      "en": [
+       "to cause to become",
+       "to make (into)",
+       "to turn (into)"
+      ],
+      "ko": [
+       "되게 하다",
+       "만들다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i"
+      ],
+      "en": [
+       "to serve as",
+       "to act as",
+       "to work as"
+      ],
+      "ko": [
+       "역할을 하다",
+       "되다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i"
+      ],
+      "en": [
+       "to wear (clothes, a facial expression, etc.)"
+      ],
+      "ko": [
+       "입다",
+       "짓다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i"
+      ],
+      "en": [
+       "to judge as being",
+       "to view as being",
+       "to think of as",
+       "to treat as",
+       "to use as"
+      ],
+      "ko": [
+       "여기다",
+       "삼다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i"
+      ],
+      "en": [
+       "to decide on",
+       "to choose"
+      ],
+      "ko": [
+       "정하다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i",
+       "vi"
+      ],
+      "en": [
+       "to be sensed (of a smell, noise, etc.)"
+      ],
+      "ko": [
+       "나다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i",
+       "vi"
+      ],
+      "en": [
+       "to be (in a state, condition, etc.)"
+      ],
+      "ko": [
+       "이다",
+       "되다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i",
+       "vi"
+      ],
+      "en": [
+       "to be worth",
+       "to cost"
+      ],
+      "ko": [
+       "들다",
+       "가치가 있다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i",
+       "vi"
+      ],
+      "en": [
+       "to pass (of time)",
+       "to elapse"
+      ],
+      "ko": [
+       "지나다",
+       "흐르다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i",
+       "vt"
+      ],
+      "en": [
+       "to place, or raise, person A to a post or status B"
+      ],
+      "ko": [
+       "임명하다",
+       "삼다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i",
+       "vt"
+      ],
+      "en": [
+       "to transform A to B",
+       "to make A into B",
+       "to exchange A for B"
+      ],
+      "ko": [
+       "바꾸다",
+       "만들다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i",
+       "vt"
+      ],
+      "en": [
+       "to make use of A for B",
+       "to view A as B",
+       "to handle A as if it were B"
+      ],
+      "ko": [
+       "다루다"
+      ]
+     },
+     {
+      "pos": [
+       "vs-i",
+       "vt"
+      ],
+      "en": [
+       "to feel A about B"
+      ],
+      "ko": [
+       "여기다"
+      ]
+     },
+     {
+      "pos": [
+       "suf",
+       "vs-i"
+      ],
+      "en": [
+       "verbalizing suffix (applies to nouns noted in this dictionary with the part of speech \"vs\")"
+      ],
+      "ko": [
+       "하다"
+      ]
+     },
+     {
+      "pos": [
+       "aux-v",
+       "vs-i"
+      ],
+      "en": [
+       "creates a humble verb (after a noun prefixed with \"o\" or \"go\")"
+      ],
+      "ko": [
+       "하다"
+      ]
+     },
+     {
+      "pos": [
+       "aux-v",
+       "vs-i"
+      ],
+      "en": [
+       "to be just about to",
+       "to be just starting to",
+       "to try to",
+       "to attempt to"
+      ],
+      "ko": [
+       "하려고 하다"
+      ]
+     }
+    ]
+   },
+   "1595910": {
+    "headwords": [
+     "擦る",
+     "擂る",
+     "摩る",
+     "磨る"
+    ],
+    "readings": [
+     "する"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "v5r",
+       "vt"
+      ],
+      "en": [
+       "to rub",
+       "to chafe",
+       "to strike (match)",
+       "to file",
+       "to frost (glass)"
+      ],
+      "ko": [
+       "문지르다",
+       "비비다"
+      ]
+     },
+     {
+      "pos": [
+       "v5r",
+       "vt"
+      ],
+      "en": [
+       "to squander (one's money)",
+       "to run through (one's fortune)",
+       "to lose money (e.g. by gambling)"
+      ],
+      "ko": [
+       "탕진하다",
+       "낭비하다"
+      ]
+     }
+    ]
+   },
+   "1370420": {
+    "headwords": [
+     "図書館"
+    ],
+    "readings": [
+     "としょかん",
+     "ずしょかん"
+    ],
+    "senses": [
+     {
+      "pos": [
+       "n"
+      ],
+      "en": [
+       "library"
+      ],
+      "ko": [
+       "도서관"
+      ]
+     }
+    ]
+   }
+  },
+  "gloss": null,
+  "glossStatus": "disabled"
+ }
+}

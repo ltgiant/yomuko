@@ -25,5 +25,8 @@
     "vitest": "catalog:",
     "web-ext": "^10.5.0",
     "wxt": "^0.21.3"
+  },
+  "dependencies": {
+    "@yomuko/contracts": "workspace:*"
   }
 }

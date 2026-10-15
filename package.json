@@ -30,7 +30,8 @@
     "dict:ko-collect": "uv --directory services/worker run --env-file ../../.env yomuko-dict ko-collect",
     "gloss:run": "uv --directory services/worker run --env-file ../../.env yomuko-gloss run",
     "gloss:reclaim": "uv --directory services/worker run --env-file ../../.env yomuko-gloss reclaim",
-    "contracts:generate": "uv --directory services/worker run yomuko-contracts && pnpm --filter @yomuko/contracts generate"
+    "contracts:generate": "uv --directory services/worker run yomuko-contracts && pnpm --filter @yomuko/contracts generate",
+    "fixtures:extension": "uv --directory services/worker run --env-file ../../.env python scripts/extension_fixture.py"
   },
   "devDependencies": {
     "dbmate": "^2.36.0"

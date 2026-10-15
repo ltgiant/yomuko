@@ -1,0 +1,101 @@
+import { OVERLAY_ATTRIBUTE } from '../text/text-map';
+import { type Measure, measureClientRects } from './hit';
+
+export const HIGHLIGHT_NAME = 'yomuko-hover';
+const COLOR = 'rgba(255, 193, 7, 0.4)';
+const STYLE_ID = 'yomuko-highlight-style';
+
+export interface Highlighter {
+  /** CSS Custom Highlight API(ADR-3) 또는 쓸 수 없을 때의 오버레이 박스 */
+  readonly kind: 'custom-highlight' | 'overlay';
+  /** 범위들을 칠한다. null이면 지운다 */
+  show(ranges: readonly Range[] | null): void;
+  destroy(): void;
+}
+
+export interface HighlighterOptions {
+  customHighlight?: boolean;
+  measure?: Measure;
+}
+
+interface HighlightGlobals {
+  Highlight?: unknown;
+  CSS?: { highlights?: unknown };
+}
+
+/** CSS Custom Highlight API 지원 여부 (Chrome 105+, Safari 17.2+, Firefox 140+) */
+export function supportsCustomHighlight(scope: HighlightGlobals = globalThis): boolean {
+  return typeof scope.Highlight === 'function' && scope.CSS?.highlights != null;
+}
+
+/** ::highlight 규칙을 넣는다. 페이지 CSP가 막으면(sheet가 없음) null */
+function injectHighlightStyle(doc: Document): HTMLStyleElement | null {
+  const style = doc.createElement('style');
+  style.id = STYLE_ID;
+  style.setAttribute(OVERLAY_ATTRIBUTE, '');
+  style.textContent = `::highlight(${HIGHLIGHT_NAME}) { background-color: ${COLOR}; }`;
+  (doc.head ?? doc.documentElement).append(style);
+  if (style.sheet !== null) return style;
+  style.remove();
+  return null;
+}
+
+function customHighlighter(style: HTMLStyleElement): Highlighter {
+  const registry = (globalThis.CSS as unknown as { highlights: Map<string, unknown> }).highlights;
+  const HighlightClass = (
+    globalThis as unknown as { Highlight: new (...ranges: Range[]) => unknown }
+  ).Highlight;
+  return {
+    kind: 'custom-highlight',
+    show(ranges) {
+      if (ranges === null || ranges.length === 0) registry.delete(HIGHLIGHT_NAME);
+      else registry.set(HIGHLIGHT_NAME, new HighlightClass(...ranges));
+    },
+    destroy() {
+      registry.delete(HIGHLIGHT_NAME);
+      style.remove();
+    },
+  };
+}
+
+/**
+ * 범위의 줄별 사각형에 반투명 박스를 겹친다. 박스는 컨테이너 기준 좌표로 두고 그릴 때마다
+ * 컨테이너 위치를 재서 보정한다(스크롤, body의 margin·position에 상관없이 맞는다).
+ */
+function overlayHighlighter(doc: Document, measure: Measure): Highlighter {
+  const container = doc.createElement('yomuko-highlight');
+  container.setAttribute(OVERLAY_ATTRIBUTE, '');
+  container.style.cssText =
+    'all:initial;position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;' +
+    'z-index:2147483645';
+  doc.documentElement.append(container);
+  return {
+    kind: 'overlay',
+    show(ranges) {
+      container.replaceChildren();
+      if (ranges === null) return;
+      const origin = container.getBoundingClientRect();
+      for (const rect of ranges.flatMap((range) => measure(range))) {
+        // 페이지의 div 규칙이 닿지 않도록 이름 없는 요소를 쓴다
+        const box = doc.createElement('yomuko-box');
+        box.style.cssText = `all:initial;position:absolute;background:${COLOR};border-radius:2px`;
+        box.style.left = `${rect.left - origin.left}px`;
+        box.style.top = `${rect.top - origin.top}px`;
+        box.style.width = `${rect.width}px`;
+        box.style.height = `${rect.height}px`;
+        container.append(box);
+      }
+    },
+    destroy() {
+      container.remove();
+    },
+  };
+}
+
+export function createHighlighter(
+  doc: Document,
+  { customHighlight = supportsCustomHighlight(), measure = measureClientRects }: HighlighterOptions = {},
+): Highlighter {
+  const style = customHighlight ? injectHighlightStyle(doc) : null;
+  return style ? customHighlighter(style) : overlayHighlighter(doc, measure);
+}

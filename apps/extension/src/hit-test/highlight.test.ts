@@ -1,0 +1,123 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { OVERLAY_ATTRIBUTE } from '../text/text-map';
+import { HIGHLIGHT_NAME, createHighlighter, supportsCustomHighlight } from './highlight';
+import { rect } from './test-helpers';
+
+function sampleRanges(): Range[] {
+  document.body.innerHTML = '<p>図書館で</p>';
+  const text = document.querySelector('p')!.firstChild!;
+  return [0, 2].map((start) => {
+    const range = document.createRange();
+    range.setStart(text, start);
+    range.setEnd(text, start + 1);
+    return range;
+  });
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.head.innerHTML = '';
+  document.body.innerHTML = '';
+  document.querySelector('yomuko-highlight')?.remove();
+});
+
+function stubHighlightApi(): Map<string, unknown> {
+  const registry = new Map<string, unknown>();
+  class FakeHighlight {
+    readonly ranges: Range[];
+    constructor(...ranges: Range[]) {
+      this.ranges = ranges;
+    }
+  }
+  vi.stubGlobal('Highlight', FakeHighlight);
+  vi.stubGlobal('CSS', { highlights: registry });
+  return registry;
+}
+
+describe('supportsCustomHighlight', () => {
+  it('needs both the Highlight constructor and the registry', () => {
+    expect(supportsCustomHighlight({ Highlight: class {}, CSS: { highlights: new Map() } })).toBe(
+      true,
+    );
+    expect(supportsCustomHighlight({ CSS: { highlights: new Map() } })).toBe(false);
+    expect(supportsCustomHighlight({ Highlight: class {} })).toBe(false);
+  });
+});
+
+describe('createHighlighter with the CSS Custom Highlight API', () => {
+  it('registers every range of a word under one name and clears it', () => {
+    const registry = stubHighlightApi();
+    const ranges = sampleRanges();
+
+    const highlighter = createHighlighter(document);
+    highlighter.show(ranges);
+
+    expect(highlighter.kind).toBe('custom-highlight');
+    expect((registry.get(HIGHLIGHT_NAME) as { ranges: Range[] }).ranges).toEqual(ranges);
+    expect(document.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)?.textContent).toContain(
+      `::highlight(${HIGHLIGHT_NAME})`,
+    );
+
+    highlighter.show(null);
+    expect(registry.has(HIGHLIGHT_NAME)).toBe(false);
+
+    highlighter.show(ranges);
+    highlighter.destroy();
+    expect(registry.has(HIGHLIGHT_NAME)).toBe(false);
+    expect(document.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)).toBeNull();
+  });
+
+  it('falls back to overlay boxes when the page blocks our stylesheet', () => {
+    stubHighlightApi();
+    vi.spyOn(HTMLStyleElement.prototype, 'sheet', 'get').mockReturnValue(null);
+
+    const highlighter = createHighlighter(document);
+
+    expect(highlighter.kind).toBe('overlay');
+    expect(document.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)).toBeNull();
+    highlighter.destroy();
+  });
+});
+
+describe('createHighlighter with overlay boxes', () => {
+  it('draws one box per line rect relative to its own container', () => {
+    const ranges = sampleRanges();
+    const highlighter = createHighlighter(document, {
+      customHighlight: false,
+      measure: (range) =>
+        range === ranges[0] ? [rect(1, 2, 30, 16), rect(1, 20, 12, 16)] : [rect(50, 2, 10, 16)],
+    });
+    // 컨테이너가 페이지 원점에서 (-10, -100)에 있다 (스크롤했거나 body에 margin이 있다)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(-10, -100, 0, 0));
+
+    highlighter.show(ranges);
+
+    expect(highlighter.kind).toBe('overlay');
+    const container = document.querySelector(`yomuko-highlight[${OVERLAY_ATTRIBUTE}]`)!;
+    expect(container.parentElement).toBe(document.documentElement);
+    const boxes = [...container.children] as HTMLElement[];
+    expect(boxes.map((box) => [box.localName, box.style.left, box.style.top, box.style.width])).toEqual([
+      ['yomuko-box', '11px', '102px', '30px'],
+      ['yomuko-box', '11px', '120px', '12px'],
+      ['yomuko-box', '60px', '102px', '10px'],
+    ]);
+
+    highlighter.show(null);
+    expect(container.children).toHaveLength(0);
+
+    highlighter.destroy();
+    expect(document.querySelector('yomuko-highlight')).toBeNull();
+  });
+
+  it('measures with the real layout by default', () => {
+    const ranges = sampleRanges();
+    const highlighter = createHighlighter(document, { customHighlight: false });
+
+    highlighter.show(ranges);
+
+    // happy-dom에는 레이아웃이 없다. 실제 그리기는 3.4a 브라우저 점검에서 본다
+    expect(document.querySelector('yomuko-highlight')?.childElementCount).toBe(0);
+    highlighter.destroy();
+  });
+});

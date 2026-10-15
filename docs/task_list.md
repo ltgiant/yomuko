@@ -61,6 +61,7 @@
   - 리뷰 반영: 저장 디바운스(300ms)와 자기 저장의 변경 알림 무시(연타 때 되돌아감 방지), 한글·가나 입력 상태에서도 물리 키 F로 동작, 5초마다 컨텍스트 확인(WXT는 확인할 때만 무효화를 알아챈다), 보일 때 `visibility: inherit`(숨겨진 패널 안 후리가나가 튀어나오지 않게), 터치 기기에서 hover는 항상 보임, 툴바 접근성(`lang=ko`, 상태 알림, 고대비).
 - [x] **3.4 커서 → 토큰 hit-test**: `caretPositionFromPoint` → `caretRangeFromPoint` 폴백, 이진 탐색, CSS Custom Highlight(기능 감지 후 오버레이 박스 폴백).
   - 완료: `hit-test/{tokens,hit,highlight,hover}.ts`. caret 뒤·앞 글자 중 좌표를 실제로 덮는 글자를 골라 줄 끝 빈 곳에서 단어가 잡히지 않게 했다. 후리가나(rt) 위에서는 그 읽기의 단어를 고른다. 마우스 이동은 프레임당 한 번, 우리 UI(툴바·팝업) 위에서는 지금 단어를 유지한다. 분석 응답 픽스처(`adapters/__fixtures__/nhk-easy-analysis.json`)로 테스트. content script 연결은 분석 요청(3.7)과 함께 한다.
+  - 리뷰 반영(실제 Chrome 155에 확장을 올려 확인: isolated world에서 Highlight API 동작, CSP 페이지에서도 칠해짐, 1.5만 자 기사 hit-test p95 0.4ms): 창 밖으로 나갈 때 예약된 프레임 버림, 줄 간격 빈틈 허용(세로 여유 글자 높이 × 0.75), 토큰을 텍스트 조각별 범위로 칠해 후리가나 제외, 오버레이 원점 보정·리플로 시 다시 그리기, 스타일이 CSP로 막히면 오버레이로 전환, 다중 base ruby는 바로 앞 base, 팝업 위에서만 단어 유지, 터치 포인터 제외. 픽스처 재생성: `pnpm fixtures:extension`.
 - [ ] **3.4a Safari 조기 점검** *(사용자 확인 필요)*: `build:safari` → `xcrun safari-web-extension-packager` → 맥 Safari에서 fixture 페이지와 실제 NHK 기사로 후리가나 토글·hit-test·하이라이트를 확인한다.
   - 완료 기준: Safari에서 3.3·3.4 동작이 Chrome과 같다. 차이가 있으면 3.5 전에 고친다.
   - 실측 항목(코드 리뷰에서 나온 것, happy-dom으로는 확인 불가):
@@ -68,7 +69,8 @@
     - `getComputedStyle(rt).visibility`가 세 모드에서 기대대로인지(NHK `is-no-ruby` 상태 포함), 모드를 바꿔도 글자 `getBoundingClientRect`가 같은지.
     - hover 모드에서 rt 위에 올렸을 때 `ruby:hover`가 걸리는지.
     - 한글 IME를 켠 상태에서 `f` 키, 닫힌 Shadow DOM 툴바의 클릭·포커스.
-    - `caretPositionFromPoint`/`caretRangeFromPoint` 결과와 CSS Custom Highlight 표시, 줄 끝 빈 곳에서 단어가 잡히지 않는지.
+    - Safari에서 `typeof Highlight`, 하이라이트 설정 뒤 `CSS.highlights.size`, 실제로 칠해지는지(CSP 페이지 포함, 막히면 오버레이로 바뀌는지), `caretPositionFromPoint` 유무와 `caretRangeFromPoint` 결과, 줄 끝 빈 곳·줄 사이에서 단어가 깜박이지 않는지, 닫힌 Shadow DOM 툴바 위에서 `composedPath`.
+    - 트랙패드·펜 hover, 확대/축소 뒤 하이라이트 위치.
     - 확장을 끄거나 업데이트했을 때 5초 안에 툴바·스타일이 사라지는지.
 - [ ] **3.5 팝업 (F2)**: Shadow DOM, 한자음·사전 뜻·문맥 뜻·구성 단어, 생성 중 상태, `Esc`. 하단에 JMdict 출처 표시(EDRDG 조건).
 - [ ] **3.6 번역 토글 (F3)**: 문단 뒤 블록 삽입·제거, 문장 하이라이트 연동.
