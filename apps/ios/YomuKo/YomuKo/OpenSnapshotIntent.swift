@@ -8,7 +8,12 @@ struct OpenSnapshotIntent: AppIntent {
     static let description = IntentDescription("스크린샷이나 사진 속 일본어를 YomuKo에서 눌러 읽습니다.")
     static let openAppWhenRun = true
 
-    @Parameter(title: "이미지", supportedContentTypes: [.image])
+    // 단축어에서 앞 동작(「스크린샷 찍기」)의 결과를 자동으로 받는다
+    @Parameter(
+        title: "이미지",
+        supportedContentTypes: [.image],
+        inputConnectionBehavior: .connectToPreviousIntentResult
+    )
     var image: IntentFile
 
     @MainActor
