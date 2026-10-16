@@ -69,7 +69,7 @@ function renderHeader(doc: Document, model: PopupModel): HTMLElement {
   header.append(japanese(doc, model.surface, 'word'));
   if (model.reading) header.append(japanese(doc, model.reading, 'reading'));
   if (model.hanja.length > 0) {
-    header.append(element(doc, 'span', 'hanja', model.hanja.map((item) => item.ko).join('')));
+    header.append(element(doc, 'span', 'hanja', model.hanjaReading));
   }
   return header;
 }

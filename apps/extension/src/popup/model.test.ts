@@ -159,6 +159,25 @@ describe('buildPopupModel', () => {
     expect(buildPopupModel(token('本'), analysis).contextStatus).toBe('pending');
   });
 
+  it('applies the initial sound law to the word reading but not to each character', () => {
+    const model = buildPopupModel(
+      {
+        ...word(0, 0, '料理'),
+        hanja: [
+          { char: '料', ko: ['료'] },
+          { char: '理', ko: ['리'] },
+        ],
+      },
+      fixtureAnalysis,
+    );
+
+    expect(model.hanjaReading).toBe('요리');
+    expect(model.hanja).toEqual([
+      { char: '料', ko: '료' },
+      { char: '理', ko: '리' },
+    ]);
+  });
+
   it('skips hanja without a Korean reading and single-part words', () => {
     const model = buildPopupModel(
       { ...word(0, 0, '々'), hanja: [{ char: '々', ko: [] }], parts: [] },

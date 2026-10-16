@@ -13,6 +13,7 @@ const base: PopupModel = {
   reading: 'としょかん',
   lemma: null,
   pos: '명사',
+  hanjaReading: '도서관',
   hanja: [
     { char: '図', ko: '도' },
     { char: '書', ko: '서' },
@@ -135,6 +136,7 @@ describe('renderPopupCard', () => {
         reading: payload,
         lemma: payload,
         pos: payload,
+        hanjaReading: payload,
         hanja: [{ char: payload, ko: payload }],
         context: { meaning: payload, note: payload },
         contextStatus: 'ready',

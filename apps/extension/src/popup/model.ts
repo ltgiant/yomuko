@@ -1,4 +1,5 @@
 import type { Analysis, Token } from '@yomuko/contracts';
+import { hanjaWordReading } from './hanja';
 
 export const MAX_ENTRIES = 3;
 export const MAX_SENSES = 5;
@@ -23,6 +24,9 @@ export interface PopupModel {
   /** 활용형이면 사전형, 아니면 null */
   readonly lemma: string | null;
   readonly pos: string;
+  /** 단어의 한자음 (첫 음절에 두음법칙 적용, 예: 料理 → 요리). 한자가 없으면 빈 문자열 */
+  readonly hanjaReading: string;
+  /** 글자별 대표 한자음 (사전형 그대로, 예: 料 료) */
   readonly hanja: readonly { readonly char: string; readonly ko: string }[];
   readonly context: { readonly meaning: string; readonly note: string | null } | null;
   readonly contextStatus: Analysis['glossStatus'];
@@ -142,15 +146,17 @@ function entriesOf(token: Token, analysis: Analysis): PopupEntry[] {
 /** 팝업에 보여줄 내용 (F2). 문맥 뜻은 LLM 풀이가 준비됐을 때만 */
 export function buildPopupModel(token: Token, analysis: Analysis): PopupModel {
   const gloss = analysis.gloss?.tokens.find((item) => item.i === token.i);
+  const hanja = token.hanja.flatMap((item) => {
+    const ko = item.ko[0];
+    return ko === undefined ? [] : [{ char: item.char, ko }];
+  });
   return {
     surface: token.surface,
     reading: token.reading === token.surface ? null : token.reading,
     lemma: token.lemma === token.surface ? null : token.lemma,
     pos: wordPosLabel(token.pos),
-    hanja: token.hanja.flatMap((item) => {
-      const ko = item.ko[0];
-      return ko === undefined ? [] : [{ char: item.char, ko }];
-    }),
+    hanjaReading: hanjaWordReading(hanja.map((item) => item.ko)),
+    hanja,
     context:
       analysis.glossStatus === 'ready' && gloss?.meaningKo.trim()
         ? { meaning: gloss.meaningKo, note: gloss.note?.trim() || null }
