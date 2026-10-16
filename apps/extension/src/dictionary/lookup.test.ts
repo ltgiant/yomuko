@@ -42,6 +42,11 @@ const ENTRIES: TestEntry[] = [
   { id: 24, headwords: ['元', '本'], readings: ['もと'], senses: [[['n'], '근원']], grade: 0, nf: 5 },
   { id: 25, headwords: ['本'], readings: ['ほん'], senses: [[['n'], '책']], grade: 0 },
   { id: 26, headwords: ['行う'], readings: ['おこなう'], senses: [[['v5u'], '행하다']], grade: 0, nf: 3 },
+  { id: 27, readings: ['のに'], senses: [[['prt'], '~는데']], grade: 0 },
+  { id: 28, readings: ['ニュース'], senses: [[['n'], '뉴스']], grade: 0 },
+  { id: 29, headwords: ['サボる'], readings: ['サボる'], senses: [[['v5r'], '땡땡이치다']], grade: 1 },
+  { id: 30, readings: ['が'], senses: [[['prt'], '이/가']], grade: 0 },
+  { id: 31, readings: ['ガス'], senses: [[['n'], '가스']], grade: 0 },
 ];
 
 function dictionary() {
@@ -134,6 +139,27 @@ describe('createDictionary().lookup', () => {
     expect(match).toMatchObject({ id: 14, dictionaryForm: '来る', reasons: ['past'] });
   });
 
+  it('does not join hiragana and katakana unless the dictionary spells the word that way', async () => {
+    // の + ニ를 정규화하면 のに(조사)가 되지만, 사전의 のに는 히라가나로만 쓴다
+    const matches = await dictionary().dict.lookup('のニュースです');
+
+    expect(matches[0]).toMatchObject({ id: 21, length: 1 });
+    expect(matches.every((match) => match.length === 1)).toBe(true);
+    expect(await dictionary().dict.lookup('ニュースです')).toMatchObject([{ id: 28, length: 4 }]);
+  });
+
+  it('does not read hiragana as a word that is only written in katakana', async () => {
+    // がすき의 がす는 ガス(가스)가 아니다
+    expect(await ids('がすき')).toEqual([30]);
+    expect(await ids('ガス')).toEqual([31]);
+  });
+
+  it('keeps words whose dictionary spelling mixes katakana and hiragana', async () => {
+    const [match] = await dictionary().dict.lookup('サボった');
+
+    expect(match).toMatchObject({ id: 29, length: 4, dictionaryForm: 'サボる' });
+  });
+
   it('stops at characters that are not Japanese', async () => {
     expect(await dictionary().dict.lookup('大臣、それから')).toMatchObject([{ id: 15, length: 2 }]);
     expect(await dictionary().dict.lookup('ABC')).toEqual([]);
@@ -151,6 +177,27 @@ describe('createDictionary().lookup', () => {
 
     expect(loads.filter((load) => load.startsWith('b/'))).toEqual(['b/2']);
     expect(loads).not.toContain('hanja');
+  });
+});
+
+describe('createDictionary().options', () => {
+  it('lists every matching length with a cost that penalizes kanji words read from kana', async () => {
+    const words = await dictionary().dict.options('食べ物を');
+
+    expect(words.map(({ length, cost }) => ({ length, cost }))).toEqual([
+      { length: 3, cost: 10 },
+      { length: 1, cost: 11 }, // 食은 우선순위 등급 1
+    ]);
+    expect((await words[1]!.matches()).map((match) => match.id)).toEqual([3]);
+
+    // いって: 가장 싼 후보는 보통 가나로 쓰는 要る의 て형 (10 + 활용 1)
+    const kana = await dictionary().dict.options('いって');
+    expect(kana.map(({ length, cost }) => ({ length, cost }))).toEqual([{ length: 3, cost: 11 }]);
+    expect((await kana[0]!.matches()).map((match) => match.id)).toEqual([12, 13, 7]);
+  });
+
+  it('returns nothing for text that is not Japanese', async () => {
+    expect(await dictionary().dict.options('ABC')).toEqual([]);
   });
 });
 

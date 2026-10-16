@@ -1,14 +1,31 @@
 import type { Analysis, DictEntry, Sentence, Token } from '@yomuko/contracts';
 import { normalizeKey } from './format';
-import { type Dictionary, type DictionaryMatch, isJapanese } from './lookup';
+import { type Dictionary, type DictionaryMatch, WORD_COST, type WordOption, isJapanese } from './lookup';
 
 /**
- * 서버 분석 없이 본문을 `Analysis`로 만든다 (ADR-9, task L3). 왼쪽부터 사전의 가장 긴 말을 한
- * 토큰으로 자른다. 형태소 분석기가 아니므로 경계는 사전에 있는 말 단위다. 팝업·하이라이트·후리가나
- * 코드가 서버 분석과 같은 형식을 그대로 쓰게 하려는 것이다. LLM 풀이는 없다(glossStatus 'disabled').
+ * 서버 분석 없이 본문을 `Analysis`로 만든다 (ADR-9, task L3). 일본어 글자가 이어진 구간마다
+ * 사전에 있는 말로 자르는 방법 중 비용(lookup.ts WORD_COST 등)의 합이 가장 작은 것을 고른다.
+ * 말 하나마다 비용이 들어 긴 말을 선호하되, 히라가나를 한자어의 읽기로만 맞추면 벌점이 붙어
+ * 大臣になって는 になって(担う)가 아니라 に + なって로 나뉜다. 형태소 분석기가 아니므로 경계는
+ * 사전에 있는 말 단위다. 서버 분석과 같은 형식이라 팝업·하이라이트·후리가나 코드를 그대로 쓴다.
+ * LLM 풀이는 없다(glossStatus 'disabled').
  */
 
 const LOCAL_ANALYSIS_ID = 'local';
+// 사전에 없는 글자 하나의 비용. 아는 말 셋보다 비싸게 둬서 모르는 글자로 돌아가는 일을 줄인다
+const UNKNOWN_COST = 3 * WORD_COST;
+// 한자 한 글자로 끝난 말 바로 뒤가 히라가나면 오쿠리가나를 떼어 낸 것일 수 있다 (少|なくした)
+const LONE_KANJI_COST = 3;
+
+function isHiragana(char: string | undefined): boolean {
+  const code = char?.codePointAt(0) ?? 0;
+  return code >= 0x3041 && code <= 0x309f;
+}
+
+function isLoneKanji(word: string): boolean {
+  const chars = [...word];
+  return chars.length === 1 && /\p{Script=Han}/u.test(chars[0]!);
+}
 
 // JMdict 품사 코드 → 팝업이 아는 Sudachi 대분류. 앞쪽 코드부터 처음 맞는 것을 쓴다
 const MAJOR_POS: readonly [RegExp, string][] = [
@@ -152,6 +169,48 @@ function otherRun(text: string, start: number): { end: number; pos: string } {
   return { end, pos: NON_JAPANESE_POS[kind] };
 }
 
+interface Segment {
+  readonly end: number;
+  readonly option: WordOption | null;
+}
+
+/** 일본어 구간 [start, end)를 비용이 가장 작게 자른다 (같으면 앞 말이 긴 쪽) */
+async function segmentRun(
+  text: string,
+  start: number,
+  end: number,
+  dictionary: Dictionary,
+): Promise<Segment[]> {
+  const size = end - start;
+  // best[k]: 구간 앞 k 코드 유닛까지의 가장 싼 나눔 (마지막 말과 그 시작)
+  const best: ({ cost: number; from: number; option: WordOption | null } | undefined)[] = [
+    { cost: 0, from: -1, option: null },
+  ];
+  const offer = (to: number, cost: number, from: number, option: WordOption | null): void => {
+    const extra =
+      isLoneKanji(text.slice(start + from, start + to)) && isHiragana(text[start + to]) ? LONE_KANJI_COST : 0;
+    const total = cost + extra;
+    const current = best[to];
+    // 같은 비용이면 마지막 말이 짧은 쪽(앞 말이 긴 쪽): 日本|の > 日|本の
+    if (current === undefined || total < current.cost || (total === current.cost && from > current.from)) {
+      best[to] = { cost: total, from, option };
+    }
+  };
+  for (let k = 0; k < size; k += 1) {
+    const here = best[k];
+    if (here === undefined) continue; // 서로게이트 쌍 가운데
+    const options = await dictionary.options(text.slice(start + k, end));
+    for (const option of options) offer(k + option.length, here.cost + option.cost, k, option);
+    const char = String.fromCodePoint(text.codePointAt(start + k)!);
+    offer(k + char.length, here.cost + UNKNOWN_COST, k, null);
+  }
+  const segments: Segment[] = [];
+  for (let k = size; k > 0; k = best[k]!.from) {
+    segments.push({ end: start + k, option: best[k]!.option });
+  }
+  return segments.reverse();
+}
+
 export async function analyzeLocally(text: string, dictionary: Dictionary): Promise<Analysis> {
   const tokens: Token[] = [];
   const dict: Record<string, DictEntry> = {};
@@ -191,11 +250,16 @@ export async function analyzeLocally(text: string, dictionary: Dictionary): Prom
       position = end;
       continue;
     }
-    const matches = await dictionary.lookup(text.slice(position));
-    const top = matches[0];
-    const end = position + (top?.length ?? String.fromCodePoint(code).length);
-    await push(position, end, top ? majorPos(top.entry) : '名詞', matches);
-    position = end;
+    let runEnd = position;
+    while (runEnd < text.length && isJapanese(text.codePointAt(runEnd)!)) {
+      runEnd += String.fromCodePoint(text.codePointAt(runEnd)!).length;
+    }
+    for (const { end, option } of await segmentRun(text, position, runEnd, dictionary)) {
+      const matches = option === null ? [] : await option.matches();
+      const top = matches[0];
+      await push(position, end, top ? majorPos(top.entry) : '名詞', matches);
+      position = end;
+    }
   }
 
   return {

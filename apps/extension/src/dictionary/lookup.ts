@@ -1,5 +1,5 @@
 import type { DictEntry, Hanja } from '@yomuko/contracts';
-import { type Reason, WORD_TYPES, deinflect } from './deinflect';
+import { COPULA, type Reason, WORD_TYPES, deinflect } from './deinflect';
 import {
   type BodyShard,
   FLAGS,
@@ -38,14 +38,31 @@ export interface DictionaryMatch {
   readonly entry: DictEntry;
 }
 
+/** 글 앞부분에서 사전에 있는 말 하나의 길이와 그 말로 자를 때의 비용 (본문 나누기용) */
+export interface WordOption {
+  readonly length: number;
+  readonly cost: number;
+  /** 이 길이의 후보들 (흔한 것부터, 최대 MAX_MATCHES) */
+  matches(): Promise<DictionaryMatch[]>;
+}
+
 export interface Dictionary {
   /** 글 앞부분의 가장 긴 일치 후보들 (흔한 것부터, 최대 MAX_MATCHES). 없으면 빈 배열 */
   lookup(text: string): Promise<DictionaryMatch[]>;
+  /** 글 앞부분에서 맞는 모든 길이 (긴 것부터) */
+  options(text: string): Promise<WordOption[]>;
   /** 글에 나오는 한자의 한국 한자음 (나온 순서, 음을 모르는 글자는 뺀다) */
   hanja(text: string): Promise<Hanja[]>;
 }
 
 export const MAX_LENGTH = 16;
+// 나누기 비용: 말 하나 10, 활용 한 단계 +1, 히라가나 글을 보통 한자로 쓰는 말의 읽기로만 맞추면 벌점.
+// 드문 말(担う)은 말 하나보다 큰 벌점이라 になって보다 に + なって(成る)가 싸다. 신문 빈도 상위
+// 말(昨日·一緒)은 어린이용 기사가 히라가나로 자주 써서 벌점을 작게 둔다(きのう가 き + のう로 갈라지지 않게)
+export const WORD_COST = 10;
+const KANA_READING_PENALTY = 15;
+const COMMON_KANA_READING_PENALTY = 3;
+const COMMON_NEWSPAPER_RANK = 20;
 export const MAX_MATCHES = 3; // 팝업이 보여주는 항목 수 (popup/model.ts MAX_ENTRIES)
 // 본문을 읽어 다시 순위를 매길 후보 수
 const RERANK = 12;
@@ -104,6 +121,26 @@ function isAllKana(text: string): boolean {
   return true;
 }
 
+function hasKatakana(text: string): boolean {
+  for (const char of text) {
+    const code = char.codePointAt(0)!;
+    if (code >= 0x30a1 && code <= 0x30fa) return true;
+  }
+  return false;
+}
+
+/** 히라가나와 가타카나가 함께 들어 있는지 (ー는 양쪽에 쓰므로 세지 않는다) */
+function mixesKana(text: string): boolean {
+  let hiragana = false;
+  let katakana = false;
+  for (const char of text) {
+    const code = char.codePointAt(0)!;
+    if (code >= 0x3041 && code <= 0x309f) hiragana = true;
+    else if (code >= 0x30a1 && code <= 0x30fa) katakana = true;
+  }
+  return hiragana && katakana;
+}
+
 function isAllHiragana(text: string): boolean {
   for (const char of text) {
     const code = char.codePointAt(0)!;
@@ -133,12 +170,24 @@ interface Candidate {
 }
 
 const grade = (flags: number) => Math.floor(flags / FLAGS.gradeUnit) % 4;
-const newspaperRank = (flags: number) => Math.floor(flags / FLAGS.nfUnit) || 99;
+const newspaperRank = (flags: number) => Math.floor(flags / FLAGS.nfUnit) % 64 || 99;
 
 function kanaPenalty(candidate: Candidate): number {
   const readingOnly = (candidate.flags & FLAGS.readingOnly) !== 0;
-  const usuallyKana = (candidate.flags & FLAGS.usuallyKana) !== 0;
+  // 조사·조동사는 한자 표제어(位 ぐらい, 乃 の)가 있어도 보통 가나로 쓴다
+  const usuallyKana = (candidate.flags & (FLAGS.usuallyKana | FLAGS.functionWord)) !== 0;
   return isAllKana(candidate.source) && readingOnly && !usuallyKana ? 1 : 0;
+}
+
+function wordCost(candidate: Candidate): number {
+  // 등급 0(ichi1 등) 중 신문 빈도 순위가 낮은(드문) 말만 큰 벌점. 순위가 없는 好き 같은 말은 흔한 쪽
+  const rank = newspaperRank(candidate.flags);
+  const common = grade(candidate.flags) === 0 && (rank <= COMMON_NEWSPAPER_RANK || rank === 99);
+  const penalty = common ? COMMON_KANA_READING_PENALTY : KANA_READING_PENALTY;
+  // 드문 항목(우선순위 등급 1·2)은 조금 비싸게 해 흔한 말끼리의 나눔을 고른다 (が + ある > があ + る)
+  return (
+    WORD_COST + penalty * kanaPenalty(candidate) + candidate.reasons.length + grade(candidate.flags)
+  );
 }
 
 function compare(a: Candidate, b: Candidate): number {
@@ -197,8 +246,9 @@ export function createDictionary(source: PackSource): Dictionary {
     return new Map(buckets.map((bucket, k) => [bucket, shards[k]!]));
   };
 
-  /** 가장 긴 길이의 후보만, 같은 항목은 덜 활용된 쪽 하나만 */
-  const longestCandidates = async (text: string): Promise<Candidate[]> => {
+  /** 길이별 후보 묶음 (긴 것부터). 같은 항목은 덜 활용된 쪽 하나만. all이 아니면 가장 긴 것만 */
+  const candidateGroups = async (text: string, all: boolean): Promise<Candidate[][]> => {
+    const groups: Candidate[][] = [];
     const forms = prefixes(text).map((prefix) => ({ prefix, results: deinflect(prefix) }));
     const keyOf = new Map<string, string>();
     for (const { results } of forms) {
@@ -212,7 +262,10 @@ export function createDictionary(source: PackSource): Dictionary {
         (shards.get(indexBucket(key))?.[key] ?? []).forEach((value, order) => {
           const { id, flags } = decodeIndexValue(value);
           // 활용을 되돌린 말은 항목의 활용 종류와 맞아야 한다 (첫 결과는 입력 그대로)
-          if (k > 0 && (flags & result.type & WORD_TYPES) === 0) return;
+          const typed = (result.type & COPULA) === 0;
+          if (k > 0 && typed && (flags & result.type & WORD_TYPES) === 0) return;
+          // 가타카나로만 쓰는 말(ガス)은 히라가나 글(がす)과 맞추지 않는다
+          if ((flags & FLAGS.katakanaKey) !== 0 && !hasKatakana(prefix)) return;
           const previous = found.get(id);
           if (previous !== undefined && previous.reasons.length <= result.reasons.length) return;
           found.set(id, {
@@ -226,16 +279,35 @@ export function createDictionary(source: PackSource): Dictionary {
           });
         });
       });
-      if (found.size > 0) return [...found.values()];
+      const kept = mixesKana(prefix) ? await spelledAsWritten([...found.values()]) : [...found.values()];
+      if (kept.length === 0) continue;
+      groups.push(kept);
+      if (!all) break;
     }
-    return [];
+    return groups;
+  };
+
+  /**
+   * 키는 가타카나를 히라가나로 바꿔 비교하므로 の+ニ도 のに와 같아진다. 히라가나와 가타카나가 섞인
+   * 글은 사전 표기(표제어·읽기)가 글자 그대로 같은 항목만 남긴다 (サボる는 남고 のニ는 빠진다)
+   */
+  const spelledAsWritten = async (candidates: Candidate[]): Promise<Candidate[]> => {
+    const bodies = await Promise.all(
+      candidates.map(async ({ id }) => (await source.body(bodyBucket(id)))[String(id)]),
+    );
+    return candidates.filter((candidate, k) => {
+      const body = bodies[k];
+      return (
+        body !== undefined &&
+        (body[0].includes(candidate.dictionaryForm) || body[1].includes(candidate.dictionaryForm))
+      );
+    });
   };
 
   let hanjaTable: Promise<HanjaTable> | null = null;
 
-  return {
-    async lookup(text) {
-      const candidates = (await longestCandidates(text)).sort(compare).slice(0, RERANK);
+  const rank = async (group: readonly Candidate[]): Promise<DictionaryMatch[]> => {
+      const candidates = [...group].sort(compare).slice(0, RERANK);
       const bodies = await Promise.all(
         candidates.map(async (candidate) => {
           const shard = await source.body(bodyBucket(candidate.id));
@@ -256,6 +328,20 @@ export function createDictionary(source: PackSource): Dictionary {
           reasons: candidate.reasons,
           entry: toEntry(body!),
         }));
+  };
+
+  return {
+    async lookup(text) {
+      const [longest] = await candidateGroups(text, false);
+      return longest === undefined ? [] : rank(longest);
+    },
+
+    async options(text) {
+      return (await candidateGroups(text, true)).map((group) => ({
+        length: group[0]!.length,
+        cost: Math.min(...group.map(wordCost)),
+        matches: () => rank(group),
+      }));
     },
 
     async hanja(text) {

@@ -32,6 +32,7 @@ function typeFlags(codes: readonly string[]): number {
     else if (code === 'vs-i') flags |= FLAGS.vs;
     else if (code === 'adj-i' || code === 'adj-ix') flags |= FLAGS.adjI;
     else if (code === 'vs') flags |= FLAGS.vsNoun;
+    if (['prt', 'aux', 'aux-v', 'aux-adj', 'cop', 'conj'].includes(code)) flags |= FLAGS.functionWord;
   }
   return flags;
 }
@@ -49,14 +50,19 @@ export function testPack(entries: readonly TestEntry[], hanja: HanjaTable = {}) 
     if (entry.usuallyKana || headwords.length === 0) flags |= FLAGS.usuallyKana;
     flags += (entry.grade ?? 2) * FLAGS.gradeUnit + (entry.nf ?? 0) * FLAGS.nfUnit;
     const headwordKeys = new Set(headwords.map(normalizeKey));
-    const add = (key: string, value: number) => {
+    // 키 → 히라가나만으로도 그 키가 되는 표기가 있는지
+    const plain = new Map<string, boolean>();
+    for (const spelling of [...headwords, ...entry.readings]) {
+      const key = normalizeKey(spelling);
+      plain.set(key, (plain.get(key) ?? false) || !/[\u30a1-\u30fa]/.test(spelling));
+    }
+    for (const [key, hasPlain] of plain) {
+      let value = entry.id * FLAG_RANGE + flags;
+      if (!headwordKeys.has(key)) value += FLAGS.readingOnly;
+      if (!hasPlain) value += FLAGS.katakanaKey;
       const shard = index.get(indexBucket(key)) ?? {};
       (shard[key] ??= []).push(value);
       index.set(indexBucket(key), shard);
-    };
-    for (const key of headwordKeys) add(key, entry.id * FLAG_RANGE + flags);
-    for (const key of new Set(entry.readings.map(normalizeKey))) {
-      if (!headwordKeys.has(key)) add(key, entry.id * FLAG_RANGE + flags + FLAGS.readingOnly);
     }
     const shard = bodies.get(bodyBucket(entry.id)) ?? {};
     shard[String(entry.id)] = [

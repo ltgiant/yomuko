@@ -27,7 +27,7 @@ import psycopg
 PACK_FORMAT = 1
 INDEX_BUCKETS = 512
 BODY_BUCKETS = 509  # JMdict id는 79%가 10의 배수라 2의 거듭제곱이면 짝수 조각에 몰린다
-FLAG_RANGE = 65536
+FLAG_RANGE = 262144
 MAX_SENSES = 5  # 팝업이 보여주는 뜻 수 (apps/extension/src/popup/model.ts MAX_SENSES)
 
 FLAGS: Mapping[str, int] = {
@@ -41,7 +41,15 @@ FLAGS: Mapping[str, int] = {
     "readingOnly": 128,  # 키별 플래그: 이 키가 표제어가 아니라 읽기로만 이 항목에 닿는다
     "gradeUnit": 256,  # 우선순위 등급 0..2
     "nfUnit": 1024,  # 신문 빈도 순위 1..48, 없으면 0
+    # 키별 플래그: 이 키를 만든 표기가 모두 가타카나를 담고 있다(ガス → がす). 히라가나 글은 이 키와
+    # 맞추지 않는다(がすき의 がす가 ガス로 읽히지 않게)
+    "katakanaKey": 65536,
+    # 조사·조동사·계사·접속사 뜻이 있다(の, ぐらい, です). 히라가나로 쓰는 것이 보통이라
+    # 한자 표제어의 읽기로만 맞아도 벌점을 주지 않는다
+    "functionWord": 131072,
 }
+
+_FUNCTION_POS = frozenset({"prt", "aux", "aux-v", "aux-adj", "cop", "conj"})
 
 LICENSE = (
     "JMdict (EDRDG, https://www.edrdg.org/edrdg/licence.html) CC BY-SA 4.0. "
@@ -82,6 +90,10 @@ class Pack:
 def normalize_key(text: str) -> str:
     """가타카나를 히라가나로 바꾼다(ァ..ヶ). 확장은 페이지 글자도 같은 규칙으로 바꿔 찾는다."""
     return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in text)
+
+
+def _has_katakana(text: str) -> bool:
+    return any("ァ" <= c <= "ヺ" for c in text)
 
 
 def _is_kana(char: str) -> bool:
@@ -139,6 +151,8 @@ def entry_flags(entry: DictRow) -> int:
     # 서버 순위 규칙과 같다: 표제어 없는 가나 항목도 보통 가나로 쓰는 항목이다
     if not entry.headwords or any("uk" in (sense.get("misc") or ()) for sense in visible):
         flags |= FLAGS["usuallyKana"]
+    if any(_FUNCTION_POS & set(sense.get("pos") or ()) for sense in visible):
+        flags |= FLAGS["functionWord"]
     return (
         flags + _grade(entry.priority) * FLAGS["gradeUnit"] + (entry.nf_rank or 0) * FLAGS["nfUnit"]
     )
@@ -175,11 +189,18 @@ def build_pack(
         flags = entry_flags(entry)
         order = (_grade(entry.priority), entry.nf_rank is None, entry.nf_rank or 0, entry.id)
         headword_keys = {normalize_key(h) for h in entry.headwords if h}
-        reading_keys = {normalize_key(r) for r in entry.readings if r} - headword_keys
-        for key in headword_keys:
-            keyed[key].append((order, entry.id * FLAG_RANGE + flags))
-        for key in reading_keys:
-            keyed[key].append((order, entry.id * FLAG_RANGE + flags + FLAGS["readingOnly"]))
+        # 키 → 히라가나만으로도 그 키가 되는 표기가 있는지
+        plain: dict[str, bool] = defaultdict(bool)
+        for spelling in (*entry.headwords, *entry.readings):
+            if spelling:
+                plain[normalize_key(spelling)] |= not _has_katakana(spelling)
+        for key, has_plain in plain.items():
+            value = entry.id * FLAG_RANGE + flags
+            if key not in headword_keys:
+                value += FLAGS["readingOnly"]
+            if not has_plain:
+                value += FLAGS["katakanaKey"]
+            keyed[key].append((order, value))
         bodies[body_bucket(entry.id)][str(entry.id)] = _body(entry, visible)
 
     index: dict[int, dict[str, list[int]]] = {n: {} for n in range(INDEX_BUCKETS)}

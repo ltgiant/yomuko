@@ -1,8 +1,8 @@
 {
-  "$comment": "사전 팩(ADR-9) 형식을 워커 생성기(pytest)와 확장 조회기(vitest)가 같게 해석하는지 확인하는 공유 케이스. 키는 가타카나를 히라가나로 바꿔 정규화한다. 색인 조각 키는 첫 글자(가나로 시작하고 두 글자 이상이면 앞 두 글자), 조각 번호는 코드 포인트를 h = h*31 + cp로 접은 값 % indexBuckets. 본문 조각 번호는 id % bodyBuckets(JMdict id는 대부분 10의 배수라 소수를 쓴다). 색인 값은 id * flagRange + flags.",
+  "$comment": "사전 팩(ADR-9) 형식을 워커 생성기(pytest)와 확장 조회기(vitest)가 같게 해석하는지 확인하는 공유 케이스. 키는 가타카나를 히라가나로 바꿔 정규화한다. 색인 조각 키는 첫 글자(가나로 시작하고 두 글자 이상이면 앞 두 글자), 조각 번호는 코드 포인트를 h = h*31 + cp로 접은 값 % indexBuckets. 본문 조각 번호는 id % bodyBuckets(JMdict id는 대부분 10의 배수라 소수를 쓴다). 색인 값은 id * flagRange + flags. katakanaKey는 키별 플래그로, 그 키가 가타카나가 든 표기에서만 나왔다는 뜻이다(히라가나 글은 이 키와 맞추지 않는다). functionWord는 조사·조동사·계사·접속사 뜻이 있는 항목이다.",
   "indexBuckets": 512,
   "bodyBuckets": 509,
-  "flagRange": 65536,
+  "flagRange": 262144,
   "flags": {
     "v1": 1,
     "v5": 2,
@@ -13,7 +13,9 @@
     "usuallyKana": 64,
     "readingOnly": 128,
     "gradeUnit": 256,
-    "nfUnit": 1024
+    "nfUnit": 1024,
+    "katakanaKey": 65536,
+    "functionWord": 131072
   },
   "normalize": [
     { "in": "テレビ", "out": "てれび" },
@@ -32,7 +34,9 @@
   ],
   "bodies": [{ "id": 1358280, "index": 268 }],
   "packed": [
-    { "value": 89016238081, "id": 1358280, "flags": 1 },
-    { "value": 89016287681, "id": 1358280, "flags": 49601 }
+    { "value": 356064952321, "id": 1358280, "flags": 1 },
+    { "value": 356065001921, "id": 1358280, "flags": 49601 },
+    { "value": 356065017857, "id": 1358280, "flags": 65537 },
+    { "value": 356065083456, "id": 1358280, "flags": 131136 }
   ]
 }

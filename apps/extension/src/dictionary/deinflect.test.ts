@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Deinflection, type Reason, WORD_TYPES, deinflect } from './deinflect';
+import { COPULA, type Deinflection, type Reason, WORD_TYPES, deinflect } from './deinflect';
 import { FLAGS } from './format';
 
 const { v1: V1, v5: V5, vk: VK, vs: VS, adjI: ADJ_I, vsNoun: VS_NOUN } = FLAGS;
@@ -104,6 +104,11 @@ describe('deinflect', () => {
     ['高そう', '高い', ADJ_I, ['sou']],
     ['高すぎる', '高い', ADJ_I, ['sugiru']],
     ['よかった', 'よい', ADJ_I, ['past']],
+    // 계사
+    ['でした', 'です', COPULA, ['past']],
+    ['でしょう', 'です', COPULA, ['volitional']],
+    ['だった', 'だ', COPULA, ['past']],
+    ['だろう', 'だ', COPULA, ['volitional']],
   ])('%s → %s', (word, text, type, reasons) => {
     expect(find(word, text, type)?.reasons).toEqual(reasons);
   });

@@ -38,7 +38,7 @@ ADJ_I, VS_NOUN, UK, READING_ONLY = (
     FLAGS["usuallyKana"],
     FLAGS["readingOnly"],
 )
-GRADE, NF = FLAGS["gradeUnit"], FLAGS["nfUnit"]
+GRADE, NF, KATAKANA = FLAGS["gradeUnit"], FLAGS["nfUnit"], FLAGS["katakanaKey"]
 
 
 def sense(pos: list[str], en: list[str], ko: list[str] | None = None, **extra: Any) -> dict:
@@ -105,10 +105,15 @@ def test_body_bucket(case: dict[str, int]) -> None:
         (["adj-ix"], ADJ_I),
         (["n", "vs"], VS_NOUN),
         (["n", "adj-no"], 0),
+        (["prt"], FLAGS["functionWord"]),
+        (["aux-v"], FLAGS["functionWord"]),
+        (["cop"], FLAGS["functionWord"]),
+        (["conj"], FLAGS["functionWord"]),
     ],
 )
 def test_entry_flags_from_pos(pos: list[str], expected: int) -> None:
-    assert entry_flags(row(1, ("x",), ("x",), [sense(pos, ["a"])])) % GRADE == expected
+    flags = entry_flags(row(1, ("x",), ("x",), [sense(pos, ["a"])]))
+    assert flags % GRADE + (flags & FLAGS["functionWord"]) == expected
 
 
 def test_entry_flags_treat_kana_only_entries_as_usually_kana() -> None:
@@ -163,7 +168,7 @@ def test_build_pack_indexes_headwords_and_readings_by_normalized_key() -> None:
     assert index_of(pack, "喰べる") == [(1358280, V1 | 2 * GRADE)]
     assert index_of(pack, "たべる") == [(1358280, V1 | 2 * GRADE | READING_ONLY)]
     # 표제어 없는 가나 항목은 읽기가 곧 표제어다
-    assert index_of(pack, "てれび") == [(1080510, UK | 2 * GRADE | READING_ONLY)]
+    assert index_of(pack, "てれび") == [(1080510, UK | 2 * GRADE | READING_ONLY | KATAKANA)]
     assert "テレビ" not in pack.index[index_bucket("テレビ")]
 
 
@@ -172,7 +177,21 @@ def test_build_pack_marks_a_key_as_headword_when_it_is_also_a_reading() -> None:
         [row(1, ("ボール",), ("ボール",), [sense(["n"], ["ball"], ["공"])])], [], source_ver="v"
     )
 
-    assert index_of(pack, "ぼーる") == [(1, 2 * GRADE)]
+    assert index_of(pack, "ぼーる") == [(1, 2 * GRADE | KATAKANA)]
+
+
+def test_build_pack_marks_keys_that_only_come_from_katakana_spellings() -> None:
+    pack = build_pack(
+        [
+            row(1, ("煙草",), ("たばこ", "タバコ"), [sense(["n"], ["tobacco"], ["담배"])]),
+            row(2, ("サボる",), ("サボる",), [sense(["v5r"], ["skip"], ["빼먹다"])]),
+        ],
+        [],
+        source_ver="v",
+    )
+
+    assert index_of(pack, "たばこ") == [(1, 2 * GRADE | READING_ONLY)]
+    assert index_of(pack, "さぼる") == [(2, V5 | 2 * GRADE | KATAKANA)]
 
 
 def test_build_pack_orders_each_key_by_grade_then_newspaper_rank_then_id() -> None:

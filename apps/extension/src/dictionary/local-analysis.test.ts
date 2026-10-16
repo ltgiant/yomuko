@@ -11,6 +11,42 @@ const ENTRIES: TestEntry[] = [
   { id: 5, headwords: ['勉強'], readings: ['べんきょう'], senses: [[['n', 'vs'], '공부']], grade: 0 },
   { id: 6, headwords: ['来る'], readings: ['くる'], senses: [[['vk'], '오다']], grade: 0 },
   { id: 7, headwords: ['高い'], readings: ['たかい'], senses: [[['adj-i'], '높다']], grade: 0 },
+  { id: 8, readings: ['に'], senses: [[['prt'], '에']], grade: 0 },
+  { id: 9, headwords: ['担う'], readings: ['になう'], senses: [[['v5u'], '짊어지다']], grade: 1 },
+  {
+    id: 10,
+    headwords: ['成る'],
+    readings: ['なる'],
+    senses: [[['v5r'], '되다']],
+    grade: 0,
+    usuallyKana: true,
+  },
+  { id: 11, readings: ['から'], senses: [[['prt'], '부터']], grade: 0 },
+  { id: 12, headwords: ['食べ物'], readings: ['たべもの'], senses: [[['n'], '음식']], grade: 0 },
+  { id: 13, headwords: ['物'], readings: ['もの'], senses: [[['n'], '것']], grade: 0 },
+  { id: 14, headwords: ['昨日'], readings: ['きのう'], senses: [[['n'], '어제']], grade: 0, nf: 10 },
+  { id: 15, headwords: ['木'], readings: ['き'], senses: [[['n'], '나무']], grade: 0, nf: 5 },
+  { id: 16, readings: ['のう'], senses: [[['int'], '이봐']], grade: 2 },
+  { id: 17, readings: ['です'], senses: [[['cop'], '이다']], grade: 0 },
+  { id: 18, readings: ['で'], senses: [[['prt'], '에서']], grade: 0 },
+  { id: 19, headwords: ['日本'], readings: ['にほん'], senses: [[['n'], '일본']], grade: 0, nf: 1 },
+  { id: 20, headwords: ['日'], readings: ['ひ'], senses: [[['n'], '해']], grade: 0 },
+  { id: 21, headwords: ['本の'], readings: ['ほんの'], senses: [[['adj-pn'], '그저']], grade: 0 },
+  { id: 22, readings: ['の'], senses: [[['prt'], '의']], grade: 0 },
+  { id: 23, headwords: ['少ない'], readings: ['すくない'], senses: [[['adj-i'], '적다']], grade: 0 },
+  { id: 24, headwords: ['少'], readings: ['しょう'], senses: [[['n'], '소']], grade: 1 },
+  {
+    id: 25,
+    headwords: ['無くす'],
+    readings: ['なくす'],
+    senses: [[['v5s'], '잃다']],
+    grade: 0,
+    usuallyKana: true,
+  },
+  { id: 26, readings: ['する'], senses: [[['vs-i'], '하다']], grade: 0 },
+  { id: 27, readings: ['き'], senses: [[['aux'], '(과거 회상)']], grade: 2 },
+  { id: 28, headwords: ['好き'], readings: ['すき'], senses: [[['adj-na'], '좋아함']], grade: 0 },
+  { id: 29, readings: ['す'], senses: [[['suf'], '(접미)']], grade: 0 },
 ];
 
 function dictionary() {
@@ -51,6 +87,52 @@ describe('analyzeLocally', () => {
       glossStatus: 'disabled',
       sentences: [{ s: 0, start: 0, end: 7 }],
     });
+  });
+
+  it('splits hiragana into common words rather than reading it as a word usually written in kanji', async () => {
+    const analysis = await analyzeLocally('大臣になってから', dictionary());
+
+    expect(analysis.tokens.map((t) => t.surface)).toEqual(['大臣', 'に', 'なって', 'から']);
+    expect(analysis.tokens[2]).toMatchObject({ lemma: 'なる', dictIds: [10] });
+  });
+
+  it('reads common words that the article writes in hiragana as one word', async () => {
+    const analysis = await analyzeLocally('きのう', dictionary());
+
+    expect(analysis.tokens.map((t) => t.surface)).toEqual(['きのう']);
+  });
+
+  it('treats common words without a newspaper rank as common', async () => {
+    const analysis = await analyzeLocally('すきです', dictionary());
+
+    expect(analysis.tokens.map((t) => t.surface)).toEqual(['すき', 'です']);
+  });
+
+  it('keeps the copula past together', async () => {
+    const analysis = await analyzeLocally('大臣でした', dictionary());
+
+    expect(analysis.tokens.map((t) => [t.surface, t.lemma])).toEqual([
+      ['大臣', '大臣'],
+      ['でした', 'です'],
+    ]);
+  });
+
+  it('prefers the longer first word when two splits cost the same', async () => {
+    const analysis = await analyzeLocally('日本の', dictionary());
+
+    expect(analysis.tokens.map((t) => t.surface)).toEqual(['日本', 'の']);
+  });
+
+  it('keeps a kanji with its okurigana rather than splitting after a single kanji', async () => {
+    const analysis = await analyzeLocally('少なくした', dictionary());
+
+    expect(analysis.tokens.map((t) => t.surface)).toEqual(['少なく', 'した']);
+  });
+
+  it('still prefers one longer word over two shorter ones', async () => {
+    const analysis = await analyzeLocally('食べ物', dictionary());
+
+    expect(analysis.tokens.map((t) => t.surface)).toEqual(['食べ物']);
   });
 
   it('keeps unknown Japanese characters as single tokens and groups other runs', async () => {

@@ -5,7 +5,7 @@
 
 export const INDEX_BUCKETS = 512;
 export const BODY_BUCKETS = 509;
-export const FLAG_RANGE = 65536;
+export const FLAG_RANGE = 262144;
 
 export const FLAGS = {
   v1: 1,
@@ -18,6 +18,10 @@ export const FLAGS = {
   readingOnly: 128,
   gradeUnit: 256,
   nfUnit: 1024,
+  /** 키를 만든 표기가 모두 가타카나를 담고 있다 (ガス → がす). 히라가나 글은 이 키와 맞추지 않는다 */
+  katakanaKey: 65536,
+  /** 조사·조동사·계사·접속사 뜻이 있는 항목 (の, ぐらい, です) */
+  functionWord: 131072,
 } as const;
 
 /** `i/{n}.json`: 정규화한 키 → 색인 값 목록 (흔한 항목부터) */

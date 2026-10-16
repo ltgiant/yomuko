@@ -57,7 +57,9 @@ export const WORD_TYPES = V1 | V5 | VK | VS | ADJ_I | VS_NOUN;
 const MASU = 1 << 16;
 const TE = 1 << 17;
 const SURFACE = 1 << 18;
-const ANY = WORD_TYPES | MASU | TE | SURFACE;
+/** 계사(です·だ). 팩 플래그에 종류가 없으므로 키만 맞으면 받는다 */
+export const COPULA = 1 << 19;
+const ANY = WORD_TYPES | MASU | TE | SURFACE | COPULA;
 
 // 결과가 너무 많아지지 않게 막는다 (규칙 표가 잘못돼 고리가 생겨도 멈춘다)
 const MAX_RESULTS = 200;
@@ -210,6 +212,15 @@ function buildRules(): Rule[] {
   add('そう', 'い', SURFACE, ADJ_I, ['sou']);
   add('すぎる', 'い', V1, ADJ_I, ['sugiru']);
   add('かろう', 'い', SURFACE, ADJ_I, ['volitional']);
+
+  // 계사 です·だ
+  const copula = { whole: true };
+  add('でした', 'です', SURFACE, COPULA, ['past'], copula);
+  add('でしょう', 'です', SURFACE, COPULA, ['volitional'], copula);
+  add('でして', 'です', SURFACE, COPULA, ['te'], copula);
+  add('だった', 'だ', SURFACE, COPULA, ['past'], copula);
+  add('だったら', 'だ', SURFACE, COPULA, ['tara'], copula);
+  add('だろう', 'だ', SURFACE, COPULA, ['volitional'], copula);
 
   // ます형
   add('ました', 'ます', SURFACE, MASU, ['past']);
