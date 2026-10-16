@@ -3,6 +3,9 @@ import { createMessageListener } from '../api/messages';
 import { loadExtensionToken } from '../api/token';
 import { createVocabQueue } from '../api/vocab-queue';
 import { WEB_ORIGIN } from '../config';
+import { analyzeLocally } from '../dictionary/local-analysis';
+import { createDictionary } from '../dictionary/lookup';
+import { createPackSource } from '../dictionary/pack-source';
 import { hostPermissionPattern } from '../web-origin';
 
 const VOCAB_FLUSH_ALARM = 'yomuko:vocab-flush';
@@ -11,6 +14,8 @@ const VOCAB_FLUSH_ALARM = 'yomuko:vocab-flush';
 export default defineBackground(() => {
   const client = createApiClient({ baseUrl: WEB_ORIGIN, getToken: loadExtensionToken });
   const queue = createVocabQueue({ client });
+  // 확장에 든 사전 팩(public/dict). 조각은 처음 찾을 때 읽고 최근 것만 메모리에 둔다
+  const dictionary = createDictionary(createPackSource());
   const flush = (): void => {
     queue.flush().catch(() => {}); // 실패는 큐가 로그로 남긴다
   };
@@ -23,6 +28,7 @@ export default defineBackground(() => {
         // Safari는 사용자가 사이트 접근을 허용해야 한다. 없으면 요청을 보내지 않고 안내한다
         hasHostPermission: () =>
           browser.permissions.contains({ origins: [hostPermissionPattern(WEB_ORIGIN)] }),
+        analyzeLocally: (text) => analyzeLocally(text, dictionary),
       },
       browser.runtime.id,
     ),

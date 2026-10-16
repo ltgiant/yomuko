@@ -31,7 +31,8 @@ function deps(hasHostPermission = async () => true) {
     enqueue: vi.fn(async () => ({ queued: 1, evicted: 0 })),
     flush: vi.fn(),
   };
-  return { client, queue, hasHostPermission };
+  const analyzeLocally = vi.fn(async () => fixtureAnalysis);
+  return { client, queue, hasHostPermission, analyzeLocally };
 }
 
 describe('isExtensionMessage', () => {
@@ -48,6 +49,9 @@ describe('isExtensionMessage', () => {
     [{ type: 'yomuko:saveVocab', item: { ...item, dictId: 1.5 } }, false],
     [{ type: 'yomuko:saveVocab', item: { ...item, example: { ...item.example, sentenceIndex: -1 } } }, false],
     [{ type: 'yomuko:saveVocab', item: { ...item, example: { ...item.example, text: 'x'.repeat(2001) } } }, false],
+    [{ type: 'yomuko:analyzeLocal', text: '本文' }, true],
+    [{ type: 'yomuko:analyzeLocal', text: 'あ'.repeat(20_001) }, false],
+    [{ type: 'yomuko:analyzeLocal' }, false],
     [{ type: 'yomuko:token', token: 't' }, false],
     [{ type: 'other' }, false],
     [null, false],
@@ -99,6 +103,28 @@ describe('handleMessage', () => {
       data: { queued: 1, evicted: 0 },
     });
     expect(d.queue.enqueue).toHaveBeenCalledWith(item);
+  });
+
+  it('analyzes on the device without the web app permission', async () => {
+    const d = deps(async () => false);
+
+    expect(await handleMessage({ type: 'yomuko:analyzeLocal', text: '本文' }, d)).toEqual({
+      ok: true,
+      data: fixtureAnalysis,
+    });
+    expect(d.analyzeLocally).toHaveBeenCalledWith('本文');
+    expect(d.client.analyze).not.toHaveBeenCalled();
+  });
+
+  it('reports a dictionary pack that cannot be read', async () => {
+    const d = deps();
+    d.analyzeLocally.mockRejectedValueOnce(new Error('dict/i/3.json: 404'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(await handleMessage({ type: 'yomuko:analyzeLocal', text: '本文' }, d)).toMatchObject({
+      ok: false,
+      error: { code: 'dictionary_unavailable', retryable: true },
+    });
   });
 
   it('turns unexpected exceptions into an error result', async () => {

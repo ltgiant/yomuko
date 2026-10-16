@@ -1,4 +1,4 @@
-import type { AnalyzeRequest } from '@yomuko/contracts';
+import type { Analysis, AnalyzeRequest } from '@yomuko/contracts';
 import { type ApiClient, type ApiResult, type VocabSaveRequest, failure } from './client';
 import type { VocabQueue } from './vocab-queue';
 
@@ -6,6 +6,8 @@ import type { VocabQueue } from './vocab-queue';
 export type ExtensionMessage =
   | { type: 'yomuko:analyze'; request: AnalyzeRequest }
   | { type: 'yomuko:getAnalysis'; analysisId: string }
+  /** 서버 없이 확장 안의 사전으로 분석한다 (ADR-9) */
+  | { type: 'yomuko:analyzeLocal'; text: string }
   | { type: 'yomuko:saveVocab'; item: VocabSaveRequest };
 
 type Fields = Record<string, unknown>;
@@ -17,6 +19,8 @@ const isIndex = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
 const ANALYZE_FIELDS = ['source', 'externalId', 'url', 'text', 'contentHash'] as const;
+/** 본문 길이 상한 (analysis/session.ts MAX_TEXT_LENGTH, 워커와 같다) */
+const MAX_LOCAL_TEXT = 20_000;
 
 function isVocabItem(item: unknown): item is VocabSaveRequest {
   if (!isObject(item) || !isObject(item.example)) return false;
@@ -41,6 +45,8 @@ export function isExtensionMessage(value: unknown): value is ExtensionMessage {
       return isObject(value.request) && ANALYZE_FIELDS.every((field) => typeof (value.request as Fields)[field] === 'string');
     case 'yomuko:getAnalysis':
       return typeof value.analysisId === 'string';
+    case 'yomuko:analyzeLocal':
+      return isText(value.text, MAX_LOCAL_TEXT);
     case 'yomuko:saveVocab':
       return isVocabItem(value.item);
     default:
@@ -53,6 +59,8 @@ export interface MessageDeps {
   queue: VocabQueue;
   /** 웹 앱 출처에 접근할 수 있는지. Safari는 사용자가 사이트별로 허용해야 한다 */
   hasHostPermission(): Promise<boolean>;
+  /** 확장에 든 사전 팩으로 본문을 분석한다 */
+  analyzeLocally(text: string): Promise<Analysis>;
 }
 
 const NO_PERMISSION = failure(
@@ -65,7 +73,7 @@ const NO_PERMISSION = failure(
 /** 서비스 워커의 메시지 처리. 언제나 ApiResult로 답한다 (예외를 content script로 넘기지 않는다) */
 export async function handleMessage(
   message: ExtensionMessage,
-  { client, queue, hasHostPermission }: MessageDeps,
+  { client, queue, hasHostPermission, analyzeLocally }: MessageDeps,
 ): Promise<ApiResult<unknown>> {
   // 권한 확인 자체가 실패하면(브라우저가 패턴을 받지 않는 등) 요청을 막지 않고 시도한다
   const permitted = (): Promise<boolean> =>
@@ -84,6 +92,15 @@ export async function handleMessage(
       case 'yomuko:getAnalysis':
         if (!(await permitted())) return NO_PERMISSION;
         return await client.getAnalysis(message.analysisId);
+      case 'yomuko:analyzeLocal':
+        try {
+          return { ok: true, data: await analyzeLocally(message.text) };
+        } catch (error) {
+          console.error('[YomuKo] 사전 팩을 읽지 못했습니다', error);
+          return failure('server', 'dictionary_unavailable', '사전을 읽지 못했습니다', {
+            retryable: true,
+          });
+        }
       case 'yomuko:saveVocab':
         // 큐에 넣는 즉시 답한다. 전송은 큐가 뒤에서 한다
         return { ok: true, data: await queue.enqueue(message.item) };

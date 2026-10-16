@@ -176,6 +176,9 @@
 
 ADR-8 참고. 2026-10-14 기준으로 확인한 내용이다.
 
+- **iOS 시뮬레이터 (2026-10-16)**: `pnpm --filter @yomuko/extension build:safari-ios`가 iOS 전용 프로젝트를 만들어 시뮬레이터용으로 빌드한다(서명 없음). 다시 설치하면 Safari가 확장을 끄고 사이트 권한을 되돌리는 일이 있어 설정 → 앱 → Safari → 확장 프로그램에서 다시 켠다. 사전 팩(`pnpm dict:pack`)이 먼저 있어야 한다.
+- **ruby 하이라이트**: WebKit은 `<ruby>` 본문 글자에 `::highlight`를 그리지 않는다(대신 rt가 칠해지기도 함). ruby에 걸친 범위는 오버레이 박스로 그린다(`hit-test/highlight.ts`).
+
 | 항목 | 내용 |
 |---|---|
 | 빌드 | `pnpm --filter @yomuko/extension build:safari` → `.output/safari-mv3` (현재 스캐폴드로 빌드 확인) |

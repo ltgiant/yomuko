@@ -1,8 +1,9 @@
 import { adapterFor } from '../adapters';
 import { waitForArticle } from '../adapters/wait';
+import { type LocalAnalysisOptions, startLocalAnalysis } from '../analysis/local-session';
 import { createOverlay, toolbarStatus } from '../analysis/overlay';
 import { type AnalysisSession, startAnalysisSession } from '../analysis/session';
-import { CREDITS_URL } from '../config';
+import { ANALYSIS_SOURCE, CREDITS_URL } from '../config';
 import { startFuriganaControls } from '../furigana/controller';
 import { loadFuriganaMode } from '../furigana/settings';
 import { buildTextMap } from '../text/text-map';
@@ -42,13 +43,17 @@ export default defineContentScript({
       creditsUrl: CREDITS_URL,
       retry,
     });
-    session = startAnalysisSession({
-      target: article,
+    const sessionOptions: LocalAnalysisOptions = {
       text: map.text,
       signal: ctx.signal,
       send: (message) => browser.runtime.sendMessage(message),
       onAnalysis: (analysis) => overlay.onAnalysis(analysis),
       onStatus: (status) => controls.toolbar.setStatus(toolbarStatus(status, retry)),
-    });
+    };
+    // 기본은 본문을 서버로 보내지 않는 로컬 분석 (ADR-9)
+    session =
+      ANALYSIS_SOURCE === 'local'
+        ? startLocalAnalysis(sessionOptions)
+        : startAnalysisSession({ ...sessionOptions, target: article });
   },
 });
