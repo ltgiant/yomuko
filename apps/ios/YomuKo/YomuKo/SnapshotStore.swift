@@ -29,6 +29,8 @@ final class SnapshotStore: ObservableObject {
 
     @Published var current: Snapshot?
     @Published var errorMessage: String?
+    /// 앱이 활성 상태가 아닐 때 스냅샷을 가린다 (앱 전환 화면 캡처에 남지 않게)
+    @Published var obscured = false
 
     /// 이미지 데이터를 열어 스냅샷 화면을 띄운다. 이미지가 아니면 오류를 던진다.
     func open(imageData: Data) async throws {

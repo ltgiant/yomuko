@@ -23,4 +23,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
     }
 
+    // 스냅샷은 잠깐 보는 것: 비활성이면 가리고, 백그라운드로 가면 메모리에서 지운다.
+    // 시스템이 앱 전환 화면용으로 저장하는 캡처에 스냅샷이 남지 않게 한다
+    func sceneWillResignActive(_ scene: UIScene) {
+        SnapshotStore.shared.obscured = true
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        SnapshotStore.shared.obscured = false
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        SnapshotStore.shared.close()
+    }
+
 }

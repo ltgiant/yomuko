@@ -17,7 +17,7 @@ struct HomeView: View {
                         Text(message).foregroundStyle(.red)
                     }
                 } footer: {
-                    Text("스크린샷 속 일본어를 눌러 뜻·읽기·한자음을 봅니다. 이미지는 기기 밖으로 나가지 않습니다.")
+                    Text("스크린샷 속 일본어를 눌러 뜻·읽기·한자음을 봅니다. 단축어로 찍은 스크린샷은 사진 앱에 저장되지 않고, 앱에서 나가면 지워집니다. 이미지는 기기 밖으로 나가지 않습니다.")
                 }
 
                 Section("백탭·동작 버튼으로 바로 열기") {
@@ -48,6 +48,7 @@ struct HomeView: View {
         .fullScreenCover(item: $store.current) { snapshot in
             SnapshotScreen(snapshot: snapshot)
         }
+
     }
 }
 
@@ -90,6 +91,12 @@ private struct SnapshotScreen: View {
                 }
                 .accessibilityLabel("닫기")
                 .padding(12)
+            }
+            // 앱 전환 화면에 남는 캡처(시스템이 디스크에 저장)에 스냅샷이 찍히지 않게 가린다
+            .overlay {
+                if store.obscured {
+                    Color.black.ignoresSafeArea()
+                }
             }
     }
 }

@@ -11,6 +11,8 @@ struct SnapshotWebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
+        // 캐시·저장소를 디스크에 남기지 않는다 (스냅샷은 메모리에서만 다룬다)
+        configuration.websiteDataStore = .nonPersistent()
         configuration.setURLSchemeHandler(context.coordinator.files, forURLScheme: BundleSchemeHandler.scheme)
         configuration.userContentController.add(context.coordinator, name: "yomuko")
         let webView = WKWebView(frame: .zero, configuration: configuration)
