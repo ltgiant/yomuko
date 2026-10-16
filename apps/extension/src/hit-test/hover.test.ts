@@ -42,12 +42,19 @@ function move(target: EventTarget, x = 1, y = 1, pointerType = 'mouse'): void {
   );
 }
 
-function touch(type: 'pointerdown' | 'pointerup', target: EventTarget, x: number, y: number): void {
+function touch(
+  type: 'pointerdown' | 'pointerup' | 'pointercancel',
+  target: EventTarget,
+  x: number,
+  y: number,
+  isPrimary = true,
+): void {
   target.dispatchEvent(
     new PointerEvent(type, {
       clientX: x,
       clientY: y,
       pointerType: 'touch',
+      isPrimary,
       bubbles: true,
       composed: true,
     }),
@@ -201,6 +208,28 @@ describe('startHoverTracking', () => {
     touch('pointerup', document.body, 10, 10);
 
     expect(hit).not.toHaveBeenCalled();
+  });
+
+  it('ignores a second finger and touches that the browser cancels', () => {
+    const hit = vi.fn(() => hitFor('本'));
+    track({ hit });
+
+    touch('pointerdown', document.body, 10, 10, false);
+    touch('pointerup', document.body, 10, 10, false);
+    touch('pointerdown', document.body, 10, 10);
+    touch('pointercancel', document.body, 10, 10);
+    touch('pointerup', document.body, 10, 10);
+
+    expect(hit).not.toHaveBeenCalled();
+  });
+
+  it('looks up the word where the finger lifts', () => {
+    const hit = vi.fn(() => hitFor('本'));
+    track({ hit });
+
+    tap(document.body, 10, 20, { dx: 3, dy: -2 });
+
+    expect(hit).toHaveBeenCalledWith(document, map, index, 13, 18);
   });
 
   it('ignores a pointer up without its touch down', () => {

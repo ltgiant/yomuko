@@ -85,8 +85,13 @@ function customHighlighter(
   const highlight = new HighlightClass();
   registry.set(name, highlight);
   let overlay: Highlighter | null = null;
+  let overlayShown = false;
   return {
-    kind: 'mixed',
+    // ruby 범위를 오버레이로 그리는 동안만 다시 그리기가 필요하다. 아니면 같은 단어를 다시 칠하지
+    // 않아 Safari의 다시 그리기를 줄인다
+    get kind() {
+      return overlayShown ? 'mixed' : 'custom-highlight';
+    },
     show(ranges) {
       highlight.clear();
       const ruby: Range[] = [];
@@ -96,6 +101,7 @@ function customHighlighter(
       }
       if (ruby.length > 0) overlay ??= makeOverlay();
       overlay?.show(ruby.length > 0 ? ruby : null);
+      overlayShown = ruby.length > 0;
     },
     destroy() {
       highlight.clear(); // 지우기 전에 비워 칠한 자리를 다시 그리게 한다

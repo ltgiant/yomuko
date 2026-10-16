@@ -16,7 +16,7 @@ afterEach(() => {
   controller.abort();
 });
 
-function setup() {
+function setup(extra: { translation?: boolean } = {}) {
   const dictionaryUpdates: Analysis[] = [];
   const translationUpdates: Analysis[] = [];
   const startDictionary = vi.fn(async (options: DictionaryModeOptions) => {
@@ -37,6 +37,7 @@ function setup() {
     retry,
     startDictionary,
     startTranslation,
+    ...extra,
   });
   return { overlay, startDictionary, startTranslation, dictionaryUpdates, translationUpdates, retry };
 }
@@ -65,6 +66,20 @@ describe('createOverlay', () => {
     expect(startDictionary).toHaveBeenCalledOnce();
     expect(dictionaryUpdates).toEqual([pending, ready]);
     expect(translationUpdates).toEqual([pending, ready]);
+  });
+
+  it('leaves out the translation toggle when translations are unavailable (local analysis)', async () => {
+    const { overlay, startDictionary, startTranslation, dictionaryUpdates } = setup({
+      translation: false,
+    });
+
+    overlay.onAnalysis(fixtureAnalysis);
+    overlay.onAnalysis(fixtureAnalysis);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(startDictionary).toHaveBeenCalledOnce();
+    expect(startTranslation).not.toHaveBeenCalled();
+    expect(dictionaryUpdates).toHaveLength(2);
   });
 
   it('wires the translation retry to the session retry', () => {

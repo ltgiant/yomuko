@@ -1,5 +1,15 @@
 import type { Analysis } from '@yomuko/contracts';
-import { type AnalysisSession, MAX_TEXT_LENGTH, type Messenger, type SessionStatus } from './session';
+import type { ApiResult } from '../api/client';
+import {
+  type AnalysisSession,
+  MAX_TEXT_LENGTH,
+  type Messenger,
+  type SessionStatus,
+  isAnalysis,
+} from './session';
+
+/** Safari가 응답 없이 연결을 놓아도 로딩에 머물지 않게 기다리는 상한 */
+export const LOCAL_TIMEOUT_MS = 30_000;
 
 export interface LocalAnalysisOptions {
   /** 텍스트 맵이 만든 본문 */
@@ -9,7 +19,25 @@ export interface LocalAnalysisOptions {
   send: Messenger;
   onAnalysis(analysis: Analysis): void;
   onStatus(status: SessionStatus): void;
+  timeoutMs?: number;
 }
+
+const TIMED_OUT = Symbol('timeout');
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<typeof TIMED_OUT>((resolve) => {
+    timer = setTimeout(() => resolve(TIMED_OUT), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+const error = (message: string, code: string, retryable = true): SessionStatus => ({
+  state: 'error',
+  message,
+  retryable,
+  code,
+});
 
 /**
  * 본문을 서버로 보내지 않고 서비스 워커의 로컬 사전으로 분석한다 (ADR-9, task L3).
@@ -21,39 +49,45 @@ export function startLocalAnalysis({
   send,
   onAnalysis,
   onStatus,
+  timeoutMs = LOCAL_TIMEOUT_MS,
 }: LocalAnalysisOptions): AnalysisSession {
   let running: Promise<void> | null = null;
 
-  const run = async (): Promise<void> => {
-    if (text.length > MAX_TEXT_LENGTH) {
-      onStatus({ state: 'error', message: '본문이 너무 깁니다', retryable: false, code: 'too_large' });
-      return;
-    }
+  const analyze = async (): Promise<SessionStatus | null> => {
+    if (text.length > MAX_TEXT_LENGTH) return error('본문이 너무 깁니다', 'too_large', false);
     onStatus({ state: 'loading' });
-    let status: SessionStatus;
+    let result: ApiResult<unknown> | typeof TIMED_OUT;
     try {
-      const result = await send({ type: 'yomuko:analyzeLocal', text });
-      if (signal.aborted) return;
-      if (result.ok) {
-        const analysis = result.data as Analysis;
-        onAnalysis(analysis);
-        status = { state: 'ready', glossStatus: analysis.glossStatus };
-      } else {
-        const { message, retryable, code } = result.error;
-        status = { state: 'error', message, retryable, code };
-      }
+      result = await withTimeout(send({ type: 'yomuko:analyzeLocal', text }), timeoutMs);
     } catch {
-      if (signal.aborted) return;
       // 확장이 업데이트되면 이 페이지의 연결이 끊긴다. 새로 고치면 다시 붙는다
-      status = { state: 'error', message: '확장과 연결이 끊겼습니다', retryable: true, code: 'extension' };
+      return signal.aborted ? null : error('확장과 연결이 끊겼습니다', 'extension');
     }
-    onStatus(status);
+    if (signal.aborted) return null;
+    if (result === TIMED_OUT) return error('분석이 너무 오래 걸립니다', 'timeout');
+    if (!result.ok) {
+      const { message, retryable, code } = result.error;
+      return { state: 'error', message, retryable, code };
+    }
+    if (!isAnalysis(result.data)) return error('분석 결과를 읽지 못했습니다', 'bad_response');
+    try {
+      onAnalysis(result.data);
+    } catch (cause) {
+      console.error('[YomuKo] 분석을 화면에 붙이지 못했습니다', cause);
+      return error('분석을 화면에 표시하지 못했습니다', 'render');
+    }
+    return { state: 'ready', glossStatus: result.data.glossStatus };
   };
 
   const start = (): Promise<void> => {
-    running = run().finally(() => {
-      running = null;
-    });
+    running = analyze()
+      .then((status) => {
+        if (status !== null && !signal.aborted) onStatus(status);
+      })
+      .catch((cause: unknown) => console.error('[YomuKo] 분석 상태를 알리지 못했습니다', cause))
+      .finally(() => {
+        running = null;
+      });
     return running;
   };
 

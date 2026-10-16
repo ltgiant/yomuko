@@ -9,6 +9,7 @@ import {
   decodeIndexValue,
   indexBucket,
   normalizeKey,
+  packMetaProblem,
   shardKey,
 } from './format';
 
@@ -32,6 +33,14 @@ describe('dictionary pack format', () => {
       SHARED.flagRange,
     ]);
     expect(FLAGS).toEqual(SHARED.flags);
+  });
+
+  it('accepts only a pack made with the same rules', () => {
+    const meta = { format: 1, flagRange: FLAG_RANGE, indexBuckets: 512, bodyBuckets: 509 };
+
+    expect(packMetaProblem(meta)).toBeNull();
+    expect(packMetaProblem({ ...meta, flagRange: 65536 })).toContain('pnpm dict:pack');
+    expect(packMetaProblem(null)).toContain('pnpm dict:pack');
   });
 
   it.each(SHARED.normalize)('normalizes $in', ({ in: input, out }) => {

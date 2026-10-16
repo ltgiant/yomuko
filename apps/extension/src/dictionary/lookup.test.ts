@@ -47,6 +47,25 @@ const ENTRIES: TestEntry[] = [
   { id: 29, headwords: ['サボる'], readings: ['サボる'], senses: [[['v5r'], '땡땡이치다']], grade: 1 },
   { id: 30, readings: ['が'], senses: [[['prt'], '이/가']], grade: 0 },
   { id: 31, readings: ['ガス'], senses: [[['n'], '가스']], grade: 0 },
+  {
+    id: 32,
+    headwords: ['良い'],
+    readings: ['いい'],
+    senses: [[['adj-ix'], '좋다']],
+    grade: 0,
+    usuallyKana: true,
+  },
+  { id: 33, headwords: ['彼'], readings: ['あれ'], senses: [[['pn'], '저것']], grade: 0, usuallyKana: true },
+  {
+    id: 34,
+    headwords: ['有る'],
+    readings: ['ある'],
+    senses: [[['v5r-i'], '있다']],
+    grade: 0,
+    usuallyKana: true,
+  },
+  { id: 35, headwords: ['掻く'], readings: ['かく'], senses: [[['v5k'], '긁다']], grade: 0 },
+  { id: 36, headwords: ['買う'], readings: ['かう'], senses: [[['v5u'], '사다']], grade: 0 },
 ];
 
 function dictionary() {
@@ -103,6 +122,15 @@ describe('createDictionary().lookup', () => {
   it('prefers the common verb for its kanji spelling too', async () => {
     // 行った는 行う(おこなった)의 과거이기도 하지만 行く(いった)가 훨씬 흔하다
     expect((await ids('行った')).slice(0, 2)).toEqual([12, 26]);
+  });
+
+  it('does not let the common-verb rule pick a stem or imperative over a plain word', async () => {
+    expect((await ids('いい'))[0]).toBe(32);
+    expect((await ids('あれ'))[0]).toBe(33);
+  });
+
+  it('applies the irregular って·った of 行く only to 行く', async () => {
+    expect(await ids('かった')).toEqual([36]);
   });
 
   it('reads short hiragana as particles before content words', async () => {
@@ -202,6 +230,19 @@ describe('createDictionary().options', () => {
 });
 
 describe('createDictionary().hanja', () => {
+  it('tries the hanja table again after a failed read', async () => {
+    const { source } = testPack(ENTRIES, { 大: ['대'] });
+    let calls = 0;
+    const flaky = {
+      ...source,
+      hanja: () => (calls++ === 0 ? Promise.reject(new Error('offline')) : source.hanja()),
+    };
+    const dict = createDictionary(flaky);
+
+    await expect(dict.hanja('大')).rejects.toThrow('offline');
+    expect(await dict.hanja('大')).toEqual([{ char: '大', ko: ['대'] }]);
+  });
+
   it('returns the Korean readings of each kanji it knows, in order', async () => {
     const { dict, loads } = dictionary();
 

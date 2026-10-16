@@ -16,6 +16,8 @@ export interface OverlayOptions {
   retry(): void;
   startDictionary?: (options: DictionaryModeOptions) => Promise<DictionaryPopup>;
   startTranslation?: (options: TranslationOptions) => Translation;
+  /** 번역 토글을 둘지. 로컬 분석(ADR-9)은 문장 번역이 없어 끈다 */
+  translation?: boolean;
 }
 
 export interface Overlay {
@@ -33,20 +35,23 @@ export function createOverlay({
   retry,
   startDictionary = startDictionaryMode,
   startTranslation = startTranslationDefault,
+  translation: withTranslation = true,
 }: OverlayOptions): Overlay {
   let dictionary: Promise<DictionaryPopup> | null = null;
   let translation: Translation | null = null;
   return {
     onAnalysis(analysis) {
-      if (dictionary === null || translation === null) {
+      if (dictionary === null) {
         dictionary = startDictionary({ doc, map, analysis, signal, creditsUrl, toolbar });
         dictionary.catch((error: unknown) => console.warn('[YomuKo] 단어 팝업을 시작하지 못했습니다', error));
-        translation = startTranslation({ doc, map, analysis, signal, toolbar, onRetry: retry });
+        if (withTranslation) {
+          translation = startTranslation({ doc, map, analysis, signal, toolbar, onRetry: retry });
+        }
         return;
       }
       // 사전 모드가 저장된 설정을 읽는 동안 온 갱신도 순서대로 전한다
       dictionary.then((popup) => popup.setAnalysis(analysis)).catch(() => {});
-      translation.setAnalysis(analysis);
+      translation?.setAnalysis(analysis);
     },
   };
 }

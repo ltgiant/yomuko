@@ -34,6 +34,19 @@ export type BodyShard = Readonly<Record<string, PackBody>>;
 /** `hanja.json`: 한자 → 한국 한자음들 */
 export type HanjaTable = Readonly<Record<string, readonly string[]>>;
 
+export const PACK_FORMAT = 1;
+
+/** 팩(meta.json)이 이 코드와 같은 규칙으로 만들어졌는지. 다르면 고칠 방법을 담은 문장, 같으면 null */
+export function packMetaProblem(meta: unknown): string | null {
+  const fields = typeof meta === 'object' && meta !== null ? (meta as Record<string, unknown>) : {};
+  const same =
+    fields.format === PACK_FORMAT &&
+    fields.flagRange === FLAG_RANGE &&
+    fields.indexBuckets === INDEX_BUCKETS &&
+    fields.bodyBuckets === BODY_BUCKETS;
+  return same ? null : '사전 팩 형식이 확장과 맞지 않습니다. pnpm dict:pack으로 다시 만드세요';
+}
+
 /** 가타카나를 히라가나로 바꾼다(ァ..ヶ). 사전 키도 같은 규칙으로 만들어졌다 */
 export function normalizeKey(text: string): string {
   let out = '';

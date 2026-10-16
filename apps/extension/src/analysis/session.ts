@@ -82,7 +82,7 @@ function pollFailure(error: ClientError): SessionStatus {
   return { state: 'error', message: '문맥 풀이를 확인하지 못했습니다', retryable: false, code };
 }
 
-function isAnalysis(value: unknown): value is Analysis {
+export function isAnalysis(value: unknown): value is Analysis {
   const data = value as Partial<Analysis> | null;
   return (
     typeof data?.analysisId === 'string' &&

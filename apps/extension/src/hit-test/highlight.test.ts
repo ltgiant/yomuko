@@ -54,7 +54,7 @@ describe('createHighlighter with the CSS Custom Highlight API', () => {
     highlighter.show([first]);
     highlighter.show([second]);
 
-    expect(highlighter.kind).toBe('mixed');
+    expect(highlighter.kind).toBe('custom-highlight');
     expect([...highlight]).toEqual([second]);
     expect(set).toHaveBeenCalledOnce(); // 다시 등록하거나 지우지 않는다
     expect(remove).not.toHaveBeenCalled();
@@ -97,6 +97,7 @@ describe('createHighlighter with the CSS Custom Highlight API', () => {
 
     highlighter.show([kana]);
     expect(document.querySelectorAll('yomuko-highlight yomuko-box')).toHaveLength(0);
+    expect(highlighter.kind).toBe('custom-highlight');
 
     highlighter.destroy();
     expect(document.querySelector('yomuko-highlight')).toBeNull();

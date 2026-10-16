@@ -94,10 +94,18 @@ export function startHoverTracking({
   doc.addEventListener(
     'pointerdown',
     (event) => {
+      // 두 번째 손가락(핀치)은 탭이 아니다
       touchStart =
-        event.pointerType === 'touch' && ourUiUnder(event) === null
+        event.pointerType === 'touch' && event.isPrimary && ourUiUnder(event) === null
           ? { x: event.clientX, y: event.clientY, at: now() }
           : null;
+    },
+    { passive: true, signal },
+  );
+  doc.addEventListener(
+    'pointercancel',
+    () => {
+      touchStart = null; // 브라우저가 스크롤·확대로 가져간 터치
     },
     { passive: true, signal },
   );
@@ -106,11 +114,12 @@ export function startHoverTracking({
     (event) => {
       const start = touchStart;
       touchStart = null;
-      if (event.pointerType !== 'touch' || start === null) return;
+      if (event.pointerType !== 'touch' || !event.isPrimary || start === null) return;
       const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
       if (moved > TAP_SLOP_PX || now() - start.at > TAP_MAX_MS) return;
       pending = null;
-      update(hit(doc, map, index, start.x, start.y));
+      // 누르는 동안 관성 스크롤로 글이 움직였을 수 있으니 뗀 자리에서 찾는다
+      update(hit(doc, map, index, event.clientX, event.clientY));
     },
     { passive: true, signal },
   );

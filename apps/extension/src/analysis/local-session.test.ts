@@ -78,6 +78,48 @@ describe('startLocalAnalysis', () => {
     ]);
   });
 
+  it('rejects a reply that is not an analysis', async () => {
+    const { statuses, onAnalysis, session } = start(async () => ({ ok: true as const, data: { nope: 1 } }));
+    await session.done;
+
+    expect(onAnalysis).not.toHaveBeenCalled();
+    expect(statuses.at(-1)).toMatchObject({ state: 'error', retryable: true, code: 'bad_response' });
+  });
+
+  it('gives up waiting when the service worker never answers', async () => {
+    vi.useFakeTimers();
+    const send = vi.fn(() => new Promise<never>(() => {}));
+    const { statuses, session } = start(send);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    await session.done;
+    session.retry();
+
+    expect(statuses.at(-2)).toMatchObject({ state: 'error', retryable: true, code: 'timeout' });
+    expect(send).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
+  it('reports a page that fails to show the analysis instead of a broken channel', async () => {
+    const send = vi.fn(async () => ({ ok: true as const, data: fixtureAnalysis }));
+    const controller = new AbortController();
+    const statuses: SessionStatus[] = [];
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const session = startLocalAnalysis({
+      text: '本文',
+      signal: controller.signal,
+      send,
+      onAnalysis: () => {
+        throw new Error('render failed');
+      },
+      onStatus: (status) => statuses.push(status),
+    });
+
+    await session.done;
+
+    expect(statuses.at(-1)).toMatchObject({ state: 'error', code: 'render' });
+  });
+
   it('stays quiet after it is aborted', async () => {
     let answer: (value: unknown) => void = () => {};
     const send = vi.fn(() => new Promise((resolve) => (answer = resolve)));

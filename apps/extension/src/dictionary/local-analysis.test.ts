@@ -135,6 +135,15 @@ describe('analyzeLocally', () => {
     expect(analysis.tokens.map((t) => t.surface)).toEqual(['食べ物']);
   });
 
+  it('keeps full-width numbers in one token', async () => {
+    const analysis = await analyzeLocally('２０２６年', dictionary());
+
+    expect(analysis.tokens.map((t) => [t.surface, t.pos[0]])).toEqual([
+      ['２０２６', '名詞'],
+      ['年', '名詞'],
+    ]);
+  });
+
   it('keeps unknown Japanese characters as single tokens and groups other runs', async () => {
     const analysis = await analyzeLocally('ゑ 1か月!', dictionary());
 
@@ -171,6 +180,11 @@ describe('surfaceReading', () => {
     ['来た', '来る', 'くる', 'きた'],
     ['来ない', '来る', 'くる', 'こない'],
     ['来れば', '来る', 'くる', 'くれば'],
+    ['来ながら', '来る', 'くる', 'きながら'],
+    ['来なさい', '来る', 'くる', 'きなさい'],
+    ['来い', '来る', 'くる', 'こい'],
+    ['来られる', '来る', 'くる', 'こられる'],
+    ['来なかった', '来る', 'くる', 'こなかった'],
   ])('%s (%s %s) → %s', (surface, form, reading, expected) => {
     expect(surfaceReading(surface, form, reading)).toBe(expected);
   });

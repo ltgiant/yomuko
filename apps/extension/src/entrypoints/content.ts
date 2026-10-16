@@ -42,6 +42,8 @@ export default defineContentScript({
       toolbar: controls.toolbar,
       creditsUrl: CREDITS_URL,
       retry,
+      // 로컬 분석에는 문장 번역(LLM)이 없다 (ADR-9)
+      translation: ANALYSIS_SOURCE === 'server',
     });
     const sessionOptions: LocalAnalysisOptions = {
       text: map.text,

@@ -65,10 +65,10 @@ function commonPrefixLength(a: string, b: string): number {
   return k;
 }
 
-/** 来る의 활용형 읽기: 来ない(こ), 来た(き), 来れば(く) */
+/** 来る의 활용형 읽기: 来ない·来い·来られる(こ), 来た·来ながら(き), 来れば(く) */
 function kuruStem(tail: string): string {
   if (tail.startsWith('れば')) return 'く';
-  return 'ないずらさよれ'.includes(tail[0] ?? '') ? 'こ' : 'き';
+  return /^(な(い|かっ|く|けれ)|ず|ら|さ|よう|れる|い$)/.test(tail) ? 'こ' : 'き';
 }
 
 /**

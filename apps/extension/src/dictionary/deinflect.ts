@@ -146,9 +146,15 @@ function buildRules(): Rule[] {
     add(`${o}う`, dict, SURFACE, V5, ['volitional']);
     add(chau(te), dict, V5, V5, ['teshimau']);
   }
-  // 行く의 て형·た형 (行って, 行った)
-  add('って', 'く', SURFACE | TE, V5, ['te']);
-  add('った', 'く', SURFACE, V5, ['past']);
+  // 行く의 て형·た형은 불규칙(行って, 行った). 다른 く동사(書く → 書いた)에는 쓰지 않는다
+  for (const head of ['行', 'い', 'ゆ']) {
+    const iku = { whole: true };
+    add(`${head}って`, `${head}く`, SURFACE | TE, V5, ['te'], iku);
+    add(`${head}った`, `${head}く`, SURFACE, V5, ['past'], iku);
+    add(`${head}ったら`, `${head}く`, SURFACE, V5, ['tara'], iku);
+    add(`${head}ったり`, `${head}く`, SURFACE, V5, ['tari'], iku);
+    add(`${head}っちゃう`, `${head}く`, V5, V5, ['teshimau'], iku);
+  }
 
   // 1단 동사
   for (const [stem, ending, input, reason] of VERB_FORMS) {

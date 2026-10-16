@@ -87,6 +87,8 @@ const PREFERRED_KANA_VERBS: Readonly<Record<string, string>> = {
   しまう: '仕舞う',
 };
 
+const WEAK_REASONS: ReadonlySet<Reason> = new Set(['stem', 'imperative']);
+
 // 한자로 쓴 대표 동사도 같은 동사의 다른 항목보다 앞에 둔다 (行った: 行く > 行う)
 const PREFERRED_SPELLINGS = new Set(Object.values(PREFERRED_KANA_VERBS));
 
@@ -103,14 +105,18 @@ export function isKanji(code: number): boolean {
   );
 }
 
-/** 사전 키가 될 수 있는 글자 (가나·한자·々〆, 전각 영숫자) */
+/**
+ * 사전 키가 될 수 있는 글자 (가나·한자·々〆〇, 반각 가타카나, 전각 영문). 숫자는 사전 항목(２０ 등)으로
+ * 쪼개지지 않게 넣지 않는다(본문 나누기가 숫자 묶음 하나로 둔다)
+ */
 export function isJapanese(code: number): boolean {
   return (
     isKana(code) ||
     isKanji(code) ||
     code === 0x3005 ||
     code === 0x3006 ||
-    (code >= 0xff10 && code <= 0xff19) ||
+    code === 0x3007 ||
+    (code >= 0xff66 && code <= 0xff9f) ||
     (code >= 0xff21 && code <= 0xff3a) ||
     (code >= 0xff41 && code <= 0xff5a)
   );
@@ -204,9 +210,12 @@ function compare(a: Candidate, b: Candidate): number {
 /** 본문으로 매기는 순위 (작을수록 앞). compare보다 먼저 쓴다 */
 function bodyRank(candidate: Candidate, [headwords, , senses]: BodyShard[string]): number[] {
   const codes = senses.flatMap(([pos]) => pos);
-  const preferred =
-    PREFERRED_KANA_VERBS[candidate.dictionaryForm] ??
-    (PREFERRED_SPELLINGS.has(candidate.dictionaryForm) ? candidate.dictionaryForm : undefined);
+  // 연용형·명령형만 되돌린 후보(いい → 言う, あれ → 有る)는 대표 동사라도 앞세우지 않는다
+  const weak = candidate.reasons.length > 0 && candidate.reasons.every((r) => WEAK_REASONS.has(r));
+  const preferred = weak
+    ? undefined
+    : (PREFERRED_KANA_VERBS[candidate.dictionaryForm] ??
+      (PREFERRED_SPELLINGS.has(candidate.dictionaryForm) ? candidate.dictionaryForm : undefined));
   const shortHiragana =
     isAllHiragana(candidate.source) && [...candidate.source].length <= SHORT_KANA;
   const readingOnly = (candidate.flags & FLAGS.readingOnly) !== 0;
@@ -345,7 +354,14 @@ export function createDictionary(source: PackSource): Dictionary {
     },
 
     async hanja(text) {
-      hanjaTable ??= source.hanja();
+      if (hanjaTable === null) {
+        const loading = source.hanja();
+        hanjaTable = loading;
+        // 한 번 실패한 읽기를 붙잡고 있지 않는다 (다음 분석이 다시 읽는다)
+        loading.catch(() => {
+          if (hanjaTable === loading) hanjaTable = null;
+        });
+      }
       const table = await hanjaTable;
       const result: Hanja[] = [];
       for (const char of text) {
