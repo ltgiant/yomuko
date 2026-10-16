@@ -54,3 +54,30 @@ li + li {
     color: #aaa;
   }
 }
+
+fieldset {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 12px;
+  min-height: 32px;
+}
+
+@media (prefers-color-scheme: dark) {
+  fieldset {
+    border-color: #444;
+  }
+}

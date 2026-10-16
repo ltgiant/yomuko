@@ -5,6 +5,7 @@ import { createOverlay, toolbarStatus } from '../analysis/overlay';
 import { type AnalysisSession, startAnalysisSession } from '../analysis/session';
 import { ANALYSIS_SOURCE, CREDITS_URL } from '../config';
 import { startFuriganaControls } from '../furigana/controller';
+import { createHeadlessToolbar } from '../furigana/headless-toolbar';
 import { loadFuriganaMode } from '../furigana/settings';
 import { buildTextMap } from '../text/text-map';
 
@@ -30,6 +31,8 @@ export default defineContentScript({
       adapter,
       signal: ctx.signal,
       initialMode,
+      // 페이지에는 툴바를 띄우지 않는다. 설정은 확장 팝업(설정 화면)에서 바꾼다
+      createToolbar: createHeadlessToolbar,
     });
     if (controls === null) return;
 

@@ -1,4 +1,7 @@
 import './style.css';
+import { loadFuriganaMode, saveFuriganaMode } from '../../furigana/settings';
+import { loadDictionaryEnabled, saveDictionaryEnabled } from '../../popup/settings';
+import { renderSettings } from '../../settings/settings-page';
 
 // 정보 화면 (Safari 메뉴의 YomuKo). EDRDG 라이선스: 앱은 메뉴에서 여는 별도 화면에 출처를 밝힌다
 const SOURCES: readonly { name: string; detail: string; href: string }[] = [
@@ -38,13 +41,19 @@ for (const source of SOURCES) {
 }
 const version = element('p');
 version.className = 'version';
+const settings = element('section');
 app.append(
   element('h1', 'YomuKo'),
   element('p', 'NHK やさしいことばニュース 기사 페이지에서 동작합니다.'),
+  settings,
   element('h2', '출처'),
   list,
   version,
 );
+void renderSettings(settings, {
+  furigana: { load: loadFuriganaMode, save: saveFuriganaMode },
+  dictionary: { load: loadDictionaryEnabled, save: saveDictionaryEnabled },
+});
 
 // 사전 판을 함께 보여준다 (사전 팩이 없거나 서버 분석 빌드면 생략)
 fetch(browser.runtime.getURL('/dict/meta.json' as Parameters<typeof browser.runtime.getURL>[0]))
