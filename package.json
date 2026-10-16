@@ -31,6 +31,7 @@
     "gloss:run": "uv --directory services/worker run --env-file ../../.env yomuko-gloss run",
     "gloss:reclaim": "uv --directory services/worker run --env-file ../../.env yomuko-gloss reclaim",
     "contracts:generate": "uv --directory services/worker run yomuko-contracts && pnpm --filter @yomuko/contracts generate",
+    "dict:pack": "uv --directory services/worker run --env-file ../../.env yomuko-dict pack",
     "fixtures:extension": "uv --directory services/worker run --env-file ../../.env python scripts/extension_fixture.py"
   },
   "devDependencies": {

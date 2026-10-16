@@ -4,6 +4,7 @@
 - `yomuko-dict load-unihan <Unihan.zip>`: Unihan 한자 읽기(kHangul)를 hanja_reading에 적재
 - `yomuko-dict pilot-ko`: 빈도 상위 항목을 모델별로 한국어화하고 비교 검수 페이지를 만든다
   (DB에는 쓰지 않음)
+- `yomuko-dict pack [--out DIR]`: 확장에 넣을 사전 팩을 만든다 (ADR-9, DB에는 쓰지 않음)
 """
 
 import argparse
@@ -26,6 +27,13 @@ from yomuko_worker.dictionary.jmdict import read_jmdict
 from yomuko_worker.dictionary.jmdict_ko import collect_batches, submit_batch
 from yomuko_worker.dictionary.load import LoadStats, upsert_entries
 from yomuko_worker.dictionary.load_hanja import HanjaLoadStats, upsert_hanja
+from yomuko_worker.dictionary.pack import (
+    build_pack,
+    fetch_hanja,
+    fetch_rows,
+    fetch_source_ver,
+    write_pack,
+)
 from yomuko_worker.dictionary.pilot import (
     load_pilot_result,
     open_pilot_writer,
@@ -54,6 +62,8 @@ _make_client = functools.partial(
 
 # 실행 위치와 상관없이 git에서 제외된 services/worker/data/ 아래에 쓴다
 _DEFAULT_PILOT_DIR = Path(__file__).resolve().parents[3] / "data" / "pilot"
+# 확장 빌드가 public/ 아래를 그대로 복사한다. git에서는 제외한다
+_DEFAULT_PACK_DIR = Path(__file__).resolve().parents[5] / "apps" / "extension" / "public" / "dict"
 _CREDENTIALS_HINT = "Anthropic API 인증 실패. .env의 ANTHROPIC_API_KEY를 확인하세요"
 
 
@@ -74,6 +84,8 @@ def main(argv: list[str] | None = None) -> None:
         _ko_status_command(dsn)
     elif args.command == "ko-collect":
         _ko_collect_command(args, dsn)
+    elif args.command == "pack":
+        _pack_command(args.out, dsn)
     else:
         _pilot_command(args, dsn)
 
@@ -124,6 +136,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     collect = commands.add_parser("ko-collect", help="JMdict-ko: 끝난 배치를 수거해 DB에 쓴다")
     collect.add_argument("--wait", action="store_true", help="모든 배치가 끝날 때까지 기다린다")
     collect.add_argument("--poll-seconds", type=_positive_int, default=60)
+
+    pack = commands.add_parser("pack", help="확장에 넣을 사전 팩을 만든다 (DB에 쓰지 않음)")
+    pack.add_argument("--out", type=Path, default=_DEFAULT_PACK_DIR)
     return parser.parse_args(argv)
 
 
@@ -132,6 +147,24 @@ def _positive_int(value: str) -> int:
     if number < 1:
         raise argparse.ArgumentTypeError("1 이상이어야 합니다")
     return number
+
+
+# pack ------------------------------------------------------------------------
+
+
+def _pack_command(out: Path, dsn: str) -> None:
+    started = time.monotonic()
+    with psycopg.connect(dsn) as conn:
+        pack = build_pack(fetch_rows(conn), fetch_hanja(conn), source_ver=fetch_source_ver(conn))
+    write_pack(pack, out)
+    logger.info(
+        "사전 팩: 항목 %d, 키 %d, 한자 %d → %s (%.1fs)",
+        pack.meta["entries"],
+        pack.meta["keys"],
+        len(pack.hanja),
+        out,
+        time.monotonic() - started,
+    )
 
 
 # load-jmdict -----------------------------------------------------------------

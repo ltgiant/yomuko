@@ -1,0 +1,38 @@
+{
+  "$comment": "사전 팩(ADR-9) 형식을 워커 생성기(pytest)와 확장 조회기(vitest)가 같게 해석하는지 확인하는 공유 케이스. 키는 가타카나를 히라가나로 바꿔 정규화한다. 색인 조각 키는 첫 글자(가나로 시작하고 두 글자 이상이면 앞 두 글자), 조각 번호는 코드 포인트를 h = h*31 + cp로 접은 값 % indexBuckets. 본문 조각 번호는 id % bodyBuckets(JMdict id는 대부분 10의 배수라 소수를 쓴다). 색인 값은 id * flagRange + flags.",
+  "indexBuckets": 512,
+  "bodyBuckets": 509,
+  "flagRange": 65536,
+  "flags": {
+    "v1": 1,
+    "v5": 2,
+    "vk": 4,
+    "vs": 8,
+    "adjI": 16,
+    "vsNoun": 32,
+    "usuallyKana": 64,
+    "readingOnly": 128,
+    "gradeUnit": 256,
+    "nfUnit": 1024
+  },
+  "normalize": [
+    { "in": "テレビ", "out": "てれび" },
+    { "in": "ヴァイオリン", "out": "ゔぁいおりん" },
+    { "in": "ボール箱", "out": "ぼーる箱" },
+    { "in": "食べる", "out": "食べる" },
+    { "in": "ヷ", "out": "ヷ" }
+  ],
+  "shards": [
+    { "key": "食べる", "shardKey": "食", "index": 223 },
+    { "key": "たべる", "shardKey": "たべ", "index": 506 },
+    { "key": "は", "shardKey": "は", "index": 111 },
+    { "key": "てれび", "shardKey": "てれ", "index": 230 },
+    { "key": "お茶", "shardKey": "お茶", "index": 44 },
+    { "key": "𠮟る", "shardKey": "𠮟", "index": 415 }
+  ],
+  "bodies": [{ "id": 1358280, "index": 268 }],
+  "packed": [
+    { "value": 89016238081, "id": 1358280, "flags": 1 },
+    { "value": 89016287681, "id": 1358280, "flags": 49601 }
+  ]
+}
