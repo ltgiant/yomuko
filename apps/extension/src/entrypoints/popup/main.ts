@@ -44,7 +44,7 @@ version.className = 'version';
 const settings = element('section');
 app.append(
   element('h1', 'YomuKo'),
-  element('p', 'NHK やさしいことばニュース 기사 페이지에서 동작합니다.'),
+  element('p', '일본어가 있는 웹페이지에서 단어를 누르거나(휴대폰) 마우스를 올리면(컴퓨터) 뜻을 보여 줍니다. 링크 안의 단어는 한 번 누르면 뜻, 다시 누르면 이동합니다.'),
   settings,
   element('h2', '출처'),
   list,

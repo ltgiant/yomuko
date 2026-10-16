@@ -7,20 +7,40 @@ import { ANALYSIS_SOURCE, CREDITS_URL } from '../config';
 import { startFuriganaControls } from '../furigana/controller';
 import { createHeadlessToolbar } from '../furigana/headless-toolbar';
 import { loadFuriganaMode } from '../furigana/settings';
+import { localAnalyzer } from '../page/local-analyzer';
+import { startPageLookup } from '../page/page-lookup';
+import { loadDictionaryEnabled, watchDictionaryEnabled } from '../popup/settings';
 import { buildTextMap } from '../text/text-map';
 
 // WXT는 컨텍스트를 확인할 때만 확장 업데이트·비활성화를 알아채고 ctx.signal을 중단한다.
 // ctx.setInterval은 매번 확인하므로 이것으로 주기적으로 확인하게 한다
 const CONTEXT_CHECK_MS = 5_000;
 
-// 매체 어댑터로 기사를 찾고, 후리가나를 적용한 뒤 분석을 요청해 팝업·번역을 붙인다
+/** 기사가 아닌 페이지: 탭하거나 가리킨 문단만 그때 로컬 사전으로 분석한다 (task L6) */
+async function startAnyPage(signal: AbortSignal): Promise<void> {
+  let enabled = await loadDictionaryEnabled().catch(() => true);
+  const unwatch = watchDictionaryEnabled((next) => (enabled = next));
+  signal.addEventListener('abort', () => unwatch(), { once: true });
+  startPageLookup({
+    doc: document,
+    signal,
+    analyze: localAnalyzer((message) => browser.runtime.sendMessage(message)),
+    isEnabled: () => enabled,
+  });
+}
+
+// 매체 어댑터가 있는 기사는 후리가나·기사 분석·팝업을 붙이고, 다른 페이지는 탭한 문단만 찾아 준다
 export default defineContentScript({
-  matches: ['https://news.web.nhk/news/easy/*'],
+  matches: ['http://*/*', 'https://*/*'],
   async main(ctx) {
     const url = new URL(location.href);
     const adapter = adapterFor(url);
-    if (adapter === null) return;
     ctx.setInterval(() => {}, CONTEXT_CHECK_MS);
+    if (adapter === null) {
+      // 페이지 단위 조회는 로컬 사전으로만 한다 (본문을 서버로 보내지 않는다)
+      if (ANALYSIS_SOURCE === 'local') await startAnyPage(ctx.signal);
+      return;
+    }
     const initialMode = loadFuriganaMode(); // 기사를 기다리는 동안 미리 읽는다
     initialMode.catch(() => {}); // 실패는 컨트롤러가 처리한다
     const article = await waitForArticle(adapter, document, url, { signal: ctx.signal });
