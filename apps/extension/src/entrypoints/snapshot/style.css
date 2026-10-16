@@ -37,8 +37,9 @@ body {
   -webkit-touch-callout: none;
 }
 
-/* OCR 글자층: 보이지 않지만 탭·하이라이트·팝업이 쓰는 실제 글자. 문단은 줄들을 묶기만 한다 */
-.line {
+/* OCR 글자층: 보이지 않지만 탭·하이라이트·팝업이 쓰는 실제 글자. 문단·줄은 묶기만 하고
+   자리는 piece(글자별 상자가 있으면 글자, 없으면 줄 전체)가 잡는다 */
+.piece {
   position: absolute;
   margin: 0;
   color: transparent;
@@ -49,7 +50,7 @@ body {
   user-select: none;
 }
 
-.line.vertical {
+.piece.vertical {
   writing-mode: vertical-rl;
   white-space: pre;
 }

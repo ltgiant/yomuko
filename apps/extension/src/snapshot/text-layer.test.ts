@@ -30,7 +30,9 @@ describe('renderSnapshot', () => {
   it('lays the image and transparent lines grouped into paragraphs on a stage scaled to the width', () => {
     const root = document.createElement('main');
 
-    const { stage, paragraphs, lines } = renderSnapshot(document, root, PAYLOAD, { viewportWidth: 500 });
+    const { stage, paragraphs, lines } = renderSnapshot(document, root, PAYLOAD, {
+      viewportWidth: 500,
+    });
 
     expect(stage.style.width).toBe('500px');
     expect(stage.style.height).toBe('1000px');
@@ -66,6 +68,69 @@ describe('renderSnapshot', () => {
 
     expect(root.querySelectorAll('.stage')).toHaveLength(1);
     expect(root.querySelectorAll('.line')).toHaveLength(0);
+  });
+});
+
+describe('renderSnapshot with character boxes', () => {
+  const withChars: OcrLine = {
+    ...line('2027年3月', 100, 200, 300, 50),
+    chars: [
+      { t: '2', x: 100, y: 200, width: 25, height: 50 },
+      { t: '0', x: 125, y: 200, width: 25, height: 50 },
+      { t: '2', x: 150, y: 200, width: 25, height: 50 },
+      { t: '7', x: 175, y: 200, width: 25, height: 50 },
+      { t: '年', x: 200, y: 200, width: 50, height: 50 },
+      { t: '3', x: 250, y: 200, width: 25, height: 50 },
+      { t: '月', x: 275, y: 200, width: 50, height: 50 },
+    ],
+  };
+
+  it('places each character on its own OCR box', () => {
+    const root = document.createElement('main');
+
+    const { lines, pieces, paragraphs } = renderSnapshot(
+      document,
+      root,
+      { ...PAYLOAD, lines: [withChars] },
+      { viewportWidth: 500 },
+    );
+
+    expect(lines).toHaveLength(1);
+    expect(paragraphs[0]!.textContent).toBe('2027年3月');
+    expect(pieces.map((p) => p.textContent)).toEqual(['2', '0', '2', '7', '年', '3', '月']);
+    const kanji = pieces[4]!;
+    expect([kanji.style.left, kanji.style.top, kanji.style.height]).toEqual(['100px', '100px', '25px']);
+    expect(kanji.dataset.extent).toBe('25');
+  });
+
+  it('places characters without a box right after the previous one', () => {
+    const root = document.createElement('main');
+    const spaced: OcrLine = {
+      ...line('A B', 0, 0, 300, 50),
+      chars: [
+        { t: 'A', x: 0, y: 0, width: 100, height: 50 },
+        { t: ' ', x: 0, y: 0, width: 0, height: 0 },
+        { t: 'B', x: 200, y: 0, width: 100, height: 50 },
+      ],
+    };
+
+    const { pieces } = renderSnapshot(document, root, { ...PAYLOAD, lines: [spaced] }, { viewportWidth: 1000 });
+
+    expect(pieces[1]!.style.left).toBe('100px');
+    expect(pieces[1]!.dataset.extent).toBe('100');
+  });
+
+  it('falls back to the whole line when the boxes do not spell the text', () => {
+    const root = document.createElement('main');
+
+    const { pieces } = renderSnapshot(
+      document,
+      root,
+      { ...PAYLOAD, lines: [{ ...withChars, chars: withChars.chars!.slice(1) }] },
+      { viewportWidth: 500 },
+    );
+
+    expect(pieces.map((p) => p.textContent)).toEqual(['2027年3月']);
   });
 });
 

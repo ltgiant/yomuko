@@ -4,6 +4,15 @@
  * (PDF 뷰어의 글자층과 같은 방식). 한 문단의 줄은 한 블록으로 묶어 줄바꿈된 말도 이어서 분석한다.
  */
 
+/** OCR 글자 하나의 상자 (이미지 픽셀). 공백 등 상자가 없으면 폭·높이가 0이다 */
+export interface OcrChar {
+  readonly t: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 /** OCR 한 줄. 좌표는 이미지 픽셀, 왼쪽 위 기준 */
 export interface OcrLine {
   readonly text: string;
@@ -11,6 +20,8 @@ export interface OcrLine {
   readonly y: number;
   readonly width: number;
   readonly height: number;
+  /** 글자별 상자. 있으면 글자마다 그 자리에 놓아 숫자·영문이 섞인 줄도 위치가 맞는다 */
+  readonly chars?: readonly OcrChar[];
 }
 
 /** 앱(네이티브)이 넘겨주는 스냅샷 */
@@ -27,6 +38,8 @@ export interface RenderedSnapshot {
   readonly paragraphs: HTMLElement[];
   /** OCR 줄 요소 (문서 순서) */
   readonly lines: HTMLElement[];
+  /** 자리에 놓인 글자 요소 (글자별 상자가 있으면 글자, 없으면 줄 전체). fitLines 대상 */
+  readonly pieces: HTMLElement[];
 }
 
 // 글자 크기는 OCR 상자 두께보다 조금 작다 (상자에 줄 간격 여유가 들어 있다)
@@ -120,31 +133,68 @@ export function renderSnapshot(
   stage.append(image);
 
   const lines: HTMLElement[] = [];
+  const pieces: HTMLElement[] = [];
+  /** 줄 두께 방향은 줄에 맞추고, 쓰기 방향은 start·extent에 놓는 글자 요소 */
+  const place = (ocr: OcrLine, text: string, start: number, extent: number, classes: string) => {
+    const vertical = isVertical(ocr);
+    const size = thickness(ocr);
+    const span = doc.createElement('span');
+    span.className = vertical ? `${classes} piece vertical` : `${classes} piece`;
+    span.textContent = text;
+    span.style.left = px(vertical ? ocr.x : start);
+    span.style.top = px(vertical ? start : ocr.y);
+    span.style[vertical ? 'width' : 'height'] = px(size);
+    span.style.lineHeight = px(size);
+    span.style.fontSize = px(size * FONT_TO_BOX);
+    span.dataset.extent = String(Math.round(extent * scale * 100) / 100);
+    pieces.push(span);
+    return span;
+  };
+
   const paragraphs = groupParagraphs(payload.lines).map((group) => {
     const paragraph = doc.createElement('div');
     paragraph.className = 'paragraph';
     paragraph.lang = 'ja';
     for (const ocr of group) {
       const vertical = isVertical(ocr);
-      const size = thickness(ocr);
-      const span = doc.createElement('span');
-      span.className = vertical ? 'line vertical' : 'line';
-      span.textContent = ocr.text;
-      span.style.left = px(ocr.x);
-      span.style.top = px(ocr.y);
-      span.style[vertical ? 'width' : 'height'] = px(size);
-      span.style.lineHeight = px(size);
-      span.style.fontSize = px(size * FONT_TO_BOX);
-      span.dataset.extent = String((vertical ? ocr.height : ocr.width) * scale);
-      paragraph.append(span);
-      lines.push(span);
+      const chars = ocr.chars?.map((c) => c.t).join('') === ocr.text ? ocr.chars! : null;
+      if (chars === null) {
+        const start = vertical ? ocr.y : ocr.x;
+        const line = place(ocr, ocr.text, start, vertical ? ocr.height : ocr.width, 'line');
+        paragraph.append(line);
+        lines.push(line);
+        continue;
+      }
+      // 글자마다 자기 상자에. 상자가 없는 글자(공백)는 앞 글자 끝에서 다음 상자까지
+      const line = doc.createElement('span');
+      line.className = 'line';
+      const lineEnd = vertical ? ocr.y + ocr.height : ocr.x + ocr.width;
+      let cursor = vertical ? ocr.y : ocr.x;
+      chars.forEach((char, k) => {
+        const boxed = char.width > 0 && char.height > 0;
+        const next = chars.slice(k + 1).find((c) => c.width > 0 && c.height > 0);
+        const start = boxed ? (vertical ? char.y : char.x) : cursor;
+        const end = boxed
+          ? vertical
+            ? char.y + char.height
+            : char.x + char.width
+          : next
+            ? vertical
+              ? next.y
+              : next.x
+            : lineEnd;
+        line.append(place(ocr, char.t, start, Math.max(0, end - start), 'char'));
+        cursor = end;
+      });
+      paragraph.append(line);
+      lines.push(line);
     }
     stage.append(paragraph);
     return paragraph;
   });
 
   root.replaceChildren(stage);
-  return { stage, paragraphs, lines };
+  return { stage, paragraphs, lines, pieces };
 }
 
 /**

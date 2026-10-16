@@ -25,14 +25,19 @@ export interface SnapshotViewer {
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
+function isBox(value: unknown): boolean {
+  const box = value as Partial<OcrLine> | null;
+  return isNumber(box?.x) && isNumber(box.y) && isNumber(box.width) && isNumber(box.height);
+}
+
 function isOcrLine(value: unknown): value is OcrLine {
   const line = value as Partial<OcrLine> | null;
   return (
     typeof line?.text === 'string' &&
-    isNumber(line.x) &&
-    isNumber(line.y) &&
-    isNumber(line.width) &&
-    isNumber(line.height)
+    isBox(line) &&
+    (line.chars === undefined ||
+      (Array.isArray(line.chars) &&
+        line.chars.every((char) => typeof char?.t === 'string' && isBox(char))))
   );
 }
 
@@ -76,10 +81,10 @@ export function createSnapshotViewer({
       const controller = new AbortController();
       current = controller;
       const shown = { ...payload, lines: dropFurigana(payload.lines) };
-      const { paragraphs, lines } = renderSnapshot(doc, root, shown, {
+      const { paragraphs, lines, pieces } = renderSnapshot(doc, root, shown, {
         viewportWidth: viewportWidth(),
       });
-      fitLines(lines, measure);
+      fitLines(pieces, measure);
       if (lines.length === 0) return say('글자를 찾지 못했습니다');
       say('분석 중…');
       const map = buildTextMap(paragraphs);
