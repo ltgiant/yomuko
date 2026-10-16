@@ -54,7 +54,7 @@ describe('createHighlighter with the CSS Custom Highlight API', () => {
     highlighter.show([first]);
     highlighter.show([second]);
 
-    expect(highlighter.kind).toBe('custom-highlight');
+    expect(highlighter.kind).toBe('mixed');
     expect([...highlight]).toEqual([second]);
     expect(set).toHaveBeenCalledOnce(); // 다시 등록하거나 지우지 않는다
     expect(remove).not.toHaveBeenCalled();
@@ -71,6 +71,46 @@ describe('createHighlighter with the CSS Custom Highlight API', () => {
     expect(highlight.size).toBe(0); // 지우기 전에 비워 칠한 자리를 다시 그리게 한다
     expect(registry.has(HIGHLIGHT_NAME)).toBe(false);
     expect(document.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)).toBeNull();
+  });
+
+  it('draws ruby text with overlay boxes because WebKit does not paint highlights there', () => {
+    const { registry } = stubHighlightApi();
+    document.body.innerHTML = '<p><ruby>大臣<rt>だいじん</rt></ruby>を<ruby>辞<rt>や</rt></ruby>めた</p>';
+    const [first, second] = [...document.querySelectorAll('ruby')] as unknown as [Element, Element];
+    const kanji = document.createRange();
+    kanji.selectNodeContents(first.firstChild!);
+    const kana = document.createRange();
+    kana.setStart(first.nextSibling!, 0);
+    kana.setEnd(first.nextSibling!, 1);
+    const across = document.createRange(); // ruby 요소 앞에서 시작해 본문 안에서 끝난다
+    across.setStartBefore(second);
+    across.setEnd(second.firstChild!, 1);
+    const measure = vi.fn((range: Range) => [rect(range === kanji ? 0 : 50, 0, 40, 20)]);
+
+    const highlighter = createHighlighter(document, { measure });
+    highlighter.show([kanji, kana, across]);
+
+    expect(highlighter.kind).toBe('mixed');
+    expect([...registry.get(HIGHLIGHT_NAME)!]).toEqual([kana]);
+    expect(measure.mock.calls.map(([range]) => range)).toEqual([kanji, across]);
+    expect(document.querySelectorAll('yomuko-highlight yomuko-box')).toHaveLength(2);
+
+    highlighter.show([kana]);
+    expect(document.querySelectorAll('yomuko-highlight yomuko-box')).toHaveLength(0);
+
+    highlighter.destroy();
+    expect(document.querySelector('yomuko-highlight')).toBeNull();
+    expect(registry.has(HIGHLIGHT_NAME)).toBe(false);
+  });
+
+  it('adds no overlay container until a ruby range shows up', () => {
+    stubHighlightApi();
+
+    const highlighter = createHighlighter(document);
+    highlighter.show(sampleRanges());
+
+    expect(document.querySelector('yomuko-highlight')).toBeNull();
+    highlighter.destroy();
   });
 
   it('keeps differently named highlights apart', () => {

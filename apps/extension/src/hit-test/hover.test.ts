@@ -108,8 +108,8 @@ describe('startHoverTracking', () => {
     expect(highlighter.shown[1]).toBeNull();
   });
 
-  it('redraws overlay boxes for the same word (the layout may have moved)', () => {
-    const { changes, highlighter } = track({ highlighter: fakeHighlighter('overlay') });
+  it.each(['overlay', 'mixed'] as const)('redraws %s boxes for the same word (the layout may have moved)', (kind) => {
+    const { changes, highlighter } = track({ highlighter: fakeHighlighter(kind) });
 
     move(document.body);
     move(document.body);

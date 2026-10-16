@@ -7,8 +7,11 @@ export const HIGHLIGHT_NAME: HighlightName = 'yomuko-hover';
 const COLOR = 'rgba(255, 193, 7, 0.4)';
 
 export interface Highlighter {
-  /** CSS Custom Highlight API(ADR-3) 또는 쓸 수 없을 때의 오버레이 박스 */
-  readonly kind: 'custom-highlight' | 'overlay';
+  /**
+   * CSS Custom Highlight API(ADR-3)와 ruby용 오버레이를 섞어 쓰는지('mixed'), 오버레이 박스만
+   * 쓰는지('overlay'). 오버레이는 레이아웃이 바뀌면 다시 그려야 한다
+   */
+  readonly kind: 'custom-highlight' | 'mixed' | 'overlay';
   /** 범위들을 칠한다. null이면 지운다 */
   show(ranges: readonly Range[] | null): void;
   destroy(): void;
@@ -50,28 +53,55 @@ interface HighlightSet {
   clear(): void;
 }
 
+function inRuby(node: Node): boolean {
+  return (node instanceof Element ? node : node.parentElement)?.closest('ruby') != null;
+}
+
+/** 범위가 ruby(후리가나가 달린 글자)에 걸치는지 */
+function touchesRuby(range: Range): boolean {
+  if (inRuby(range.startContainer) || inRuby(range.endContainer)) return true;
+  const root = range.commonAncestorContainer;
+  const scope = root instanceof Element ? root : root.parentElement;
+  return [...(scope?.querySelectorAll('ruby') ?? [])].some((ruby) => range.intersectsNode(ruby));
+}
+
 /**
  * 하이라이트 하나를 처음에 한 번만 등록하고, 칠할 범위는 그 집합에 넣고 빼서 바꾼다.
  * Safari(WebKit)는 레지스트리에서 지우거나 새 하이라이트로 바꿀 때 예전 자리를 다시 그리지 않아
  * 하이라이트가 남았다(26.6.2에서 확인). 집합을 바꾸면 빠진 자리와 새 자리를 모두 다시 그린다.
+ *
+ * ruby 본문 글자에는 WebKit이 ::highlight를 그리지 않아(iOS 26.2 시뮬레이터에서 확인, 대신 rt가
+ * 칠해지기도 함) 그 범위만 오버레이 박스로 그린다. 오버레이 컨테이너는 처음 필요할 때 만든다.
  */
-function customHighlighter(style: HTMLStyleElement, name: string): Highlighter {
+function customHighlighter(
+  style: HTMLStyleElement,
+  name: string,
+  makeOverlay: () => Highlighter,
+): Highlighter {
   const registry = (globalThis.CSS as unknown as { highlights: Map<string, HighlightSet> })
     .highlights;
   const HighlightClass = (globalThis as unknown as { Highlight: new () => HighlightSet })
     .Highlight;
   const highlight = new HighlightClass();
   registry.set(name, highlight);
+  let overlay: Highlighter | null = null;
   return {
-    kind: 'custom-highlight',
+    kind: 'mixed',
     show(ranges) {
       highlight.clear();
-      for (const range of ranges ?? []) highlight.add(range);
+      const ruby: Range[] = [];
+      for (const range of ranges ?? []) {
+        if (touchesRuby(range)) ruby.push(range);
+        else highlight.add(range);
+      }
+      if (ruby.length > 0) overlay ??= makeOverlay();
+      overlay?.show(ruby.length > 0 ? ruby : null);
     },
     destroy() {
       highlight.clear(); // 지우기 전에 비워 칠한 자리를 다시 그리게 한다
       registry.delete(name);
       style.remove();
+      overlay?.destroy();
     },
   };
 }
@@ -120,5 +150,6 @@ export function createHighlighter(
   }: HighlighterOptions = {},
 ): Highlighter {
   const style = customHighlight ? injectHighlightStyle(doc, name, color) : null;
-  return style ? customHighlighter(style, name) : overlayHighlighter(doc, measure, color);
+  const overlay = () => overlayHighlighter(doc, measure, color);
+  return style ? customHighlighter(style, name, overlay) : overlay();
 }

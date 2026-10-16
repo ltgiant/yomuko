@@ -59,7 +59,7 @@ export function startHoverTracking({
   const update = (next: Hit | null): void => {
     if (next?.token.i === current?.token.i) {
       // 같은 단어여도 리플로(폰트·줌)로 위치가 바뀌었을 수 있으니 오버레이는 다시 그린다
-      if (next !== null && highlighter.kind === 'overlay') highlighter.show(next.ranges);
+      if (next !== null && highlighter.kind !== 'custom-highlight') highlighter.show(next.ranges);
       current = next ?? current;
       return;
     }
