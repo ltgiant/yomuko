@@ -1,5 +1,5 @@
 import type { DictEntry, Hanja } from '@yomuko/contracts';
-import { COPULA, type Reason, WORD_TYPES, deinflect } from './deinflect';
+import { COPULA, type Deinflection, type Reason, WORD_TYPES, deinflect } from './deinflect';
 import {
   type BodyShard,
   FLAGS,
@@ -248,7 +248,21 @@ function toEntry([headwords, readings, senses]: BodyShard[string]): DictEntry {
   };
 }
 
+// 본문을 나눌 때 위치마다 같은 앞부분을 다시 되돌리지 않게 기억한다 (넘치면 비운다)
+const DEINFLECT_MEMO = 4096;
+
 export function createDictionary(source: PackSource): Dictionary {
+  const memo = new Map<string, Deinflection[]>();
+  const deinflected = (text: string): Deinflection[] => {
+    let results = memo.get(text);
+    if (results === undefined) {
+      if (memo.size >= DEINFLECT_MEMO) memo.clear();
+      results = deinflect(text);
+      memo.set(text, results);
+    }
+    return results;
+  };
+
   const loadIndex = async (keys: Iterable<string>) => {
     const buckets = [...new Set([...keys].map(indexBucket))];
     const shards = await Promise.all(buckets.map((bucket) => source.index(bucket)));
@@ -258,7 +272,7 @@ export function createDictionary(source: PackSource): Dictionary {
   /** 길이별 후보 묶음 (긴 것부터). 같은 항목은 덜 활용된 쪽 하나만. all이 아니면 가장 긴 것만 */
   const candidateGroups = async (text: string, all: boolean): Promise<Candidate[][]> => {
     const groups: Candidate[][] = [];
-    const forms = prefixes(text).map((prefix) => ({ prefix, results: deinflect(prefix) }));
+    const forms = prefixes(text).map((prefix) => ({ prefix, results: deinflected(prefix) }));
     const keyOf = new Map<string, string>();
     for (const { results } of forms) {
       for (const { text: form } of results) keyOf.set(form, normalizeKey(form));
