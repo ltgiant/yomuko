@@ -45,18 +45,31 @@ function injectHighlightStyle(doc: Document, name: string, color: string): HTMLS
   return null;
 }
 
+interface HighlightSet {
+  add(range: Range): unknown;
+  clear(): void;
+}
+
+/**
+ * 하이라이트 하나를 처음에 한 번만 등록하고, 칠할 범위는 그 집합에 넣고 빼서 바꾼다.
+ * Safari(WebKit)는 레지스트리에서 지우거나 새 하이라이트로 바꿀 때 예전 자리를 다시 그리지 않아
+ * 하이라이트가 남았다(26.6.2에서 확인). 집합을 바꾸면 빠진 자리와 새 자리를 모두 다시 그린다.
+ */
 function customHighlighter(style: HTMLStyleElement, name: string): Highlighter {
-  const registry = (globalThis.CSS as unknown as { highlights: Map<string, unknown> }).highlights;
-  const HighlightClass = (
-    globalThis as unknown as { Highlight: new (...ranges: Range[]) => unknown }
-  ).Highlight;
+  const registry = (globalThis.CSS as unknown as { highlights: Map<string, HighlightSet> })
+    .highlights;
+  const HighlightClass = (globalThis as unknown as { Highlight: new () => HighlightSet })
+    .Highlight;
+  const highlight = new HighlightClass();
+  registry.set(name, highlight);
   return {
     kind: 'custom-highlight',
     show(ranges) {
-      if (ranges === null || ranges.length === 0) registry.delete(name);
-      else registry.set(name, new HighlightClass(...ranges));
+      highlight.clear();
+      for (const range of ranges ?? []) highlight.add(range);
     },
     destroy() {
+      highlight.clear(); // 지우기 전에 비워 칠한 자리를 다시 그리게 한다
       registry.delete(name);
       style.remove();
     },

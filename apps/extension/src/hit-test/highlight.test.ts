@@ -22,17 +22,16 @@ afterEach(() => {
   document.querySelector('yomuko-highlight')?.remove();
 });
 
-function stubHighlightApi(): Map<string, unknown> {
-  const registry = new Map<string, unknown>();
-  class FakeHighlight {
-    readonly ranges: Range[];
-    constructor(...ranges: Range[]) {
-      this.ranges = ranges;
-    }
-  }
+/** Highlight는 Range의 집합(setlike)이다 */
+class FakeHighlight extends Set<Range> {}
+
+function stubHighlightApi() {
+  const registry = new Map<string, FakeHighlight>();
+  const set = vi.spyOn(registry, 'set');
+  const remove = vi.spyOn(registry, 'delete');
   vi.stubGlobal('Highlight', FakeHighlight);
   vi.stubGlobal('CSS', { highlights: registry });
-  return registry;
+  return { registry, set, remove };
 }
 
 describe('supportsCustomHighlight', () => {
@@ -46,30 +45,36 @@ describe('supportsCustomHighlight', () => {
 });
 
 describe('createHighlighter with the CSS Custom Highlight API', () => {
-  it('registers every range of a word under one name and clears it', () => {
-    const registry = stubHighlightApi();
-    const ranges = sampleRanges();
+  it('registers one highlight once and changes only its ranges (Safari repaints only then)', () => {
+    const { registry, set, remove } = stubHighlightApi();
+    const [first, second] = sampleRanges() as [Range, Range];
 
     const highlighter = createHighlighter(document);
-    highlighter.show(ranges);
+    const highlight = registry.get(HIGHLIGHT_NAME)!;
+    highlighter.show([first]);
+    highlighter.show([second]);
 
     expect(highlighter.kind).toBe('custom-highlight');
-    expect((registry.get(HIGHLIGHT_NAME) as { ranges: Range[] }).ranges).toEqual(ranges);
+    expect([...highlight]).toEqual([second]);
+    expect(set).toHaveBeenCalledOnce(); // 다시 등록하거나 지우지 않는다
+    expect(remove).not.toHaveBeenCalled();
     expect(document.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)?.textContent).toContain(
       `::highlight(${HIGHLIGHT_NAME})`,
     );
 
     highlighter.show(null);
-    expect(registry.has(HIGHLIGHT_NAME)).toBe(false);
+    expect(highlight.size).toBe(0);
+    expect(registry.get(HIGHLIGHT_NAME)).toBe(highlight);
 
-    highlighter.show(ranges);
+    highlighter.show([first]);
     highlighter.destroy();
+    expect(highlight.size).toBe(0); // 지우기 전에 비워 칠한 자리를 다시 그리게 한다
     expect(registry.has(HIGHLIGHT_NAME)).toBe(false);
     expect(document.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)).toBeNull();
   });
 
   it('keeps differently named highlights apart', () => {
-    const registry = stubHighlightApi();
+    const { registry } = stubHighlightApi();
     const ranges = sampleRanges();
 
     const word = createHighlighter(document);
