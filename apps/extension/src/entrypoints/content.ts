@@ -40,7 +40,8 @@ export default defineContentScript({
       map,
       signal: ctx.signal,
       toolbar: controls.toolbar,
-      creditsUrl: CREDITS_URL,
+      // 설치형 확장은 정보 화면(팝업 페이지)에 출처를 밝힌다. 웹 앱 분석일 때만 카드마다 링크
+      creditsUrl: ANALYSIS_SOURCE === 'server' ? CREDITS_URL : null,
       retry,
       // 로컬 분석에는 문장 번역(LLM)이 없다 (ADR-9)
       translation: ANALYSIS_SOURCE === 'server',

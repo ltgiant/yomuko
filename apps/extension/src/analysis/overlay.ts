@@ -11,7 +11,8 @@ export interface OverlayOptions {
   map: TextMap;
   signal: AbortSignal;
   toolbar: FuriganaToolbar | null;
-  creditsUrl: string;
+  /** 사전 출처 페이지. null이면 팝업에 넣지 않는다 (popup.ts CardOptions) */
+  creditsUrl: string | null;
   /** 분석·풀이를 다시 요청한다 (번역 실패의 [재시도]) */
   retry(): void;
   startDictionary?: (options: DictionaryModeOptions) => Promise<DictionaryPopup>;

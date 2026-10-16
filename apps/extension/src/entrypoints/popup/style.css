@@ -18,3 +18,39 @@ p {
   margin: 0;
   font-size: 13px;
 }
+
+h2 {
+  margin: 16px 0 4px;
+  font-size: 14px;
+}
+
+ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+li + li {
+  margin-top: 4px;
+}
+
+.version {
+  margin-top: 8px;
+  color: #666;
+  font-size: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #1e1e1e;
+    color: #eee;
+  }
+
+  a {
+    color: #8ab4f8;
+  }
+
+  .version {
+    color: #aaa;
+  }
+}

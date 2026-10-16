@@ -41,7 +41,11 @@ footer a { color: inherit; }
 `;
 
 export interface CardOptions {
-  creditsUrl: string;
+  /**
+   * 사전 출처 페이지. 웹으로 사전을 제공할 때는 사전을 보여주는 화면마다 출처를 밝힌다(EDRDG
+   * 라이선스). 설치형 앱·확장은 정보 화면에 밝히므로 null이면 카드에 넣지 않는다
+   */
+  creditsUrl: string | null;
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -155,14 +159,16 @@ export function renderPopupCard(
     parts.append(element(doc, 'span', 'label', '구성'), japanese(doc, list));
     card.append(parts);
   }
-  // EDRDG 라이선스 조건: 사전 뜻을 보여주는 화면마다 출처를 밝힌다
-  const footer = element(doc, 'footer');
-  const credits = element(doc, 'a', '', 'JMdict · EDRDG · CC BY-SA 4.0');
-  credits.href = creditsUrl;
-  credits.target = '_blank';
-  credits.rel = 'noopener noreferrer';
-  footer.append(credits);
-  card.append(footer);
+  if (creditsUrl !== null) {
+    // EDRDG 라이선스 조건: 웹 서버는 사전 뜻을 보여주는 화면마다 출처를 밝힌다
+    const footer = element(doc, 'footer');
+    const credits = element(doc, 'a', '', 'JMdict · EDRDG · CC BY-SA 4.0');
+    credits.href = creditsUrl;
+    credits.target = '_blank';
+    credits.rel = 'noopener noreferrer';
+    footer.append(credits);
+    card.append(footer);
+  }
   return card;
 }
 
@@ -230,7 +236,7 @@ export function createPopup(
     viewport = defaultViewport(doc),
   }: PopupOptions,
 ): Popup {
-  const safeCreditsUrl = checkedCreditsUrl(creditsUrl);
+  const safeCreditsUrl = creditsUrl === null ? null : checkedCreditsUrl(creditsUrl);
   const host = doc.createElement('yomuko-popup');
   // 포인터가 팝업으로 옮겨 가는 동안 hover 추적이 단어를 유지하도록 표시한다
   host.setAttribute(OVERLAY_ATTRIBUTE, POPUP_UI);

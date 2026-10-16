@@ -12,7 +12,8 @@ export interface DictionaryModeOptions {
   analysis: Analysis;
   /** 무효화되면 팝업과 툴바 토글을 없앤다 */
   signal: AbortSignal;
-  creditsUrl: string;
+  /** 사전 출처 페이지. null이면 팝업에 넣지 않는다 (popup.ts CardOptions) */
+  creditsUrl: string | null;
   /** 켜고 끄는 버튼을 덧붙일 툴바 */
   toolbar: FuriganaToolbar | null;
   initialEnabled?: Promise<boolean>;

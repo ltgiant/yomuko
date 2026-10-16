@@ -18,7 +18,8 @@ export interface DictionaryPopupOptions {
   analysis: Analysis;
   /** 무효화되면 팝업·하이라이트를 없애고 멈춘다 (넘겨받은 팝업도 이쪽이 정리한다) */
   signal: AbortSignal;
-  creditsUrl: string;
+  /** 사전 출처 페이지. null이면 팝업에 넣지 않는다 (popup.ts CardOptions) */
+  creditsUrl: string | null;
   popup?: Popup;
   track?: (options: HoverOptions) => void;
   closeDelayMs?: number;

@@ -158,6 +158,13 @@ describe('renderPopupCard', () => {
     expect(card.getAttribute('aria-label')).toBe(`${payload} 사전`);
   });
 
+  it('leaves the credits to the about screen when there is no credits page (installed app)', () => {
+    const card = renderPopupCard(document, base, { creditsUrl: null });
+
+    expect(card.querySelector('footer')).toBeNull();
+    expect(card.querySelector('a')).toBeNull();
+  });
+
   it('credits JMdict with a link that opens safely', () => {
     const card = renderPopupCard(document, base, { creditsUrl: CREDITS });
     const link = card.querySelector('footer a')!;
