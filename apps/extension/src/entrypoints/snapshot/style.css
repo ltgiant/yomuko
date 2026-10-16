@@ -1,7 +1,7 @@
 html,
 body {
   margin: 0;
-  background: #111;
+  background: #000;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -37,7 +37,7 @@ body {
   -webkit-touch-callout: none;
 }
 
-/* OCR 글자층: 보이지 않지만 탭·하이라이트·팝업이 쓰는 실제 글자 */
+/* OCR 글자층: 보이지 않지만 탭·하이라이트·팝업이 쓰는 실제 글자. 문단은 줄들을 묶기만 한다 */
 .line {
   position: absolute;
   margin: 0;
@@ -47,4 +47,9 @@ body {
   font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
   -webkit-user-select: none;
   user-select: none;
+}
+
+.line.vertical {
+  writing-mode: vertical-rl;
+  white-space: pre;
 }

@@ -129,6 +129,20 @@ describe('createSnapshotViewer', () => {
   });
 });
 
+describe('createSnapshotViewer().fail', () => {
+  it('clears the snapshot and shows the reason', async () => {
+    const { viewer, root, status, popups } = setup();
+    await viewer.show(PAYLOAD);
+
+    viewer.fail('글자를 인식하지 못했습니다');
+
+    expect(popups[0]!.signal.aborted).toBe(true);
+    expect(root.childElementCount).toBe(0);
+    expect(status.textContent).toBe('글자를 인식하지 못했습니다');
+    expect(status.hidden).toBe(false);
+  });
+});
+
 describe('isSnapshotPayload', () => {
   it('accepts only well-formed payloads from the app', () => {
     expect(isSnapshotPayload(PAYLOAD)).toBe(true);

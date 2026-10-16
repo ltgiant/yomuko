@@ -19,6 +19,8 @@ export interface SnapshotViewerOptions {
 
 export interface SnapshotViewer {
   show(payload: SnapshotPayload): Promise<void>;
+  /** 글자 인식 등 앱 쪽에서 실패했을 때 */
+  fail(message: string): void;
 }
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -74,11 +76,13 @@ export function createSnapshotViewer({
       const controller = new AbortController();
       current = controller;
       const shown = { ...payload, lines: dropFurigana(payload.lines) };
-      const { lines } = renderSnapshot(doc, root, shown, { viewportWidth: viewportWidth() });
+      const { paragraphs, lines } = renderSnapshot(doc, root, shown, {
+        viewportWidth: viewportWidth(),
+      });
       fitLines(lines, measure);
       if (lines.length === 0) return say('글자를 찾지 못했습니다');
       say('분석 중…');
-      const map = buildTextMap(lines);
+      const map = buildTextMap(paragraphs);
       try {
         const analysis = await analyzeLocally(map.text, dictionary);
         if (controller.signal.aborted) return;
@@ -101,6 +105,12 @@ export function createSnapshotViewer({
         console.error('[YomuKo] 스냅샷을 분석하지 못했습니다', error);
         if (!controller.signal.aborted) say('사전을 읽지 못했습니다');
       }
+    },
+    fail(message) {
+      current?.abort();
+      current = null;
+      root.replaceChildren();
+      say(message);
     },
   };
 }

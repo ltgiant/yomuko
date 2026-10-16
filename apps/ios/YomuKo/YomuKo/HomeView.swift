@@ -38,7 +38,7 @@ struct HomeView: View {
             guard let item else { return }
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self) {
-                    store.open(imageData: data)
+                    try? await store.open(imageData: data)
                 } else {
                     store.errorMessage = "사진을 읽지 못했습니다"
                 }
@@ -74,7 +74,9 @@ private struct SnapshotScreen: View {
     let snapshot: Snapshot
 
     var body: some View {
+        // 단축어를 다시 실행해 새 스냅샷이 오면 화면(WebView·OCR)을 새로 만든다
         SnapshotWebView(snapshot: snapshot)
+            .id(snapshot.id)
             .ignoresSafeArea(edges: .bottom)
             .background(Color.black)
             .overlay(alignment: .topTrailing) {

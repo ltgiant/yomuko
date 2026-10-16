@@ -18,7 +18,7 @@ struct OpenSnapshotIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        SnapshotStore.shared.open(imageData: image.data)
+        try await SnapshotStore.shared.open(imageData: image.data)
         return .result()
     }
 }
