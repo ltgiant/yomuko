@@ -1,0 +1,50 @@
+html,
+body {
+  margin: 0;
+  background: #111;
+  -webkit-text-size-adjust: 100%;
+}
+
+#status {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 10;
+  margin: 0;
+  padding: 6px 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+
+#status[hidden] {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* OCR 글자층: 보이지 않지만 탭·하이라이트·팝업이 쓰는 실제 글자 */
+.line {
+  position: absolute;
+  margin: 0;
+  color: transparent;
+  white-space: pre;
+  transform-origin: left top;
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}

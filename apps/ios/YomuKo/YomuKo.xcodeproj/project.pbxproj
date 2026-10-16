@@ -1,0 +1,654 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		E95E39BC30820F76009B6EEA /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95E39BB30820F76009B6EEA /* AppDelegate.swift */; };
+		E95E39C030820F76009B6EEA /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = E95E39BE30820F76009B6EEA /* Main.html */; };
+		E95E39C230820F76009B6EEA /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = E95E39C130820F76009B6EEA /* Icon.png */; };
+		E95E39C430820F76009B6EEA /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = E95E39C330820F76009B6EEA /* Style.css */; };
+		E95E39C630820F76009B6EEA /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95E39C530820F76009B6EEA /* SceneDelegate.swift */; };
+		E95E39C830820F76009B6EEA /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95E39C730820F76009B6EEA /* ViewController.swift */; };
+		4B8EE8455A493679AD36EEA6 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0553EF772D29BD8617E07D57 /* HomeView.swift */; };
+		9956EA5F53DF87E11C03B811 /* OpenSnapshotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F3D721B9388ACC5C154477D /* OpenSnapshotIntent.swift */; };
+		67BDC86CDD6D485BCB1562A9 /* SnapshotWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */; };
+		828D91EDE2277C5B6032FD3B /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */; };
+		D6717EC38AD49DA15CDFEA2B /* SnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */; };
+		E95E39CB30820F76009B6EEA /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E95E39C930820F76009B6EEA /* LaunchScreen.storyboard */; };
+		E95E39CE30820F76009B6EEA /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E95E39CC30820F76009B6EEA /* Main.storyboard */; };
+		E95E39D630820F77009B6EEA /* YomuKo Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E95E39D530820F77009B6EEA /* YomuKo Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E95E39DB30820F77009B6EEA /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95E39DA30820F77009B6EEA /* SafariWebExtensionHandler.swift */; };
+		E95E39DD30820F77009B6EEA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E95E39CF30820F77009B6EEA /* Assets.xcassets */; };
+		E95E39F130820F78009B6EEA /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = E95E39E830820F78009B6EEA /* background.js */; };
+		E95E39F230820F78009B6EEA /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = E95E39E930820F78009B6EEA /* popup.html */; };
+		E95E39F330820F78009B6EEA /* chunks in Resources */ = {isa = PBXBuildFile; fileRef = E95E39EA30820F78009B6EEA /* chunks */; };
+		E95E39F430820F78009B6EEA /* snapshot.html in Resources */ = {isa = PBXBuildFile; fileRef = E95E39EB30820F78009B6EEA /* snapshot.html */; };
+		E95E39F530820F78009B6EEA /* content-scripts in Resources */ = {isa = PBXBuildFile; fileRef = E95E39EC30820F78009B6EEA /* content-scripts */; };
+		E95E39F630820F78009B6EEA /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = E95E39ED30820F78009B6EEA /* manifest.json */; };
+		E95E39F730820F78009B6EEA /* icon in Resources */ = {isa = PBXBuildFile; fileRef = E95E39EE30820F78009B6EEA /* icon */; };
+		E95E39F830820F78009B6EEA /* assets in Resources */ = {isa = PBXBuildFile; fileRef = E95E39EF30820F78009B6EEA /* assets */; };
+		E95E39F930820F78009B6EEA /* dict in Resources */ = {isa = PBXBuildFile; fileRef = E95E39F030820F78009B6EEA /* dict */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E95E39D730820F77009B6EEA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E95E39B030820F76009B6EEA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E95E39D430820F77009B6EEA;
+			remoteInfo = "YomuKo Extension";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E95E39E330820F77009B6EEA /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E95E39D630820F77009B6EEA /* YomuKo Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		E95E39B830820F76009B6EEA /* YomuKo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YomuKo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E95E39BB30820F76009B6EEA /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		E95E39BF30820F76009B6EEA /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+		E95E39C130820F76009B6EEA /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+		E95E39C330820F76009B6EEA /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+		E95E39C530820F76009B6EEA /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		E95E39C730820F76009B6EEA /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		0553EF772D29BD8617E07D57 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		5F3D721B9388ACC5C154477D /* OpenSnapshotIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSnapshotIntent.swift; sourceTree = "<group>"; };
+		B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotWebView.swift; sourceTree = "<group>"; };
+		0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
+		AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotStore.swift; sourceTree = "<group>"; };
+		E95E39CA30820F76009B6EEA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		E95E39CD30820F76009B6EEA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		E95E39CF30820F77009B6EEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E95E39D030820F77009B6EEA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E95E39D530820F77009B6EEA /* YomuKo Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "YomuKo Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E95E39DA30820F77009B6EEA /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		E95E39DC30820F77009B6EEA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E95E39E830820F78009B6EEA /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = "../../../extension/.output/safari-mv3/background.js"; sourceTree = "<group>"; };
+		E95E39E930820F78009B6EEA /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = "../../../extension/.output/safari-mv3/popup.html"; sourceTree = "<group>"; };
+		E95E39EA30820F78009B6EEA /* chunks */ = {isa = PBXFileReference; lastKnownFileType = folder; name = chunks; path = "../../../extension/.output/safari-mv3/chunks"; sourceTree = "<group>"; };
+		E95E39EB30820F78009B6EEA /* snapshot.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = snapshot.html; path = "../../../extension/.output/safari-mv3/snapshot.html"; sourceTree = "<group>"; };
+		E95E39EC30820F78009B6EEA /* content-scripts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "content-scripts"; path = "../../../extension/.output/safari-mv3/content-scripts"; sourceTree = "<group>"; };
+		E95E39ED30820F78009B6EEA /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = "../../../extension/.output/safari-mv3/manifest.json"; sourceTree = "<group>"; };
+		E95E39EE30820F78009B6EEA /* icon */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icon; path = "../../../extension/.output/safari-mv3/icon"; sourceTree = "<group>"; };
+		E95E39EF30820F78009B6EEA /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = "../../../extension/.output/safari-mv3/assets"; sourceTree = "<group>"; };
+		E95E39F030820F78009B6EEA /* dict */ = {isa = PBXFileReference; lastKnownFileType = folder; name = dict; path = "../../../extension/.output/safari-mv3/dict"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E95E39B530820F76009B6EEA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E95E39D230820F77009B6EEA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E95E39AF30820F76009B6EEA = {
+			isa = PBXGroup;
+			children = (
+				E95E39BA30820F76009B6EEA /* YomuKo */,
+				E95E39D930820F77009B6EEA /* YomuKo Extension */,
+				E95E39B930820F76009B6EEA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E95E39B930820F76009B6EEA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E95E39B830820F76009B6EEA /* YomuKo.app */,
+				E95E39D530820F77009B6EEA /* YomuKo Extension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E95E39BA30820F76009B6EEA /* YomuKo */ = {
+			isa = PBXGroup;
+			children = (
+				E95E39BB30820F76009B6EEA /* AppDelegate.swift */,
+				E95E39C530820F76009B6EEA /* SceneDelegate.swift */,
+				E95E39C730820F76009B6EEA /* ViewController.swift */,
+				0553EF772D29BD8617E07D57 /* HomeView.swift */,
+				5F3D721B9388ACC5C154477D /* OpenSnapshotIntent.swift */,
+				B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */,
+				0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */,
+				AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */,
+				E95E39C930820F76009B6EEA /* LaunchScreen.storyboard */,
+				E95E39CC30820F76009B6EEA /* Main.storyboard */,
+				E95E39CF30820F77009B6EEA /* Assets.xcassets */,
+				E95E39D030820F77009B6EEA /* Info.plist */,
+				E95E39BD30820F76009B6EEA /* Resources */,
+			);
+			path = YomuKo;
+			sourceTree = "<group>";
+		};
+		E95E39BD30820F76009B6EEA /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E95E39BE30820F76009B6EEA /* Main.html */,
+				E95E39C130820F76009B6EEA /* Icon.png */,
+				E95E39C330820F76009B6EEA /* Style.css */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		E95E39D930820F77009B6EEA /* YomuKo Extension */ = {
+			isa = PBXGroup;
+			children = (
+				E95E39E730820F78009B6EEA /* Resources */,
+				E95E39DA30820F77009B6EEA /* SafariWebExtensionHandler.swift */,
+				E95E39DC30820F77009B6EEA /* Info.plist */,
+			);
+			path = "YomuKo Extension";
+			sourceTree = "<group>";
+		};
+		E95E39E730820F78009B6EEA /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E95E39E830820F78009B6EEA /* background.js */,
+				E95E39E930820F78009B6EEA /* popup.html */,
+				E95E39EA30820F78009B6EEA /* chunks */,
+				E95E39EB30820F78009B6EEA /* snapshot.html */,
+				E95E39EC30820F78009B6EEA /* content-scripts */,
+				E95E39ED30820F78009B6EEA /* manifest.json */,
+				E95E39EE30820F78009B6EEA /* icon */,
+				E95E39EF30820F78009B6EEA /* assets */,
+				E95E39F030820F78009B6EEA /* dict */,
+			);
+			name = Resources;
+			path = "YomuKo Extension";
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E95E39B730820F76009B6EEA /* YomuKo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E95E39E430820F77009B6EEA /* Build configuration list for PBXNativeTarget "YomuKo" */;
+			buildPhases = (
+				E95E39B430820F76009B6EEA /* Sources */,
+				E95E39B530820F76009B6EEA /* Frameworks */,
+				E95E39B630820F76009B6EEA /* Resources */,
+				E95E39E330820F77009B6EEA /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E95E39D830820F77009B6EEA /* PBXTargetDependency */,
+			);
+			name = YomuKo;
+			packageProductDependencies = (
+			);
+			productName = YomuKo;
+			productReference = E95E39B830820F76009B6EEA /* YomuKo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E95E39D430820F77009B6EEA /* YomuKo Extension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E95E39E030820F77009B6EEA /* Build configuration list for PBXNativeTarget "YomuKo Extension" */;
+			buildPhases = (
+				E95E39D130820F77009B6EEA /* Sources */,
+				E95E39D230820F77009B6EEA /* Frameworks */,
+				E95E39D330820F77009B6EEA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "YomuKo Extension";
+			packageProductDependencies = (
+			);
+			productName = "YomuKo Extension";
+			productReference = E95E39D530820F77009B6EEA /* YomuKo Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E95E39B030820F76009B6EEA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					E95E39B730820F76009B6EEA = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					E95E39D430820F77009B6EEA = {
+						CreatedOnToolsVersion = 26.2;
+					};
+				};
+			};
+			buildConfigurationList = E95E39B330820F76009B6EEA /* Build configuration list for PBXProject "YomuKo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E95E39AF30820F76009B6EEA;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E95E39B930820F76009B6EEA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E95E39B730820F76009B6EEA /* YomuKo */,
+				E95E39D430820F77009B6EEA /* YomuKo Extension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E95E39B630820F76009B6EEA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E95E39C230820F76009B6EEA /* Icon.png in Resources */,
+				E95E39CE30820F76009B6EEA /* Main.storyboard in Resources */,
+				E95E39CB30820F76009B6EEA /* LaunchScreen.storyboard in Resources */,
+				E95E39C030820F76009B6EEA /* Main.html in Resources */,
+				E95E39DD30820F77009B6EEA /* Assets.xcassets in Resources */,
+				E95E39C430820F76009B6EEA /* Style.css in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E95E39D330820F77009B6EEA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E95E39F430820F78009B6EEA /* snapshot.html in Resources */,
+				E95E39F830820F78009B6EEA /* assets in Resources */,
+				E95E39F330820F78009B6EEA /* chunks in Resources */,
+				E95E39F730820F78009B6EEA /* icon in Resources */,
+				E95E39F130820F78009B6EEA /* background.js in Resources */,
+				E95E39F930820F78009B6EEA /* dict in Resources */,
+				E95E39F230820F78009B6EEA /* popup.html in Resources */,
+				E95E39F630820F78009B6EEA /* manifest.json in Resources */,
+				E95E39F530820F78009B6EEA /* content-scripts in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E95E39B430820F76009B6EEA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E95E39C830820F76009B6EEA /* ViewController.swift in Sources */,
+				4B8EE8455A493679AD36EEA6 /* HomeView.swift in Sources */,
+				9956EA5F53DF87E11C03B811 /* OpenSnapshotIntent.swift in Sources */,
+				67BDC86CDD6D485BCB1562A9 /* SnapshotWebView.swift in Sources */,
+				828D91EDE2277C5B6032FD3B /* TextRecognizer.swift in Sources */,
+				D6717EC38AD49DA15CDFEA2B /* SnapshotStore.swift in Sources */,
+				E95E39BC30820F76009B6EEA /* AppDelegate.swift in Sources */,
+				E95E39C630820F76009B6EEA /* SceneDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E95E39D130820F77009B6EEA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E95E39DB30820F77009B6EEA /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E95E39D830820F77009B6EEA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E95E39D430820F77009B6EEA /* YomuKo Extension */;
+			targetProxy = E95E39D730820F77009B6EEA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		E95E39BE30820F76009B6EEA /* Main.html */ = {
+			isa = PBXVariantGroup;
+			children = (
+				E95E39BF30820F76009B6EEA /* Base */,
+			);
+			name = Main.html;
+			sourceTree = "<group>";
+		};
+		E95E39C930820F76009B6EEA /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				E95E39CA30820F76009B6EEA /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		E95E39CC30820F76009B6EEA /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				E95E39CD30820F76009B6EEA /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		E95E39DE30820F77009B6EEA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E95E39DF30820F77009B6EEA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E95E39E130820F77009B6EEA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "YomuKo Extension/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "YomuKo Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yomuko.YomuKo.Extension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E95E39E230820F77009B6EEA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "YomuKo Extension/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "YomuKo Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yomuko.YomuKo.Extension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E95E39E530820F77009B6EEA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = YomuKo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = YomuKo;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yomuko.YomuKo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E95E39E630820F77009B6EEA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = YomuKo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = YomuKo;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yomuko.YomuKo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E95E39B330820F76009B6EEA /* Build configuration list for PBXProject "YomuKo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E95E39DE30820F77009B6EEA /* Debug */,
+				E95E39DF30820F77009B6EEA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E95E39E030820F77009B6EEA /* Build configuration list for PBXNativeTarget "YomuKo Extension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E95E39E130820F77009B6EEA /* Debug */,
+				E95E39E230820F77009B6EEA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E95E39E430820F77009B6EEA /* Build configuration list for PBXNativeTarget "YomuKo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E95E39E530820F77009B6EEA /* Debug */,
+				E95E39E630820F77009B6EEA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E95E39B030820F76009B6EEA /* Project object */;
+}

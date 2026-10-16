@@ -176,7 +176,7 @@
 
 ADR-8 참고. 2026-10-14 기준으로 확인한 내용이다.
 
-- **iOS 시뮬레이터 (2026-10-16)**: `pnpm --filter @yomuko/extension build:safari-ios`가 iOS 전용 프로젝트를 만들어 시뮬레이터용으로 빌드한다(서명 없음). 다시 설치하면 Safari가 확장을 끄고 사이트 권한을 되돌리는 일이 있어 설정 → 앱 → Safari → 확장 프로그램에서 다시 켠다. 사전 팩(`pnpm dict:pack`)이 먼저 있어야 한다.
+- **iOS 앱 (2026-10-16)**: iOS 앱은 저장소에 고정한 Xcode 프로젝트(`apps/ios/YomuKo`)로 빌드한다. 확장 파일은 `apps/extension/.output/safari-mv3`를 상대 경로로 참조하고, Swift 코드(스냅샷 모드: OCR·App Intent·첫 화면)는 이 프로젝트에 있다. `pnpm --filter @yomuko/extension build:safari-ios`가 확장을 빌드한 뒤 시뮬레이터용으로 빌드한다(서명 없음, 사전 팩 필수). 출력 루트에 새 파일이 생기면 프로젝트에 직접 추가해야 한다(폴더는 자동). 다시 설치하면 Safari가 확장을 끄고 사이트 권한을 되돌리는 일이 있어 설정 → 앱 → Safari → 확장 프로그램에서 다시 켠다. 사전 팩(`pnpm dict:pack`)이 먼저 있어야 한다.
 - **ruby 하이라이트**: WebKit은 `<ruby>` 본문 글자에 `::highlight`를 그리지 않는다(대신 rt가 칠해지기도 함). ruby에 걸친 범위는 오버레이 박스로 그린다(`hit-test/highlight.ts`).
 
 | 항목 | 내용 |
