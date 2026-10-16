@@ -28,6 +28,7 @@ button[aria-busy='true']::after { content: ''; display: inline-block; width: 8px
 .analysis { align-self: center; padding: 0 6px; color: #555; }
 .analysis[data-state='error'] { color: #b3261e; }
 .analysis button { margin-left: 4px; text-decoration: underline; }
+.analysis .code { margin-left: 4px; opacity: 0.7; font-size: 10px; }
 button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
 .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (prefers-color-scheme: dark) {
@@ -55,7 +56,7 @@ export interface ToolbarToggle {
 /** 툴바에 보이는 기사 분석 상태 (F2 예외 흐름: 실패하면 오류와 재시도) */
 export type ToolbarStatus =
   | { state: 'loading' }
-  | { state: 'error'; message: string; onRetry?: () => void };
+  | { state: 'error'; message: string; code?: string; onRetry?: () => void };
 
 /**
  * 화면 오른쪽 아래 툴바. 후리가나 컨트롤러가 만들고, 다른 기능(사전 모드 등)은 addToggle로
@@ -176,6 +177,7 @@ export function createFuriganaToolbar(
     analysis.replaceChildren();
     analysis.hidden = next === null;
     analysis.removeAttribute('aria-busy');
+    analysis.removeAttribute('title');
     if (next === null) return;
     analysis.dataset.state = next.state;
     if (next.state === 'loading') {
@@ -184,6 +186,14 @@ export function createFuriganaToolbar(
       return;
     }
     analysis.textContent = `⚠ ${next.message}`;
+    if (next.code) {
+      // 문제를 알려 줄 때 원인을 바로 알 수 있도록 오류 코드를 작게 보인다
+      const code = doc.createElement('small');
+      code.className = 'code';
+      code.textContent = `(${next.code})`;
+      analysis.append(code);
+      analysis.title = `오류 코드: ${next.code}`;
+    }
     status.textContent = next.message;
     if (next.onRetry) {
       const retry = doc.createElement('button');

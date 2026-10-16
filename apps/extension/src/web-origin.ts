@@ -14,3 +14,12 @@ export function parseWebOrigin(value: string | undefined): string {
   if (!secure) throw new Error(`web origin must be https (http only for localhost): ${value}`);
   return url.origin;
 }
+
+/**
+ * manifest host_permissions·permissions.contains에 쓰는 패턴. 포트는 넣지 않는다: Safari는 포트가 든
+ * 패턴을 받아들이지 않았고(2026-10-16, Safari 26.6.2), 포트가 없으면 Chrome·Safari 모두 모든 포트에 맞는다.
+ */
+export function hostPermissionPattern(origin: string): string {
+  const url = new URL(origin);
+  return `${url.protocol}//${url.hostname}/*`;
+}

@@ -96,8 +96,9 @@ describe('toolbar analysis status', () => {
     expect(status().textContent).toBe('분석 중…');
     expect(status().getAttribute('aria-busy')).toBe('true');
 
-    toolbar.setStatus({ state: 'error', message: '서버에 연결하지 못했습니다', onRetry });
-    expect(status().textContent).toBe('⚠ 서버에 연결하지 못했습니다재시도');
+    toolbar.setStatus({ state: 'error', message: '서버에 연결하지 못했습니다', code: 'network', onRetry });
+    expect(status().textContent).toBe('⚠ 서버에 연결하지 못했습니다(network)재시도');
+    expect(status().title).toBe('오류 코드: network');
     status().querySelector('button')!.click();
     expect(onRetry).toHaveBeenCalledOnce();
 

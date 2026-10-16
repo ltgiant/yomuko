@@ -3,6 +3,7 @@ import { createMessageListener } from '../api/messages';
 import { loadExtensionToken } from '../api/token';
 import { createVocabQueue } from '../api/vocab-queue';
 import { WEB_ORIGIN } from '../config';
+import { hostPermissionPattern } from '../web-origin';
 
 const VOCAB_FLUSH_ALARM = 'yomuko:vocab-flush';
 
@@ -20,7 +21,8 @@ export default defineBackground(() => {
         client,
         queue,
         // Safari는 사용자가 사이트 접근을 허용해야 한다. 없으면 요청을 보내지 않고 안내한다
-        hasHostPermission: () => browser.permissions.contains({ origins: [`${WEB_ORIGIN}/*`] }),
+        hasHostPermission: () =>
+          browser.permissions.contains({ origins: [hostPermissionPattern(WEB_ORIGIN)] }),
       },
       browser.runtime.id,
     ),

@@ -3,7 +3,8 @@ import type { ArticleTarget, SourceAdapter } from './types';
 
 // 워커의 nhk-easy URL 형식과 같다(services/worker/.../analysis/service.py `_ARTICLE_URLS`).
 // 두 규칙이 같은지는 packages/contracts/fixtures/article-urls.json을 양쪽 테스트가 읽어 확인한다
-const ARTICLE_PATH = /^\/news\/easy\/([A-Za-z0-9_-]{1,64})\/[A-Za-z0-9._-]{1,128}\.html$/;
+// 기사는 폴더 이름과 파일 이름이 같다({id}/{id}.html). 특집(article/disaster_typhoon.html 등)은 아니다
+const ARTICLE_PATH = /^\/news\/easy\/([A-Za-z0-9_-]{1,64})\/\1\.html$/;
 const ORIGIN = 'https://news.web.nhk';
 
 const TITLE = 'article.easy-article h1.article-title';

@@ -125,9 +125,10 @@ describe('toolbarStatus', () => {
   it('maps session states to the toolbar', () => {
     expect(toolbarStatus({ state: 'loading' }, retry)).toEqual({ state: 'loading' });
     expect(toolbarStatus({ state: 'ready', glossStatus: 'pending' }, retry)).toBeNull();
-    expect(toolbarStatus({ state: 'error', message: 'x', retryable: true }, retry)).toEqual({
+    expect(toolbarStatus({ state: 'error', message: 'x', code: 'c', retryable: true }, retry)).toEqual({
       state: 'error',
       message: 'x',
+      code: 'c',
       onRetry: retry,
     });
     expect(toolbarStatus({ state: 'error', message: 'x', retryable: false }, retry)).toEqual({

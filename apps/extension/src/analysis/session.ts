@@ -14,7 +14,8 @@ export type Messenger = (message: ExtensionMessage) => Promise<ApiResult<unknown
 export type SessionStatus =
   | { state: 'loading' }
   | { state: 'ready'; glossStatus: Analysis['glossStatus'] }
-  | { state: 'error'; message: string; retryable: boolean };
+  /** code: 원인을 알려 주는 짧은 코드 (API 오류 코드 등, 문제 보고용) */
+  | { state: 'error'; message: string; retryable: boolean; code?: string };
 
 export interface AnalysisSessionOptions {
   target: ArticleTarget;
@@ -72,12 +73,13 @@ const MESSAGES: Partial<Record<ClientError['kind'], string>> = {
 
 /** 폴링 중 더 기다려도 소용없는 실패 */
 function pollFailure(error: ClientError): SessionStatus {
+  const code = error.code;
   if (error.kind === 'not_found') {
     // 분석 캐시가 지워졌다. 처음부터 다시 요청하면 된다
-    return { state: 'error', message: '분석을 다시 불러와야 합니다', retryable: true };
+    return { state: 'error', message: '분석을 다시 불러와야 합니다', retryable: true, code };
   }
-  if (error.kind === 'auth') return { state: 'error', message: MESSAGES.auth!, retryable: false };
-  return { state: 'error', message: '문맥 풀이를 확인하지 못했습니다', retryable: false };
+  if (error.kind === 'auth') return { state: 'error', message: MESSAGES.auth!, retryable: false, code };
+  return { state: 'error', message: '문맥 풀이를 확인하지 못했습니다', retryable: false, code };
 }
 
 function isAnalysis(value: unknown): value is Analysis {
@@ -174,6 +176,7 @@ export function startAnalysisSession({
         state: 'error',
         message: MESSAGES[result.error.kind] ?? '분석을 불러오지 못했습니다',
         retryable: result.error.retryable,
+        code: result.error.code,
       });
     }
     if (!isAnalysis(result.data)) {

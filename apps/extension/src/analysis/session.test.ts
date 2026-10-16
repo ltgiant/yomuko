@@ -115,7 +115,7 @@ describe('startAnalysisSession', () => {
     const { send, statuses } = await run([ok(pending), fail(kind, false)]);
 
     expect(send).toHaveBeenCalledTimes(2);
-    expect(statuses.at(-1)).toEqual({ state: 'error', message, retryable });
+    expect(statuses.at(-1)).toEqual({ state: 'error', message, retryable, code: kind });
   });
 
   it('waits as long as the server asks before polling again, within limits', async () => {
@@ -136,6 +136,7 @@ describe('startAnalysisSession', () => {
       state: 'error',
       message: '확장 설정에서 YomuKo 웹 앱 접근을 허용해 주세요',
       retryable: true,
+      code: 'permission',
     });
   });
 
@@ -159,6 +160,7 @@ describe('startAnalysisSession', () => {
     expect(statuses.at(-1)).toEqual({
       state: 'error',
       message: '서버에 연결하지 못했습니다',
+      code: 'network',
       retryable: true,
     });
   });

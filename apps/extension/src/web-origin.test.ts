@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_WEB_ORIGIN, parseWebOrigin } from './web-origin';
+import { DEFAULT_WEB_ORIGIN, hostPermissionPattern, parseWebOrigin } from './web-origin';
 
 describe('parseWebOrigin', () => {
   it('defaults to the local web app', () => {
@@ -22,4 +22,11 @@ describe('parseWebOrigin', () => {
       expect(() => parseWebOrigin(value)).toThrow();
     },
   );
+});
+
+describe('hostPermissionPattern', () => {
+  it('leaves the port out so Safari accepts the pattern (it matches every port)', () => {
+    expect(hostPermissionPattern('http://localhost:3000')).toBe('http://localhost/*');
+    expect(hostPermissionPattern('https://yomuko.example')).toBe('https://yomuko.example/*');
+  });
 });

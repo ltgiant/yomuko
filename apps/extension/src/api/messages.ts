@@ -67,16 +67,22 @@ export async function handleMessage(
   message: ExtensionMessage,
   { client, queue, hasHostPermission }: MessageDeps,
 ): Promise<ApiResult<unknown>> {
+  // 권한 확인 자체가 실패하면(브라우저가 패턴을 받지 않는 등) 요청을 막지 않고 시도한다
+  const permitted = (): Promise<boolean> =>
+    hasHostPermission().catch((error: unknown) => {
+      console.warn('[YomuKo] 사이트 접근 권한을 확인하지 못했습니다', error);
+      return true;
+    });
   try {
     switch (message.type) {
       case 'yomuko:analyze': {
-        if (!(await hasHostPermission())) return NO_PERMISSION;
+        if (!(await permitted())) return NO_PERMISSION;
         // 다섯 필드만 다시 조립한다. gloss 여부는 BFF가 로그인 상태로 정한다
         const { source, externalId, url, text, contentHash } = message.request;
         return await client.analyze({ source, externalId, url, text, contentHash });
       }
       case 'yomuko:getAnalysis':
-        if (!(await hasHostPermission())) return NO_PERMISSION;
+        if (!(await permitted())) return NO_PERMISSION;
         return await client.getAnalysis(message.analysisId);
       case 'yomuko:saveVocab':
         // 큐에 넣는 즉시 답한다. 전송은 큐가 뒤에서 한다

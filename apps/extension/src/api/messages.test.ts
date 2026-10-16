@@ -81,6 +81,16 @@ describe('handleMessage', () => {
     expect(d.client.analyze).not.toHaveBeenCalled();
   });
 
+  it('still tries the request when the permission check itself fails', async () => {
+    const d = deps(async () => {
+      throw new Error('Invalid call to permissions.contains()');
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(await handleMessage({ type: 'yomuko:analyze', request }, d)).toMatchObject({ ok: true });
+    expect(console.warn).toHaveBeenCalledOnce();
+  });
+
   it('puts vocabulary saves in the offline queue and answers right away', async () => {
     const d = deps();
 

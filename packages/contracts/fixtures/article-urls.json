@@ -1,5 +1,5 @@
 {
-  "$comment": "확장 어댑터와 워커 요청 검증이 같은 기사 URL 규칙을 쓰는지 확인하는 공유 케이스. accept는 어댑터가 보내는 정규화된 URL과 기사 ID, reject는 둘 다 거부해야 하는 URL이다. 확장(vitest)과 워커(pytest)가 함께 읽는다.",
+  "$comment": "확장 어댑터와 워커 요청 검증이 같은 기사 URL 규칙을 쓰는지 확인하는 공유 케이스. 기사 주소는 {id}/{id}.html이다(특집 페이지 제외). accept는 어댑터가 보내는 정규화된 URL과 기사 ID, reject는 둘 다 거부해야 하는 URL이다. 확장(vitest)과 워커(pytest)가 함께 읽는다.",
   "nhk-easy": {
     "accept": [
       {
@@ -7,16 +7,12 @@
         "id": "20261014de59131"
       },
       {
-        "url": "https://news.web.nhk/news/easy/a_b-c/other.name_1-2.html",
+        "url": "https://news.web.nhk/news/easy/a_b-c/a_b-c.html",
         "id": "a_b-c"
       },
       {
-        "url": "https://news.web.nhk/news/easy/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/a.html",
+        "url": "https://news.web.nhk/news/easy/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.html",
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      {
-        "url": "https://news.web.nhk/news/easy/x/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.html",
-        "id": "x"
       }
     ],
     "reject": [
@@ -32,7 +28,10 @@
       "https://news.web.nhk/news/a/a.html",
       "https://news.web.nhk/news/easy/bad%20id/a.html",
       "https://news.web.nhk/news/easy/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/a.html",
-      "https://news.web.nhk/news/easy/x/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.html"
+      "https://news.web.nhk/news/easy/x/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.html",
+      "https://news.web.nhk/news/easy/article/disaster_typhoon.html",
+      "https://news.web.nhk/news/easy/a/b.html",
+      "https://news.web.nhk/news/easy/a_b-c/other.name_1-2.html"
     ]
   }
 }

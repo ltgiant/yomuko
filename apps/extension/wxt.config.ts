@@ -1,5 +1,5 @@
 import { defineConfig } from 'wxt';
-import { parseWebOrigin } from './src/web-origin';
+import { hostPermissionPattern, parseWebOrigin } from './src/web-origin';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -10,7 +10,7 @@ export default defineConfig({
     name: 'YomuKo',
     description: '일본어 매체 학습 오버레이',
     permissions: ['storage', 'alarms'],
-    host_permissions: [`${parseWebOrigin(process.env.WXT_WEB_ORIGIN)}/*`],
+    host_permissions: [hostPermissionPattern(parseWebOrigin(process.env.WXT_WEB_ORIGIN))],
     // CSS Custom Highlight API (ADR-3)
     minimum_chrome_version: '105',
   }),

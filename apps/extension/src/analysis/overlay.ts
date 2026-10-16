@@ -55,7 +55,8 @@ export function createOverlay({
 export function toolbarStatus(status: SessionStatus, retry: () => void): ToolbarStatus | null {
   if (status.state === 'loading') return { state: 'loading' };
   if (status.state === 'ready') return null;
-  return status.retryable
-    ? { state: 'error', message: status.message, onRetry: retry }
-    : { state: 'error', message: status.message };
+  const base = status.code
+    ? { state: 'error' as const, message: status.message, code: status.code }
+    : { state: 'error' as const, message: status.message };
+  return status.retryable ? { ...base, onRetry: retry } : base;
 }

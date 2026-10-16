@@ -42,7 +42,8 @@ MAX_FAILED_GLOSS_JOBS = 3
 # 매체 → 기사 URL 형식 (확장 어댑터와 맞춘다). id 그룹은 externalId와 같아야 한다
 _ARTICLE_URLS: Mapping[str, re.Pattern[str]] = {
     "nhk-easy": re.compile(
-        r"https://news\.web\.nhk/news/easy/(?P<id>[A-Za-z0-9_-]{1,64})/[A-Za-z0-9._-]{1,128}\.html"
+        # 기사는 폴더 이름과 파일 이름이 같다. 특집 페이지(article/disaster_*.html)는 받지 않는다
+        r"https://news\.web\.nhk/news/easy/(?P<id>[A-Za-z0-9_-]{1,64})/(?P=id)\.html"
     ),
 }
 SOURCES = frozenset(_ARTICLE_URLS)
