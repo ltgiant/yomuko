@@ -42,6 +42,23 @@ function move(target: EventTarget, x = 1, y = 1, pointerType = 'mouse'): void {
   );
 }
 
+function touch(type: 'pointerdown' | 'pointerup', target: EventTarget, x: number, y: number): void {
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      clientX: x,
+      clientY: y,
+      pointerType: 'touch',
+      bubbles: true,
+      composed: true,
+    }),
+  );
+}
+
+function tap(target: EventTarget, x = 10, y = 10, { dx = 0, dy = 0 } = {}): void {
+  touch('pointerdown', target, x, y);
+  touch('pointerup', target, x + dx, y + dy);
+}
+
 function leaveWindow(relatedTarget: EventTarget | null = null): void {
   document.body.dispatchEvent(
     new PointerEvent('pointerout', { bubbles: true, relatedTarget, pointerType: 'mouse' }),
@@ -142,6 +159,84 @@ describe('startHoverTracking', () => {
     move(document.body, 1, 1, 'touch');
 
     expect(hit).not.toHaveBeenCalled();
+  });
+
+  it('opens the word under a tap', () => {
+    const hit = vi.fn(() => hitFor('本'));
+    const { changes, highlighter } = track({ hit });
+
+    tap(document.body, 10, 20);
+
+    expect(hit).toHaveBeenCalledWith(document, map, index, 10, 20);
+    expect(changes).toEqual(['本']);
+    expect(highlighter.shown).toHaveLength(1);
+  });
+
+  it('closes the word when a tap lands outside any word', () => {
+    const results = [hitFor('本'), null];
+    const { changes } = track({ hit: () => results.shift() ?? null });
+
+    tap(document.body);
+    tap(document.body);
+
+    expect(changes).toEqual(['本', null]);
+  });
+
+  it('treats a touch that moved as a scroll, not a tap', () => {
+    const hit = vi.fn(() => hitFor('本'));
+    track({ hit });
+
+    tap(document.body, 10, 10, { dy: 30 });
+
+    expect(hit).not.toHaveBeenCalled();
+  });
+
+  it('leaves a long press to text selection', () => {
+    let now = 0;
+    const hit = vi.fn(() => hitFor('本'));
+    track({ hit, now: () => now });
+
+    touch('pointerdown', document.body, 10, 10);
+    now = 800;
+    touch('pointerup', document.body, 10, 10);
+
+    expect(hit).not.toHaveBeenCalled();
+  });
+
+  it('ignores a pointer up without its touch down', () => {
+    const hit = vi.fn(() => hitFor('本'));
+    track({ hit });
+
+    touch('pointerup', document.body, 10, 10);
+
+    expect(hit).not.toHaveBeenCalled();
+  });
+
+  it('keeps the word when the popup or the toolbar is tapped', () => {
+    const results = [hitFor('本'), null];
+    const { changes } = track({ hit: () => results.shift() ?? null });
+    const popup = document.createElement('yomuko-popup');
+    popup.setAttribute(OVERLAY_ATTRIBUTE, POPUP_UI);
+    const toolbar = document.createElement('div');
+    toolbar.setAttribute(OVERLAY_ATTRIBUTE, 'toolbar');
+    document.body.append(popup, toolbar);
+
+    tap(document.body);
+    tap(popup);
+    tap(toolbar);
+
+    expect(changes).toEqual(['本']);
+  });
+
+  it('keeps the tapped word when the finger lifts off the page', () => {
+    const { changes } = track();
+
+    tap(document.body);
+    document.body.dispatchEvent(
+      new PointerEvent('pointerout', { bubbles: true, relatedTarget: null, pointerType: 'touch' }),
+    );
+
+    expect(changes).toEqual(['本']);
   });
 
   it('keeps the current word while the pointer is over the popup', () => {

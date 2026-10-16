@@ -6,6 +6,10 @@ import type { TokenIndex } from './tokens';
 /** 팝업 호스트의 OVERLAY_ATTRIBUTE 값. 이 위에서는 지금 단어를 유지한다 */
 export const POPUP_UI = 'popup';
 
+// 이보다 많이 움직이면 스크롤, 오래 누르면 텍스트 선택으로 보고 탭으로 치지 않는다
+const TAP_SLOP_PX = 10;
+const TAP_MAX_MS = 500;
+
 export interface HoverOptions {
   doc: Document;
   map: TextMap;
@@ -18,6 +22,7 @@ export interface HoverOptions {
   hit?: (doc: Document, map: TextMap, index: TokenIndex, x: number, y: number) => Hit | null;
   /** 포인터 이동을 프레임당 한 번으로 줄인다 */
   schedule?: (callback: () => void) => void;
+  now?: () => number;
 }
 
 /** 포인터 아래의 우리 UI: 팝업이면 'popup', 툴바 등이면 'other' */
@@ -31,8 +36,8 @@ function ourUiUnder(event: Event): 'popup' | 'other' | null {
 }
 
 /**
- * 마우스·펜이 가리키는 단어를 추적해 하이라이트한다 (task 3.4). 터치는 탭 UX(iOS 로드맵)에서
- * 따로 다룬다.
+ * 마우스·펜이 가리키는 단어를 추적해 하이라이트한다 (task 3.4). 터치는 탭한 단어를 고르고,
+ * 단어 바깥을 탭하면 지운다 (task L4).
  */
 export function startHoverTracking({
   doc,
@@ -43,11 +48,13 @@ export function startHoverTracking({
   highlighter: given,
   hit = hitTest,
   schedule = (callback) => requestAnimationFrame(callback),
+  now = () => performance.now(),
 }: HoverOptions): void {
   if (signal.aborted) return;
   const highlighter = given ?? createHighlighter(doc);
   let current: Hit | null = null;
   let pending: { x: number; y: number } | null = null;
+  let touchStart: { x: number; y: number; at: number } | null = null;
 
   const update = (next: Hit | null): void => {
     if (next?.token.i === current?.token.i) {
@@ -85,9 +92,33 @@ export function startHoverTracking({
     { passive: true, signal },
   );
   doc.addEventListener(
+    'pointerdown',
+    (event) => {
+      touchStart =
+        event.pointerType === 'touch' && ourUiUnder(event) === null
+          ? { x: event.clientX, y: event.clientY, at: now() }
+          : null;
+    },
+    { passive: true, signal },
+  );
+  doc.addEventListener(
+    'pointerup',
+    (event) => {
+      const start = touchStart;
+      touchStart = null;
+      if (event.pointerType !== 'touch' || start === null) return;
+      const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+      if (moved > TAP_SLOP_PX || now() - start.at > TAP_MAX_MS) return;
+      pending = null;
+      update(hit(doc, map, index, start.x, start.y));
+    },
+    { passive: true, signal },
+  );
+  doc.addEventListener(
     'pointerout',
     (event) => {
-      if (event.relatedTarget !== null) return;
+      // 손가락을 떼면 포인터가 페이지를 떠나지만, 탭한 단어는 다른 곳을 탭할 때까지 둔다
+      if (event.relatedTarget !== null || event.pointerType === 'touch') return;
       pending = null; // 이미 예약된 프레임이 창 밖에서 단어를 되살리지 않게
       update(null);
     },

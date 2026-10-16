@@ -16,6 +16,7 @@
     "test:coverage": "vitest run --coverage",
     "lint": "tsc --noEmit",
     "build:safari": "wxt build -b safari --mv3",
+    "build:safari-ios": "wxt build -b safari --mv3 && xcrun safari-web-extension-packager .output/safari-mv3 --project-location .output/safari-ios-xcode --app-name YomuKo --bundle-identifier dev.yomuko.YomuKo --swift --ios-only --no-open --no-prompt --force && xcodebuild -quiet -project .output/safari-ios-xcode/YomuKo/YomuKo.xcodeproj -scheme YomuKo -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath .output/safari-ios-build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build",
     "build:safari-app": "wxt build -b safari --mv3 && xcrun safari-web-extension-packager .output/safari-mv3 --project-location .output/safari-xcode --app-name YomuKo --bundle-identifier dev.yomuko.YomuKo --swift --macos-only --no-open --no-prompt --force && xcodebuild -quiet -project .output/safari-xcode/YomuKo/YomuKo.xcodeproj -scheme YomuKo -configuration Debug -derivedDataPath .output/safari-build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build && ditto .output/safari-build/Build/Products/Debug/YomuKo.app ~/Applications/YomuKo.app && (/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u .output/safari-build/Build/Products/Debug/YomuKo.app || true)"
   },
   "devDependencies": {
