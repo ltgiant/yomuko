@@ -1,4 +1,6 @@
 import type { Analysis, AnalyzeRequest } from '@yomuko/contracts';
+import { NativeOcrError, OCR_APP_FAILED } from '../image-text/native-ocr';
+import type { OcrResult } from '../snapshot/payload';
 import { type ApiClient, type ApiResult, type VocabSaveRequest, failure } from './client';
 import type { VocabQueue } from './vocab-queue';
 
@@ -8,6 +10,8 @@ export type ExtensionMessage =
   | { type: 'yomuko:getAnalysis'; analysisId: string }
   /** 서버 없이 확장 안의 사전으로 분석한다 (ADR-9) */
   | { type: 'yomuko:analyzeLocal'; text: string }
+  /** 페이지 이미지 속 글자를 기기 안 OCR로 읽는다 */
+  | { type: 'yomuko:ocrImage'; url: string }
   | { type: 'yomuko:saveVocab'; item: VocabSaveRequest };
 
 type Fields = Record<string, unknown>;
@@ -47,6 +51,8 @@ export function isExtensionMessage(value: unknown): value is ExtensionMessage {
       return typeof value.analysisId === 'string';
     case 'yomuko:analyzeLocal':
       return isText(value.text, MAX_LOCAL_TEXT);
+    case 'yomuko:ocrImage':
+      return isText(value.url, 4096) && /^https?:\/\//i.test(value.url);
     case 'yomuko:saveVocab':
       return isVocabItem(value.item);
     default:
@@ -61,6 +67,8 @@ export interface MessageDeps {
   hasHostPermission(): Promise<boolean>;
   /** 확장에 든 사전 팩으로 본문을 분석한다 */
   analyzeLocally(text: string): Promise<Analysis>;
+  /** 이미지 속 글자 (읽을 이미지가 아니면 null). pageUrl은 이미지를 요청한 페이지(프레임) 주소 */
+  ocrImage(url: string, pageUrl: string | null): Promise<OcrResult | null>;
 }
 
 const NO_PERMISSION = failure(
@@ -70,10 +78,19 @@ const NO_PERMISSION = failure(
   { retryable: true },
 );
 
+/** 메시지를 보낸 곳 (확장 런타임이 채운다. 페이지가 꾸밀 수 없다) */
+export interface MessageSender {
+  id?: string;
+  /** 보낸 프레임의 주소 */
+  url?: string;
+  tab?: { url?: string };
+}
+
 /** 서비스 워커의 메시지 처리. 언제나 ApiResult로 답한다 (예외를 content script로 넘기지 않는다) */
 export async function handleMessage(
   message: ExtensionMessage,
-  { client, queue, hasHostPermission, analyzeLocally }: MessageDeps,
+  { client, queue, hasHostPermission, analyzeLocally, ocrImage }: MessageDeps,
+  sender: MessageSender = {},
 ): Promise<ApiResult<unknown>> {
   // 권한 확인 자체가 실패하면(브라우저가 패턴을 받지 않는 등) 요청을 막지 않고 시도한다
   const permitted = (): Promise<boolean> =>
@@ -101,6 +118,15 @@ export async function handleMessage(
             retryable: true,
           });
         }
+      case 'yomuko:ocrImage':
+        try {
+          return { ok: true, data: await ocrImage(message.url, sender.url ?? sender.tab?.url ?? null) };
+        } catch (error) {
+          console.warn('[YomuKo] 이미지 글자를 읽지 못했습니다', error);
+          // 앱이 없거나 고장인 것과 이미지 하나를 못 받은 것을 나눈다 (앞의 것이면 콘텐츠 스크립트가 잠시 쉰다)
+          const code = error instanceof NativeOcrError ? OCR_APP_FAILED : 'ocr_failed';
+          return failure('unavailable', code, '이미지 글자를 읽지 못했습니다', { retryable: true });
+        }
       case 'yomuko:saveVocab':
         // 큐에 넣는 즉시 답한다. 전송은 큐가 뒤에서 한다
         return { ok: true, data: await queue.enqueue(message.item) };
@@ -118,9 +144,9 @@ type SendResponse = (response: ApiResult<unknown>) => void;
  * 돌려준 Promise를 응답으로 쓰지 않으므로 sendResponse로 답하고 true를 돌려 채널을 열어 둔다.
  */
 export function createMessageListener(deps: MessageDeps, extensionId: string) {
-  return (message: unknown, sender: { id?: string }, sendResponse: SendResponse): true | undefined => {
+  return (message: unknown, sender: MessageSender, sendResponse: SendResponse): true | undefined => {
     if (sender.id !== extensionId || !isExtensionMessage(message)) return undefined;
-    void handleMessage(message, deps).then(sendResponse);
+    void handleMessage(message, deps, sender).then(sendResponse);
     return true;
   };
 }

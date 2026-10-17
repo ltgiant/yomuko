@@ -6,6 +6,7 @@ import { WEB_ORIGIN } from '../config';
 import { analyzeLocally } from '../dictionary/local-analysis';
 import { createDictionary } from '../dictionary/lookup';
 import { createPackSource } from '../dictionary/pack-source';
+import { createNativeOcr } from '../image-text/native-ocr';
 import { hostPermissionPattern } from '../web-origin';
 
 const VOCAB_FLUSH_ALARM = 'yomuko:vocab-flush';
@@ -16,6 +17,11 @@ export default defineBackground(() => {
   const queue = createVocabQueue({ client });
   // 확장에 든 사전 팩(public/dict). 조각은 처음 찾을 때 읽고 최근 것만 메모리에 둔다
   const dictionary = createDictionary(createPackSource());
+  // 이미지 속 글자: 이미지를 받아 앱의 Vision OCR에 넘긴다 (Safari는 앱 ID를 무시한다)
+  const ocrImage = createNativeOcr({
+    fetch: (url, init) => fetch(url, init),
+    sendNative: (message) => browser.runtime.sendNativeMessage('dev.yomuko.YomuKo', message),
+  });
   const flush = (): void => {
     queue.flush().catch(() => {}); // 실패는 큐가 로그로 남긴다
   };
@@ -29,6 +35,7 @@ export default defineBackground(() => {
         hasHostPermission: () =>
           browser.permissions.contains({ origins: [hostPermissionPattern(WEB_ORIGIN)] }),
         analyzeLocally: (text) => analyzeLocally(text, dictionary),
+        ocrImage,
       },
       browser.runtime.id,
     ),

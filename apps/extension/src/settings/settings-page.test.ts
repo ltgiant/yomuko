@@ -12,6 +12,7 @@ describe('renderSettings', () => {
     await renderSettings(container, {
       furigana: store('hover' as const),
       dictionary: store(false),
+      imageText: store(false),
     });
 
     const checked = container.querySelector<HTMLInputElement>('input[name="furigana"]:checked');
@@ -22,14 +23,17 @@ describe('renderSettings', () => {
       '누를 때',
       '숨김',
       '단어를 누르면 뜻 보기',
+      '이미지 속 글자도 읽기 (배터리를 더 씁니다)',
     ]);
+    expect(container.querySelector<HTMLInputElement>('input[name="imageText"]')!.checked).toBe(false);
   });
 
   it('saves a change right away', async () => {
     const container = document.createElement('div');
     const furigana = store('always' as const);
     const dictionary = store(true);
-    await renderSettings(container, { furigana, dictionary });
+    const imageText = store(true);
+    await renderSettings(container, { furigana, dictionary, imageText });
 
     const never = container.querySelector<HTMLInputElement>('input[value="never"]')!;
     never.checked = true;
@@ -40,5 +44,18 @@ describe('renderSettings', () => {
 
     expect(furigana.save).toHaveBeenCalledWith('never');
     expect(dictionary.save).toHaveBeenCalledWith(false);
+
+    const images = container.querySelector<HTMLInputElement>('input[name="imageText"]')!;
+    images.checked = false;
+    images.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(imageText.save).toHaveBeenCalledWith(false);
+  });
+
+  it('leaves out image text where no app can read images', async () => {
+    const container = document.createElement('div');
+
+    await renderSettings(container, { furigana: store('always' as const), dictionary: store(true) });
+
+    expect(container.querySelector('input[name="imageText"]')).toBeNull();
   });
 });

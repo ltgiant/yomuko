@@ -118,6 +118,7 @@ function setup(overrides: Partial<Parameters<typeof startPageLookup>[0]> = {}) {
     hit,
     anchorOf: () => DOMRect.fromRect({ x: 0, y: 0, width: 10, height: 10 }),
     hoverDelayMs: 0,
+    trusted: () => true, // 테스트의 이벤트는 isTrusted가 false다
     ...overrides,
   });
   return {
@@ -290,6 +291,19 @@ describe('startPageLookup', () => {
     vi.useRealTimers();
   });
 
+  it('ignores pointer events made up by the page', async () => {
+    vi.useFakeTimers();
+    const { popup, analyze } = setup({ trusted: (event) => event.isTrusted });
+
+    touch('pointermove' as never, document.querySelector('#a')!, 10, 10, 'mouse');
+    tap(document.querySelector('#a')!);
+    await vi.advanceTimersByTimeAsync(10);
+
+    expect(analyze).not.toHaveBeenCalled();
+    expect(popup.shown).toEqual([]);
+    vi.useRealTimers();
+  });
+
   it('closes on Escape and cleans up when aborted', async () => {
     const { popup, highlighter } = setup();
     tap(document.querySelector('#a')!);
@@ -301,6 +315,98 @@ describe('startPageLookup', () => {
     expect(popup.hidden).toBe(1);
     expect(popup.destroyed).toBe(true);
     expect(highlighter.destroyed).toBe(true);
+  });
+});
+
+describe('startPageLookup with image text', () => {
+  function imageHit(surface = '新聞') {
+    const token = { ...analysisOf(surface).tokens[0]!, surface };
+    return {
+      token,
+      analysis: analysisOf(surface),
+      rects: () => [DOMRect.fromRect({ x: 5, y: 5, width: 40, height: 20 })],
+    };
+  }
+
+  function fakeBoxes() {
+    const boxes = {
+      shown: [] as (readonly DOMRectReadOnly[] | null)[],
+      destroyed: false,
+      show: (rects: readonly DOMRectReadOnly[] | null) => void boxes.shown.push(rects),
+      destroy: () => void (boxes.destroyed = true),
+    };
+    return boxes;
+  }
+
+  it('shows the word under the pointer in an image before looking at page text', async () => {
+    const boxes = fakeBoxes();
+    const hitAt = vi.fn(async () => imageHit());
+    const { popup, analyze, highlighter } = setup({
+      images: { hitAt, japaneseAt: () => true },
+      boxes,
+    });
+
+    tap(document.querySelector('#a')!, 30, 40);
+    await settle();
+
+    expect(hitAt).toHaveBeenCalledWith(30, 40, { wait: true });
+    expect(popup.shown.map((model) => model.surface)).toEqual(['新聞']);
+    expect(boxes.shown.at(-1)).toEqual([DOMRect.fromRect({ x: 5, y: 5, width: 40, height: 20 })]);
+    expect(highlighter.shown.at(-1) ?? null).toBeNull();
+    expect(analyze).not.toHaveBeenCalled();
+  });
+
+  it('falls back to page text when there is no image word under the pointer', async () => {
+    const boxes = fakeBoxes();
+    const { popup } = setup({ images: { hitAt: async () => null, japaneseAt: () => false }, boxes });
+
+    tap(document.querySelector('#a')!);
+    await settle();
+
+    expect(popup.shown.map((model) => model.surface)).toEqual(['日本']);
+    expect(boxes.shown.at(-1) ?? null).toBeNull();
+  });
+
+  it('holds back a link only when a read image has Japanese under the finger', async () => {
+    document.body.innerHTML = '<p><a href="#x"><img alt=""></a></p>';
+    const link = document.querySelector('a')!;
+    const japaneseAt = vi.fn(() => true);
+    setup({ images: { hitAt: async () => imageHit(), japaneseAt }, boxes: fakeBoxes() });
+
+    tap(link);
+    const first = click(link);
+    await settle();
+
+    expect(first.defaultPrevented).toBe(true);
+    japaneseAt.mockReturnValue(false);
+    tap(link, 200, 200);
+    expect(click(link).defaultPrevented).toBe(false);
+  });
+
+  it('moves the image highlight with the page and clears it when aborted', async () => {
+    const boxes = fakeBoxes();
+    setup({ images: { hitAt: async () => imageHit(), japaneseAt: () => true }, boxes });
+    tap(document.querySelector('#a')!);
+    await settle();
+
+    document.dispatchEvent(new Event('scroll'));
+    controller.abort();
+
+    expect(boxes.shown).toHaveLength(2);
+    expect(boxes.destroyed).toBe(true);
+  });
+
+  it('closes the card when the image leaves the page', async () => {
+    let connected = true;
+    const hit = { ...imageHit(), rects: () => (connected ? imageHit().rects() : []) };
+    const { popup } = setup({ images: { hitAt: async () => hit, japaneseAt: () => true }, boxes: fakeBoxes() });
+    tap(document.querySelector('#a')!);
+    await settle();
+
+    connected = false;
+    document.dispatchEvent(new Event('scroll'));
+
+    expect(popup.hidden).toBe(1);
   });
 });
 

@@ -49,4 +49,5 @@ apps/extension/public/.dict.*
 
 # iOS 앱 빌드 산출물·Xcode 사용자 상태
 apps/ios/build/
+apps/macos/build/
 xcuserdata/

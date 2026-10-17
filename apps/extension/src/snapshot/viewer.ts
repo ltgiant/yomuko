@@ -4,7 +4,9 @@ import { createHighlighter } from '../hit-test/highlight';
 import { startHoverTracking } from '../hit-test/hover';
 import { startDictionaryPopup } from '../popup/controller';
 import { buildTextMap } from '../text/text-map';
-import { type OcrLine, type SnapshotPayload, dropFurigana, fitLines, renderSnapshot } from './text-layer';
+import { type SnapshotPayload, dropFurigana, fitLines, renderSnapshot } from './text-layer';
+
+export { isSnapshotPayload } from './payload';
 
 export interface SnapshotViewerOptions {
   doc: Document;
@@ -21,39 +23,6 @@ export interface SnapshotViewer {
   show(payload: SnapshotPayload): Promise<void>;
   /** 글자 인식 등 앱 쪽에서 실패했을 때 */
   fail(message: string): void;
-}
-
-const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
-
-function isBox(value: unknown): boolean {
-  const box = value as Partial<OcrLine> | null;
-  return isNumber(box?.x) && isNumber(box.y) && isNumber(box.width) && isNumber(box.height);
-}
-
-function isOcrLine(value: unknown): value is OcrLine {
-  const line = value as Partial<OcrLine> | null;
-  return (
-    typeof line?.text === 'string' &&
-    isBox(line) &&
-    (line.chars === undefined ||
-      (Array.isArray(line.chars) &&
-        line.chars.every((char) => typeof char?.t === 'string' && isBox(char))))
-  );
-}
-
-/** 앱이 보낸 값이 스냅샷인지. 이미지는 앱이 제공하는 주소(yomuko:)나 data URL만 받는다 */
-export function isSnapshotPayload(value: unknown): value is SnapshotPayload {
-  const payload = value as Partial<SnapshotPayload> | null;
-  return (
-    typeof payload?.imageUrl === 'string' &&
-    /^(yomuko:|data:image\/)/.test(payload.imageUrl) &&
-    isNumber(payload.width) &&
-    payload.width > 0 &&
-    isNumber(payload.height) &&
-    payload.height > 0 &&
-    Array.isArray(payload.lines) &&
-    payload.lines.every(isOcrLine)
-  );
 }
 
 /**

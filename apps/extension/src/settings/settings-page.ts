@@ -3,6 +3,8 @@ import { FURIGANA_MODES, type FuriganaMode } from '../furigana/mode';
 export interface SettingsStores {
   furigana: { load(): Promise<FuriganaMode>; save(mode: FuriganaMode): Promise<void> };
   dictionary: { load(): Promise<boolean>; save(enabled: boolean): Promise<void> };
+  /** 이미지 속 글자 읽기. 읽을 앱이 있는 Safari에서만 (없으면 항목을 그리지 않는다) */
+  imageText?: { load(): Promise<boolean>; save(enabled: boolean): Promise<void> };
 }
 
 const FURIGANA_LABELS: Record<FuriganaMode, string> = {
@@ -34,9 +36,10 @@ function option(doc: Document, input: HTMLInputElement, text: string): HTMLLabel
  */
 export async function renderSettings(container: HTMLElement, stores: SettingsStores): Promise<void> {
   const doc = container.ownerDocument;
-  const [mode, enabled] = await Promise.all([
+  const [mode, enabled, imageText] = await Promise.all([
     stores.furigana.load().catch(() => 'always' as const),
     stores.dictionary.load().catch(() => true),
+    stores.imageText?.load().catch(() => true) ?? false,
   ]);
 
   const furigana = element(doc, 'fieldset');
@@ -61,6 +64,16 @@ export async function renderSettings(container: HTMLElement, stores: SettingsSto
   toggle.checked = enabled;
   toggle.addEventListener('change', () => void stores.dictionary.save(toggle.checked));
   dictionary.append(option(doc, toggle, '단어를 누르면 뜻 보기'));
+
+  const imageStore = stores.imageText;
+  if (imageStore) {
+    const images = element(doc, 'input');
+    images.type = 'checkbox';
+    images.name = 'imageText';
+    images.checked = imageText;
+    images.addEventListener('change', () => void imageStore.save(images.checked));
+    dictionary.append(option(doc, images, '이미지 속 글자도 읽기 (배터리를 더 씁니다)'));
+  }
 
   container.append(furigana, dictionary);
 }

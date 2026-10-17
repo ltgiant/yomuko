@@ -1,7 +1,13 @@
-import type { Analysis } from '@yomuko/contracts';
-import { type Highlighter, createHighlighter } from '../hit-test/highlight';
+import type { Analysis, Token } from '@yomuko/contracts';
+import {
+  type BoxHighlighter,
+  type Highlighter,
+  createBoxHighlighter,
+  createHighlighter,
+} from '../hit-test/highlight';
 import { type CaretPosition, type Hit, caretFromPoint, hitTest } from '../hit-test/hit';
 import { POPUP_UI } from '../hit-test/hover';
+import type { ImageLookup } from '../image-text/image-lookup';
 import { indexTokens, type TokenIndex } from '../hit-test/tokens';
 import { buildPopupModel } from '../popup/model';
 import { type Popup, createPopup } from '../popup/popup';
@@ -43,13 +49,19 @@ export interface PageLookupOptions {
   analyze(text: string): Promise<Analysis | null>;
   /** 사전 모드가 켜져 있는지 (설정 화면) */
   isEnabled(): boolean;
+  /** 이미지 속 글자 읽기 (켜져 있으면 이미지 위에서는 이쪽을 먼저 본다) */
+  images?: ImageLookup;
   popup?: Popup;
   highlighter?: Highlighter;
+  /** 이미지 속 단어의 하이라이트 (DOM 범위가 없어 박스로 그린다) */
+  boxes?: BoxHighlighter;
   caret?: (doc: Document, x: number, y: number) => CaretPosition | null;
   hit?: (doc: Document, map: TextMap, index: TokenIndex, x: number, y: number) => Hit | null;
   anchorOf?: (ranges: readonly Range[]) => DOMRectReadOnly;
   hoverDelayMs?: number;
   now?: () => number;
+  /** 사용자가 실제로 한 입력인지. 페이지가 만든 가짜 포인터 이벤트로 이미지 글자를 캐내지 못하게 한다 */
+  trusted?: (event: Event) => boolean;
 }
 
 /** 텍스트 노드가 속한 문단 요소. 우리 UI 안이면 null */
@@ -117,8 +129,18 @@ interface BlockEntry {
   ranges: { start: number; end: number }[];
 }
 
+/** 팝업에 보이는 단어. 페이지 글자면 DOM 범위, 이미지 글자면 사각형만 있다 */
+interface Shown {
+  readonly token: Token;
+  readonly ranges: readonly Range[] | null;
+  rects(): readonly DOMRectReadOnly[];
+}
+
 function unionRect(ranges: readonly Range[]): DOMRectReadOnly {
-  const rects = ranges.map((range) => range.getBoundingClientRect());
+  return unionOf(ranges.map((range) => range.getBoundingClientRect()));
+}
+
+function unionOf(rects: readonly DOMRectReadOnly[]): DOMRectReadOnly {
   if (rects.length === 0) return new DOMRect();
   const left = Math.min(...rects.map((r) => r.left));
   const top = Math.min(...rects.map((r) => r.top));
@@ -155,20 +177,24 @@ export function startPageLookup({
   signal,
   analyze,
   isEnabled,
+  images,
   popup: givenPopup,
   highlighter: givenHighlighter,
+  boxes: givenBoxes,
   caret = caretFromPoint,
   hit = hitTest,
   anchorOf = unionRect,
   hoverDelayMs = HOVER_DELAY_MS,
   now = () => performance.now(),
+  trusted = (event) => event.isTrusted,
 }: PageLookupOptions): void {
   if (signal.aborted) return;
   let popup: Popup | null = givenPopup ?? null;
   let highlighter: Highlighter | null = givenHighlighter ?? null;
+  let boxes: BoxHighlighter | null = givenBoxes ?? null;
   const blocks = new WeakMap<Element, BlockEntry>();
   let request = 0;
-  let shown: Hit | null = null;
+  let shown: Shown | null = null;
   let hoverTimer: ReturnType<typeof setTimeout> | undefined;
   let touchStart: { x: number; y: number; at: number } | null = null;
   // 첫 탭에서 뜻을 보여 준 링크 (다시 탭하면 이동)
@@ -179,7 +205,29 @@ export function startPageLookup({
     if (shown === null && popup === null) return;
     shown = null;
     highlighter?.show(null);
+    boxes?.show(null);
     popup?.hide();
+  };
+
+  const anchorFor = (current: Shown): DOMRectReadOnly =>
+    current.ranges ? anchorOf(current.ranges) : unionOf(current.rects());
+
+  const show = (next: Shown, analysis: Analysis): void => {
+    if (shown?.token === next.token && popup?.isOpen()) return;
+    const anchor = anchorFor(next);
+    if (anchor.width === 0 && anchor.height === 0) return close();
+    popup ??= createPopup(doc, { creditsUrl: null });
+    if (next.ranges) {
+      boxes?.show(null);
+      highlighter ??= createHighlighter(doc);
+      highlighter.show(next.ranges);
+    } else {
+      highlighter?.show(null);
+      boxes ??= createBoxHighlighter(doc);
+      boxes.show(next.rects());
+    }
+    shown = next;
+    popup.show(buildPopupModel(next.token, analysis), anchor);
   };
 
   const entryFor = (block: Element): BlockEntry => {
@@ -213,6 +261,12 @@ export function startPageLookup({
   const lookupAt = async (x: number, y: number): Promise<void> => {
     const mine = (request += 1);
     if (!isEnabled()) return close();
+    // 이미지 위면 이미지 속 글자부터 (아직 읽지 않았으면 그때 읽는다)
+    const fromImage = images ? await images.hitAt(x, y, { wait: true }) : null;
+    if (mine !== request || signal.aborted) return;
+    if (fromImage) {
+      return show({ token: fromImage.token, ranges: null, rects: fromImage.rects }, fromImage.analysis);
+    }
     const position = caret(doc, x, y);
     const block = position && blockFor(position.node);
     if (!position || !block) return close();
@@ -222,14 +276,15 @@ export function startPageLookup({
     if (mine !== request || signal.aborted) return;
     const found = result && hit(doc, entry.map, result.index, x, y);
     if (!result || !found) return close();
-    if (shown?.token === found.token && popup?.isOpen()) return;
-    const anchor = anchorOf(found.ranges);
-    if (anchor.width === 0 && anchor.height === 0) return close();
-    highlighter ??= createHighlighter(doc);
-    popup ??= createPopup(doc, { creditsUrl: null });
-    shown = found;
-    highlighter.show(found.ranges);
-    popup.show(buildPopupModel(found.token, result.analysis), anchor);
+    const ranges = found.ranges;
+    show(
+      {
+        token: found.token,
+        ranges,
+        rects: () => ranges.flatMap((range) => [...range.getClientRects()]),
+      },
+      result.analysis,
+    );
   };
 
   doc.addEventListener(
@@ -239,7 +294,7 @@ export function startPageLookup({
       // 남아 있으면 다음 탭의 링크 이동을 막는다)
       blockClickOn = null;
       touchStart =
-        event.pointerType === 'touch' && event.isPrimary && ourUi(event) === null
+        trusted(event) && event.pointerType === 'touch' && event.isPrimary && ourUi(event) === null
           ? { x: event.clientX, y: event.clientY, at: now() }
           : null;
     },
@@ -253,7 +308,7 @@ export function startPageLookup({
       touchStart = null;
       if (event.pointerType !== 'touch' || !event.isPrimary || start === null) return;
       const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-      if (moved > TAP_SLOP_PX || now() - start.at > TAP_MAX_MS) return;
+      if (moved > TAP_SLOP_PX || now() - start.at > TAP_MAX_MS || !trusted(event)) return;
       // 버튼·입력란은 페이지 동작에 맡긴다
       if (closestOnPath(event, CONTROLS)) {
         request += 1;
@@ -262,7 +317,10 @@ export function startPageLookup({
       const link = closestOnPath(event, LINKS);
       if (link) {
         const again = previewedLink?.element === link && now() - previewedLink.at < SECOND_TAP_MS;
-        if (again || !isEnabled() || !japaneseAt(caret(doc, event.clientX, event.clientY))) {
+        const { clientX: x, clientY: y } = event;
+        // 이미지는 이미 읽은 것만 안다. iOS는 미리 읽지 않으므로 링크 안 이미지는 첫 탭에 이동한다
+        const japanese = japaneseAt(caret(doc, x, y)) || (images?.japaneseAt(x, y) ?? false);
+        if (again || !isEnabled() || !japanese) {
           previewedLink = null;
           return; // 링크로 이동한다
         }
@@ -286,7 +344,7 @@ export function startPageLookup({
   doc.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || !trusted(event)) return;
       clearTimeout(hoverTimer);
       if (ourUi(event) === 'popup') return; // 카드로 옮겨 가는 중
       const { clientX: x, clientY: y } = event;
@@ -305,12 +363,14 @@ export function startPageLookup({
     'scroll',
     () => {
       if (shown === null || popup === null) return;
-      const anchor = anchorOf(shown.ranges);
+      const anchor = anchorFor(shown);
       const view = doc.defaultView;
-      if (view && (anchor.bottom < 0 || anchor.top > view.innerHeight)) close();
+      const gone = anchor.width === 0 && anchor.height === 0; // 이미지가 페이지에서 빠졌다
+      if (gone || (view && (anchor.bottom < 0 || anchor.top > view.innerHeight))) close();
       else {
         popup.move(anchor);
-        if (highlighter?.kind !== 'custom-highlight') highlighter?.show(shown.ranges);
+        if (shown.ranges === null) boxes?.show(shown.rects());
+        else if (highlighter?.kind !== 'custom-highlight') highlighter?.show(shown.ranges);
       }
     },
     { capture: true, passive: true, signal },
@@ -322,6 +382,7 @@ export function startPageLookup({
       request += 1;
       popup?.destroy();
       highlighter?.destroy();
+      boxes?.destroy();
     },
     { once: true },
   );

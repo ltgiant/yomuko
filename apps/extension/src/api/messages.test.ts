@@ -2,6 +2,7 @@ import type { AnalyzeRequest } from '@yomuko/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { fixtureAnalysis } from '../hit-test/test-helpers';
 import type { ApiClient, VocabSaveRequest } from './client';
+import { NativeOcrError } from '../image-text/native-ocr';
 import { createMessageListener, handleMessage, isExtensionMessage } from './messages';
 import type { VocabQueue } from './vocab-queue';
 
@@ -32,7 +33,8 @@ function deps(hasHostPermission = async () => true) {
     flush: vi.fn(),
   };
   const analyzeLocally = vi.fn(async () => fixtureAnalysis);
-  return { client, queue, hasHostPermission, analyzeLocally };
+  const ocrImage = vi.fn(async () => ({ width: 1, height: 1, lines: [] }));
+  return { client, queue, hasHostPermission, analyzeLocally, ocrImage };
 }
 
 describe('isExtensionMessage', () => {
@@ -52,6 +54,11 @@ describe('isExtensionMessage', () => {
     [{ type: 'yomuko:analyzeLocal', text: '本文' }, true],
     [{ type: 'yomuko:analyzeLocal', text: 'あ'.repeat(20_001) }, false],
     [{ type: 'yomuko:analyzeLocal' }, false],
+    [{ type: 'yomuko:ocrImage', url: 'https://example.com/a.png' }, true],
+    [{ type: 'yomuko:ocrImage', url: 'file:///etc/passwd' }, false],
+    [{ type: 'yomuko:ocrImage', url: 'data:image/png;base64,AAAA' }, false],
+    [{ type: 'yomuko:ocrImage', url: 'javascript:alert(1)' }, false],
+    [{ type: 'yomuko:ocrImage', url: 'https://' + 'a'.repeat(5000) }, false],
     [{ type: 'yomuko:token', token: 't' }, false],
     [{ type: 'other' }, false],
     [null, false],
@@ -114,6 +121,33 @@ describe('handleMessage', () => {
     });
     expect(d.analyzeLocally).toHaveBeenCalledWith('本文');
     expect(d.client.analyze).not.toHaveBeenCalled();
+  });
+
+  it('reads image text on the device and reports native failures', async () => {
+    const d = deps(async () => false);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const sender = { id: EXTENSION_ID, url: 'https://example.com/frame', tab: { url: 'https://example.com/' } };
+    expect(await handleMessage({ type: 'yomuko:ocrImage', url: 'https://example.com/a.png' }, d, sender)).toEqual({
+      ok: true,
+      data: { width: 1, height: 1, lines: [] },
+    });
+    // 이미지를 요청한 프레임 주소로 쿠키·사설망 정책을 정한다
+    expect(d.ocrImage).toHaveBeenLastCalledWith('https://example.com/a.png', 'https://example.com/frame');
+    await handleMessage({ type: 'yomuko:ocrImage', url: 'https://example.com/a.png' }, d, { tab: sender.tab });
+    expect(d.ocrImage).toHaveBeenLastCalledWith('https://example.com/a.png', 'https://example.com/');
+    await handleMessage({ type: 'yomuko:ocrImage', url: 'https://example.com/a.png' }, d);
+    expect(d.ocrImage).toHaveBeenLastCalledWith('https://example.com/a.png', null);
+    d.ocrImage.mockRejectedValueOnce(new Error('download'));
+    expect(await handleMessage({ type: 'yomuko:ocrImage', url: 'https://example.com/a.png' }, d)).toMatchObject({
+      ok: false,
+      error: { kind: 'unavailable', code: 'ocr_failed', retryable: true },
+    });
+    d.ocrImage.mockRejectedValueOnce(new NativeOcrError('no native host'));
+    expect(await handleMessage({ type: 'yomuko:ocrImage', url: 'https://example.com/a.png' }, d)).toMatchObject({
+      ok: false,
+      error: { code: 'ocr_app_failed' },
+    });
   });
 
   it('reports a dictionary pack that cannot be read', async () => {

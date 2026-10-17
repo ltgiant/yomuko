@@ -116,7 +116,18 @@ function customHighlighter(
  * 범위의 줄별 사각형에 반투명 박스를 겹친다. 박스는 컨테이너 기준 좌표로 두고 그릴 때마다
  * 컨테이너 위치를 재서 보정한다(스크롤, body의 margin·position에 상관없이 맞는다).
  */
-function overlayHighlighter(doc: Document, measure: Measure, color: string): Highlighter {
+export interface BoxHighlighter {
+  /** 화면 좌표 사각형들을 칠한다. null이면 지운다 */
+  show(rects: readonly DOMRectReadOnly[] | null): void;
+  destroy(): void;
+}
+
+/**
+ * 화면 좌표 사각형에 반투명 박스를 겹친다(이미지 속 글자처럼 DOM 범위가 없는 곳). 박스는 컨테이너
+ * 기준 좌표로 두고 그릴 때마다 컨테이너 위치를 재서 보정한다(스크롤, body의 margin·position에
+ * 상관없이 맞는다).
+ */
+export function createBoxHighlighter(doc: Document, color: string = COLOR): BoxHighlighter {
   const container = doc.createElement('yomuko-highlight');
   container.setAttribute(OVERLAY_ATTRIBUTE, '');
   container.style.cssText =
@@ -124,12 +135,11 @@ function overlayHighlighter(doc: Document, measure: Measure, color: string): Hig
     'z-index:2147483645';
   doc.documentElement.append(container);
   return {
-    kind: 'overlay',
-    show(ranges) {
+    show(rects) {
       container.replaceChildren();
-      if (ranges === null) return;
+      if (rects === null) return;
       const origin = container.getBoundingClientRect();
-      for (const rect of ranges.flatMap((range) => measure(range))) {
+      for (const rect of rects) {
         // 페이지의 div 규칙이 닿지 않도록 이름 없는 요소를 쓴다
         const box = doc.createElement('yomuko-box');
         box.style.cssText = `all:initial;position:absolute;background:${color};border-radius:2px`;
@@ -142,6 +152,20 @@ function overlayHighlighter(doc: Document, measure: Measure, color: string): Hig
     },
     destroy() {
       container.remove();
+    },
+  };
+}
+
+/** 범위의 줄별 사각형에 박스를 겹친다 (CSS Custom Highlight를 쓸 수 없을 때) */
+function overlayHighlighter(doc: Document, measure: Measure, color: string): Highlighter {
+  const boxes = createBoxHighlighter(doc, color);
+  return {
+    kind: 'overlay',
+    show(ranges) {
+      boxes.show(ranges === null ? null : ranges.flatMap((range) => measure(range)));
+    },
+    destroy() {
+      boxes.destroy();
     },
   };
 }

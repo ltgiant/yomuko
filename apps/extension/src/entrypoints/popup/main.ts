@@ -1,5 +1,6 @@
 import './style.css';
 import { loadFuriganaMode, saveFuriganaMode } from '../../furigana/settings';
+import { loadImageTextEnabled, saveImageTextEnabled } from '../../image-text/settings';
 import { loadDictionaryEnabled, saveDictionaryEnabled } from '../../popup/settings';
 import { renderSettings } from '../../settings/settings-page';
 
@@ -53,6 +54,8 @@ app.append(
 void renderSettings(settings, {
   furigana: { load: loadFuriganaMode, save: saveFuriganaMode },
   dictionary: { load: loadDictionaryEnabled, save: saveDictionaryEnabled },
+  // 이미지 속 글자는 앱의 Vision OCR이 있는 Safari에서만 읽는다
+  imageText: import.meta.env.SAFARI ? { load: loadImageTextEnabled, save: saveImageTextEnabled } : undefined,
 });
 
 // 사전 판을 함께 보여준다 (사전 팩이 없거나 서버 분석 빌드면 생략)

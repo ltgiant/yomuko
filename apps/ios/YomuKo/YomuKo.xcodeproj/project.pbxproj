@@ -7,17 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F17BD46FA73AA1C1D8153728 /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */; };
+		2E3919BD5A6EE5589B591DAE /* ImageOCR.swift in Sources */ = {isa = PBXBuildFile; fileRef = 188E4A7E76BC6C80C308DAB7 /* ImageOCR.swift */; };
+		4B8EE8455A493679AD36EEA6 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0553EF772D29BD8617E07D57 /* HomeView.swift */; };
+		67BDC86CDD6D485BCB1562A9 /* SnapshotWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */; };
+		828D91EDE2277C5B6032FD3B /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */; };
+		9956EA5F53DF87E11C03B811 /* OpenSnapshotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F3D721B9388ACC5C154477D /* OpenSnapshotIntent.swift */; };
+		D6717EC38AD49DA15CDFEA2B /* SnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */; };
 		E95E39BC30820F76009B6EEA /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95E39BB30820F76009B6EEA /* AppDelegate.swift */; };
 		E95E39C030820F76009B6EEA /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = E95E39BE30820F76009B6EEA /* Main.html */; };
 		E95E39C230820F76009B6EEA /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = E95E39C130820F76009B6EEA /* Icon.png */; };
 		E95E39C430820F76009B6EEA /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = E95E39C330820F76009B6EEA /* Style.css */; };
 		E95E39C630820F76009B6EEA /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95E39C530820F76009B6EEA /* SceneDelegate.swift */; };
 		E95E39C830820F76009B6EEA /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95E39C730820F76009B6EEA /* ViewController.swift */; };
-		4B8EE8455A493679AD36EEA6 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0553EF772D29BD8617E07D57 /* HomeView.swift */; };
-		9956EA5F53DF87E11C03B811 /* OpenSnapshotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F3D721B9388ACC5C154477D /* OpenSnapshotIntent.swift */; };
-		67BDC86CDD6D485BCB1562A9 /* SnapshotWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */; };
-		828D91EDE2277C5B6032FD3B /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */; };
-		D6717EC38AD49DA15CDFEA2B /* SnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */; };
 		E95E39CB30820F76009B6EEA /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E95E39C930820F76009B6EEA /* LaunchScreen.storyboard */; };
 		E95E39CE30820F76009B6EEA /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E95E39CC30820F76009B6EEA /* Main.storyboard */; };
 		E95E39D630820F77009B6EEA /* YomuKo Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E95E39D530820F77009B6EEA /* YomuKo Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -59,6 +61,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		188E4A7E76BC6C80C308DAB7 /* ImageOCR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImageOCR.swift; path = ../../apple/Shared/ImageOCR.swift; sourceTree = SOURCE_ROOT; };
+		0553EF772D29BD8617E07D57 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TextRecognizer.swift; path = ../../apple/Shared/TextRecognizer.swift; sourceTree = SOURCE_ROOT; };
+		5F3D721B9388ACC5C154477D /* OpenSnapshotIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSnapshotIntent.swift; sourceTree = "<group>"; };
+		AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotStore.swift; sourceTree = "<group>"; };
+		B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotWebView.swift; sourceTree = "<group>"; };
 		E95E39B830820F76009B6EEA /* YomuKo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YomuKo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E95E39BB30820F76009B6EEA /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		E95E39BF30820F76009B6EEA /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
@@ -66,17 +74,12 @@
 		E95E39C330820F76009B6EEA /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
 		E95E39C530820F76009B6EEA /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		E95E39C730820F76009B6EEA /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
-		0553EF772D29BD8617E07D57 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		5F3D721B9388ACC5C154477D /* OpenSnapshotIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSnapshotIntent.swift; sourceTree = "<group>"; };
-		B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotWebView.swift; sourceTree = "<group>"; };
-		0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
-		AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotStore.swift; sourceTree = "<group>"; };
 		E95E39CA30820F76009B6EEA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		E95E39CD30820F76009B6EEA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		E95E39CF30820F77009B6EEA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E95E39D030820F77009B6EEA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E95E39D530820F77009B6EEA /* YomuKo Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "YomuKo Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
-		E95E39DA30820F77009B6EEA /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		E95E39DA30820F77009B6EEA /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SafariWebExtensionHandler.swift; path = ../../apple/Shared/SafariWebExtensionHandler.swift; sourceTree = SOURCE_ROOT; };
 		E95E39DC30820F77009B6EEA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E95E39E830820F78009B6EEA /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = "../../../extension/.output/safari-mv3/background.js"; sourceTree = "<group>"; };
 		E95E39E930820F78009B6EEA /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = "../../../extension/.output/safari-mv3/popup.html"; sourceTree = "<group>"; };
@@ -158,6 +161,7 @@
 		E95E39D930820F77009B6EEA /* YomuKo Extension */ = {
 			isa = PBXGroup;
 			children = (
+				188E4A7E76BC6C80C308DAB7 /* ImageOCR.swift */,
 				E95E39E730820F78009B6EEA /* Resources */,
 				E95E39DA30820F77009B6EEA /* SafariWebExtensionHandler.swift */,
 				E95E39DC30820F77009B6EEA /* Info.plist */,
@@ -316,6 +320,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				E95E39DB30820F77009B6EEA /* SafariWebExtensionHandler.swift in Sources */,
+				2E3919BD5A6EE5589B591DAE /* ImageOCR.swift in Sources */,
+				F17BD46FA73AA1C1D8153728 /* TextRecognizer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
