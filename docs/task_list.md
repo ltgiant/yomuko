@@ -82,7 +82,7 @@
 - [x] **3.6 번역 토글 (F3)**: 문단 뒤 블록 삽입·제거, 문장 하이라이트 연동.
   - 완료: `translation/{blocks,controller}.ts`. `t` 키와 툴바 '번역' 버튼(페이지 단위, 저장하지 않음). 문장 시작 위치가 든 블록(문단·제목)마다 접힌 번역 블록(`yomuko-translation`, 닫힌 Shadow DOM, `data-yomuko`라 텍스트 맵에서 빠짐)을 그 뒤에 넣고 원문 노드는 건드리지 않는다. 번역 문장에 포인터를 올리면 원문 문장을 단어 하이라이트와 다른 이름(`yomuko-sentence`)으로 칠한다. 생성 중이면 버튼에 `aria-busy`, 도착하면 자동 삽입(펼침 상태 유지, 같은 내용이면 다시 그리지 않음). 실패면 제목 뒤에 '번역을 불러오지 못함 · 재시도', 비로그인이면 로그인 안내. content script 연결과 재시도 요청은 3.7.
   - 리뷰 반영: 블록에 배경·글자색 짝(다크 모드에서 안 보이던 문제), 안내는 화면에 보이는 첫 문단 뒤에 띄우고 툴바 live region(`announce`)으로도 알림, CSS 스피너(움직임 줄이기 존중)와 상태가 바뀔 때만 갱신, 버튼 라벨 고정('문단 N 번역')과 `aria-expanded`, 호스트 인라인 `display:block !important`·`visibility: inherit`, 페이지가 블록을 지우면 다시 그림, 그룹은 기사 루트 안으로 제한하고 같은 블록끼리 합침, 재시도 연타 방지, 빈 번역 무시, 위쪽에 삽입될 때 읽던 위치 보정. 원문 `innerHTML`과 분석 본문(캐시 키)이 그대로인지 테스트.
-- [x] **3.7 service worker**: API 클라이언트, gloss 폴링(2초, 최대 60초), 단어 저장 오프라인 큐.
+- [x] **3.7 service worker**: API 클라이언트, gloss 폴링(2초, 최대 60초), 단어 저장 오프라인 큐. *(아래는 서버 분석 빌드 `WXT_ANALYSIS_SOURCE=server`에만 해당한다. 기본 로컬 빌드는 L8 참고)*
   - 완료: 서비스 워커가 웹 앱 API를 호출한다(`api/client.ts`: 공통 봉투, 오류 분류·`Retry-After`·15초 타임아웃, 쿠키 없이 확장 토큰만, 분석 ID 형식 검사). content script와는 `yomuko:analyze`·`getAnalysis`·`saveVocab` 메시지로만 주고받고(`api/messages.ts`, 우리 확장 출처만 받음), 단어 저장은 `storage.local` 큐(`api/vocab-queue.ts`: 순서대로, 일시 실패·로그아웃이면 남기고 거부되면 버림, 500개 상한, 5분 알람·시작 때 재전송).
   - content 쪽 `analysis/session.ts`: 본문 해시(워커와 같은 `sha256:` 형식)를 붙여 분석 요청, `pending`이면 2초마다 최대 60초 폴링(바뀔 때만 알림, 일시 실패는 계속, 시간 초과는 '문맥 풀이가 늦어지고 있습니다 · 재시도'). `analysis/overlay.ts`가 첫 분석으로 사전 모드·번역을 시작하고 이후 갱신을 넘긴다. 툴바에 분석 상태(분석 중·오류+재시도).
   - 웹 출처는 빌드 때 `WXT_WEB_ORIGIN`(기본 `http://localhost:3000`). manifest `host_permissions`와 `/credits` 링크가 이 값을 쓴다.
@@ -106,6 +106,7 @@ LLM 기능(문맥 뜻·번역·문법, 로그인 4.1)은 이 단계 뒤로 미�
 - [x] **L7 스냅샷 모드 (다른 앱·시스템 화면)**: 백탭·동작 버튼 → 단축어(「스크린샷 찍기」 → 「YomuKo에서 보기」 App Intent) → 기기 안 Vision OCR(ja-JP) → 앱의 WKWebView가 확장 번들의 `snapshot.html`을 `yomuko://` 주소로 열어 같은 로컬 분석·탭 팝업을 쓴다. 앱 첫 화면에 「사진에서 열기」와 설정 안내. 후리가나 OCR 줄은 뺀다. 시뮬레이터에서 사진 열기로 확인(2026-10-16). 단축어 경로는 실기기에서 확인 필요.
 - [x] **L6 모든 일본어 페이지**: 사전 팝업을 모든 사이트에 적용(사이트 권한 안내), 후리가나는 원문 ruby가 있는 매체만.
   - 2026-10-16: 기사가 아닌 페이지는 미리 분석하지 않고, 탭(터치)하거나 마우스를 잠시 올린 문단만 그때 로컬 사전으로 분석해 문단별로 기억한다(긴 문단은 주변 1,200자). 링크 안의 일본어는 첫 탭에 뜻, 같은 링크를 다시 탭하면 이동. 버튼·입력란은 페이지 동작 그대로. 일본어 위키백과에서 확인. 사이트 접근은 Safari가 사이트마다 묻는다.
+- [x] **L8 로컬 빌드 런타임 정리** (2026-10-17, 스토어 출시 준비): 기본(로컬) 빌드의 manifest에서 웹 앱 출처 host 권한(`localhost`)과 `alarms`를 빼고(`manifest-permissions.ts`), 서비스 워커의 API 클라이언트·단어 저장 큐·5분 재전송 알람·토큰 접근 수준 설정은 `WXT_ANALYSIS_SOURCE=server` 빌드에서만 만든다(`api/server-runtime.ts`, 빌드 상수로 접혀 로컬 번들에서 빠짐). 로컬 빌드의 서비스 워커는 서버 메시지에 `server_disabled`로 답한다(App Store 심사 지침의 숨은·휴면 기능 조항, 2026-10-16 개정판 2.5.19 — store_release.md 참고). CI가 `apps/extension/scripts/check-build.mjs`로 로컬·서버 빌드의 manifest·번들을 검사한다. 확장 버전 `1.0.0`(Xcode `MARKETING_VERSION 1.0`과 맞춤). Safari 로컬 빌드 권한: `storage`·`nativeMessaging`, 모든 사이트(OCR).
 
 ## Phase 4 — 웹앱 (1.5주)
 

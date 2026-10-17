@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CREDITS_URL, WEB_ORIGIN } from './config';
+import { ANALYSIS_SOURCE, creditsUrl, webOrigin } from './config';
 
 describe('config', () => {
-  it('points at the local web app unless WXT_WEB_ORIGIN is set', () => {
-    expect(WEB_ORIGIN).toBe('http://localhost:3000');
-    expect(CREDITS_URL).toBe('http://localhost:3000/credits');
+  it('analyzes on the device unless the build sets WXT_ANALYSIS_SOURCE=server', () => {
+    expect(ANALYSIS_SOURCE).toBe('local');
+  });
+
+  it('points the server build at the local web app unless WXT_WEB_ORIGIN is set', () => {
+    expect(webOrigin()).toBe('http://localhost:3000');
+    expect(creditsUrl()).toBe('http://localhost:3000/credits');
   });
 });

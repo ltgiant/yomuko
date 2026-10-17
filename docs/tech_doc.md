@@ -184,7 +184,7 @@ ADR-8 참고. 2026-10-14 기준으로 확인한 내용이다.
 | 빌드 | `pnpm --filter @yomuko/extension build:safari` → `.output/safari-mv3` (현재 스캐폴드로 빌드 확인) |
 | 패키징 | `xcrun safari-web-extension-packager .output/safari-mv3` → Xcode 프로젝트(macOS·iOS 앱 래퍼). 소스 폴더가 아니라 빌드 결과물을 넘긴다 |
 | 로컬 앱 한 번에 | `pnpm --filter @yomuko/extension build:safari-app` → `.output/safari-build/Build/Products/Debug/YomuKo.app` (Xcode 26.2 확인, 서명 없이 로컬 실행용). 번들 ID는 `dev.yomuko.YomuKo`로 준다. 다른 값을 주면 패키저가 앱과 확장 번들 ID를 어긋나게 만들어 빌드가 실패한다("Embedded binary's bundle identifier is not prefixed…"). 프로젝트는 빌드 결과물을 참조하므로 확장을 다시 빌드하면 앱만 다시 빌드하면 된다. 빌드한 앱은 `~/Applications/YomuKo.app`으로 복사하고 거기서 연다(`open ~/Applications/YomuKo.app`). **숨김 폴더(`.output`) 안의 앱은 pluginkit에는 등록돼도 Safari 확장 목록에 나오지 않았다**(macOS 26.6.2, Safari 26.6.2, 2026-10-16 확인) |
-| 웹 앱 접근 | 확장은 백그라운드에서 `localhost:3000`(웹 앱)에 요청하므로 Safari가 자동으로 묻지 않는다. Safari에서 웹 앱 주소를 한 번 열고 확장 아이콘에서 "이 웹사이트에서 항상 허용"을 고른다. 허용하지 않으면 툴바에 "웹 앱 접근을 허용해 주세요"가 뜬다 |
+| 웹 앱 접근 | **서버 분석 빌드(`WXT_ANALYSIS_SOURCE=server`)만.** 기본(로컬) 빌드는 웹 앱 출처 권한·API 코드가 없다(2026-10-17). 서버 빌드의 확장은 백그라운드에서 `localhost:3000`(웹 앱)에 요청하므로 Safari가 자동으로 묻지 않는다. Safari에서 웹 앱 주소를 한 번 열고 확장 아이콘에서 "이 웹사이트에서 항상 허용"을 고른다. 허용하지 않으면 툴바에 "웹 앱 접근을 허용해 주세요"가 뜬다 |
 | Xcode 없이 패키징 | App Store Connect 웹 패키저가 생겼지만, 업로드 메뉴가 보이지 않는다는 개발자 보고가 있다. 기본 경로로 삼지 않는다 |
 | 개인 사용 | 로컬 빌드를 무료로 실행할 수 있다. 서명 없는 확장은 Safari 재시작 때마다 개발자 설정에서 "서명되지 않은 확장 허용"을 다시 켜야 한다 |
 | 배포·iOS | Apple Developer Program(연 $99) + App Store 심사. 무료 계정으로 iPhone에 설치한 개발 빌드는 7일 뒤 만료된다 |

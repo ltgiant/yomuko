@@ -9,7 +9,7 @@ flowchart LR
   subgraph Browser["사용자 브라우저 (Safari / Chrome)"]
     NHK["NHK Easy 기사 페이지<br/>(원본 콘텐츠)"]
     EXT["확장 content script<br/>어댑터 · 후리가나 · 팝업 · 번역"]
-    BG["확장 service worker<br/>API 호출 · 토큰 보관"]
+    BG["확장 service worker<br/>로컬 사전 분석 · OCR 중계<br/>(서버 빌드) API 호출 · 토큰 보관"]
     NHK --- EXT
     EXT <--> BG
   end
@@ -43,7 +43,7 @@ flowchart LR
 | 구성 요소 | 책임 | 하지 않는 것 |
 |---|---|---|
 | 확장 content script | 매체 어댑터로 본문 인식, 텍스트·오프셋 맵 생성, 후리가나 CSS 토글, 커서 위치 → 토큰 조회, 팝업·번역 렌더링 | 형태소 분석, 사전 데이터 보관, 원문 DOM 수정 |
-| 확장 service worker | API 호출 중계, 확장 토큰 보관, 오프라인 큐(단어 저장) | UI |
+| 확장 service worker | 로컬 사전 분석(ADR-9), 이미지 OCR 중계(Safari). 서버 분석 빌드만: API 호출 중계, 확장 토큰 보관, 오프라인 큐(단어 저장) | UI |
 | Next.js BFF | 인증(웹 세션 + 확장 토큰), 입력 검증, rate limit, 단어장·SRS CRUD, 워커 프록시 | NLP, LLM 호출 |
 | Python 워커 | 토큰화, 사전·한자음 조인, LLM 풀이 잡, 분석 캐시, 사전 데이터 배치 | 사용자 인증(BFF만 호출 가능한 내부 서비스) |
 | Postgres | 사전 데이터, 분석 캐시, 사용자·단어장·복습 | — |
@@ -131,6 +131,7 @@ docs/
   3. 저작권(R1): 기사 본문을 서버에 저장하지 않게 된다.
 - **ADR-2를 대체한다**(팝업 사전 조회에 한해). 서버 Sudachi 사전은 202MB라 휴대폰에 넣을 수 없다. 대신 사전만으로 찾는 방식(가장 긴 일치 + 활용형 되돌리기)을 기본으로 하고, 브라우저용 형태소 분석기(kuromoji.js·lindera 등)는 측정 후 필요할 때만 더한다.
 - **측정값 (2026-10-16, 개발 DB)**: JMdict-ko 21.9만 항목, 숨긴 뜻을 빼고 한국어(없으면 영어)만 남기면 JSON 21.7MB, gzip 6.8MB. 한자음 11,934자.
+- **빌드 (2026-10-17)**: 기본 빌드에는 로컬 분석만 들어간다. 웹 앱 연동(API 클라이언트·단어 큐·알람·토큰 보호·웹 출처 host 권한)은 `WXT_ANALYSIS_SOURCE=server`로 빌드할 때만 번들·manifest에 들어가고, 로컬 빌드의 서비스 워커는 서버 메시지에 `server_disabled`로 답한다(스토어 심사의 휴면 기능 지적을 피한다). CI의 `check-build.mjs`가 두 빌드를 검사한다.
 - **대가**: 문맥에 맞는 뜻 고르기는 LLM 없이는 순위(빈도·품사 맞음)에 의존한다. 페이지 전체 후리가나는 원문 ruby가 있는 매체(NHK)에서만 우선 지원한다. 활용형 되돌리기 규칙은 직접 작성한다(Yomitan 등 GPL 데이터는 가져오지 않는다).
 
 ## 4. 배포 (초안)

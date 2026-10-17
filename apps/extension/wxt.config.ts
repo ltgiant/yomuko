@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'wxt';
 import { packMetaProblem } from './src/dictionary/format';
-import { hostPermissionPattern, parseWebOrigin } from './src/web-origin';
+import { manifestPermissions } from './src/manifest-permissions';
 
 const DICT_META = fileURLToPath(new URL('./public/dict/meta.json', import.meta.url));
 const serverAnalysis = () => process.env.WXT_ANALYSIS_SOURCE === 'server';
@@ -10,18 +10,17 @@ const serverAnalysis = () => process.env.WXT_ANALYSIS_SOURCE === 'server';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   srcDir: 'src',
-  // .env 파일은 설정을 읽은 뒤에 로드되므로, 웹 출처는 manifest를 만들 때 읽는다.
-  // src/config.ts와 같은 값이어야 서비스 워커가 이 출처에만 API를 보낸다
+  // .env 파일은 설정을 읽은 뒤에 로드되므로, 빌드 모드·웹 출처는 manifest를 만들 때 읽는다.
+  // src/config.ts와 같은 값이어야 서비스 워커의 코드와 manifest 권한이 맞는다
   manifest: ({ browser }) => ({
     name: 'YomuKo',
     description: '일본어 매체 학습 오버레이',
-    // Safari만: 이미지 속 글자를 앱의 Vision OCR로 읽는다 (nativeMessaging). 다른 브라우저는 읽을 앱이 없다
-    permissions: ['storage', 'alarms', ...(browser === 'safari' ? ['nativeMessaging'] : [])],
-    // Safari는 페이지 이미지를 받아 OCR하려고 모든 사이트 접근을 요청한다 (사용자가 사이트마다 허용한다)
-    host_permissions: [
-      hostPermissionPattern(parseWebOrigin(process.env.WXT_WEB_ORIGIN)),
-      ...(browser === 'safari' ? ['http://*/*', 'https://*/*'] : []),
-    ],
+    // 로컬 분석(기본) 빌드는 storage(+Safari OCR)만. 웹 앱 출처·alarms는 서버 분석 빌드에만 (manifest-permissions.ts)
+    ...manifestPermissions({
+      browser,
+      source: serverAnalysis() ? 'server' : 'local',
+      webOrigin: process.env.WXT_WEB_ORIGIN,
+    }),
     // CSS Custom Highlight API (ADR-3)
     minimum_chrome_version: '105',
   }),

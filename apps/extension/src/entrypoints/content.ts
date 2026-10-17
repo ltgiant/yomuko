@@ -3,7 +3,7 @@ import { waitForArticle } from '../adapters/wait';
 import { type LocalAnalysisOptions, startLocalAnalysis } from '../analysis/local-session';
 import { createOverlay, toolbarStatus } from '../analysis/overlay';
 import { type AnalysisSession, type Messenger, startAnalysisSession } from '../analysis/session';
-import { ANALYSIS_SOURCE, CREDITS_URL } from '../config';
+import { ANALYSIS_SOURCE, creditsUrl } from '../config';
 import { startFuriganaControls } from '../furigana/controller';
 import { createHeadlessToolbar } from '../furigana/headless-toolbar';
 import { loadFuriganaMode } from '../furigana/settings';
@@ -101,7 +101,7 @@ export default defineContentScript({
       signal: ctx.signal,
       toolbar: controls.toolbar,
       // 설치형 확장은 정보 화면(팝업 페이지)에 출처를 밝힌다. 웹 앱 분석일 때만 카드마다 링크
-      creditsUrl: ANALYSIS_SOURCE === 'server' ? CREDITS_URL : null,
+      creditsUrl: ANALYSIS_SOURCE === 'server' ? creditsUrl() : null,
       retry,
       // 로컬 분석에는 문장 번역(LLM)이 없다 (ADR-9)
       translation: ANALYSIS_SOURCE === 'server',

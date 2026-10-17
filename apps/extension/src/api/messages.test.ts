@@ -34,7 +34,13 @@ function deps(hasHostPermission = async () => true) {
   };
   const analyzeLocally = vi.fn(async () => fixtureAnalysis);
   const ocrImage = vi.fn(async () => ({ width: 1, height: 1, lines: [] }));
-  return { client, queue, hasHostPermission, analyzeLocally, ocrImage };
+  return { server: { client, queue, hasHostPermission }, client, queue, analyzeLocally, ocrImage };
+}
+
+/** 로컬 분석 빌드의 서비스 워커: 서버 런타임이 없다 */
+function localDeps() {
+  const d = deps();
+  return { ...d, server: null };
 }
 
 describe('isExtensionMessage', () => {
@@ -161,9 +167,36 @@ describe('handleMessage', () => {
     });
   });
 
+  it('answers server messages with server_disabled in the local-only build', async () => {
+    const d = localDeps();
+    const serverMessages = [
+      { type: 'yomuko:analyze', request },
+      { type: 'yomuko:getAnalysis', analysisId: 'an_x' },
+      { type: 'yomuko:saveVocab', item },
+    ] as const;
+
+    for (const message of serverMessages) {
+      expect(await handleMessage(message, d)).toMatchObject({
+        ok: false,
+        error: { kind: 'unavailable', code: 'server_disabled', retryable: false },
+      });
+    }
+    expect(d.client.analyze).not.toHaveBeenCalled();
+    expect(d.queue.enqueue).not.toHaveBeenCalled();
+    // 기기 안 분석·OCR은 그대로 된다
+    expect(await handleMessage({ type: 'yomuko:analyzeLocal', text: '本文' }, d)).toEqual({
+      ok: true,
+      data: fixtureAnalysis,
+    });
+    expect(await handleMessage({ type: 'yomuko:ocrImage', url: 'https://example.com/a.png' }, d)).toEqual({
+      ok: true,
+      data: { width: 1, height: 1, lines: [] },
+    });
+  });
+
   it('turns unexpected exceptions into an error result', async () => {
     const d = deps();
-    d.queue.enqueue = async () => {
+    d.server.queue.enqueue = async () => {
       throw new Error('QUOTA_BYTES quota exceeded');
     };
     vi.spyOn(console, 'error').mockImplementation(() => {});
