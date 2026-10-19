@@ -35,6 +35,7 @@ pnpm db:up                  # 개발 DB 생성 + 마이그레이션
 | `WXT_ANALYSIS_SOURCE=server pnpm --filter @yomuko/extension build` | 웹 앱·워커 분석(문맥 풀이 포함)을 쓰는 서버 분석 빌드. 이때만 웹 앱 출처(`WXT_WEB_ORIGIN`, 기본 `http://localhost:3000`) host 권한·`alarms`·API 클라이언트·단어 저장 큐가 들어간다. 기본(로컬) 빌드에는 API 클라이언트·큐·알람·웹 출처 권한이 없고 서버 메시지엔 `server_disabled`로 답한다(ADR-9, 스토어 심사의 휴면 기능 방지). CI가 `apps/extension/scripts/check-build.mjs`로 두 빌드를 검사한다 |
 | `pnpm --filter @yomuko/extension build:safari` | Safari용 확장 빌드(`.output/safari-mv3`). 앱 래퍼는 [tech_doc §5](docs/tech_doc.md) 참고 |
 | `pnpm --filter @yomuko/extension build:safari-app` | Safari 확장을 macOS 앱으로 묶어 로컬 실행용으로 빌드(Xcode 필요). 사용법은 [tech_doc §5](docs/tech_doc.md) |
+| `sh apps/macos/test-native.sh` | Mac 앱 스냅샷 모드 네이티브 테스트(선택 좌표·단축키 규칙·이미지 입력·OCR). Xcode 필요, 앱을 실행하지 않고 권한도 쓰지 않는다 |
 | `pnpm worker:test` / `pnpm worker:lint` | Python 워커 테스트 (커버리지 80% 게이트)·ruff 린트·포맷 검사 |
 | `pnpm worker:dev` | 루트 `.env`로 워커 실행 (127.0.0.1:8001) |
 | `pnpm dict:download` / `pnpm dict:load-jmdict` | JMdict 원본 다운로드 / 개발 DB 적재 |
