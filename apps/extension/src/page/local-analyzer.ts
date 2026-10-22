@@ -1,5 +1,5 @@
 import type { Analysis } from '@yomuko/contracts';
-import { type Messenger, isAnalysis } from '../analysis/session';
+import { type Messenger, isAnalysis } from '../analysis/messenger';
 
 /** 서비스 워커의 로컬 사전 분석 (ADR-9). 실패하면 null — 팝업은 그냥 뜨지 않는다 */
 export function localAnalyzer(send: Messenger): (text: string) => Promise<Analysis | null> {

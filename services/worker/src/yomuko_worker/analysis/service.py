@@ -39,7 +39,8 @@ PERMANENT_GLOSS_ERRORS = ("too_large", "max_tokens")
 GLOSS_RETRY_COOLDOWN_MINUTES = 60
 MAX_FAILED_GLOSS_JOBS = 3
 
-# 매체 → 기사 URL 형식 (확장 어댑터와 맞춘다). id 그룹은 externalId와 같아야 한다
+# 매체 → 기사 URL 형식. id 그룹은 externalId와 같아야 한다. 확장은 사이트 어댑터를 두지 않으므로
+# (ADR-10) 지금은 이 API를 부르는 클라이언트가 없다. Phase 4에서 문단 단위로 다시 설계한다
 _ARTICLE_URLS: Mapping[str, re.Pattern[str]] = {
     "nhk-easy": re.compile(
         # 기사는 폴더 이름과 파일 이름이 같다. 특집 페이지(article/disaster_*.html)는 받지 않는다

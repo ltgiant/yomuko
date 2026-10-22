@@ -1,6 +1,6 @@
 # YomuKo (가칭)
 
-한국어 화자를 위한 일본어 매체 학습 브라우저 확장. NHK News Web Easy 기사 위에 후리가나 토글, 한국어 단어 팝업(한자음 · 사전 뜻 · 문맥 뜻), 문단 번역, 단어장·간격 반복 복습을 덧입힌다. 이후 여러 일본어 매체로 넓힌다.
+한국어 화자를 위한 일본어 읽기 브라우저 확장. 어느 일본어 웹페이지에서든 단어를 가리키거나 탭하면 한국어 팝업(읽기 · 한자음 · 사전 뜻)을 보여 주고, 원문에 후리가나(ruby)가 있으면 항상 / 누를 때 / 숨김을 고를 수 있다. 사이트별 전용 기능은 두지 않는다([ADR-10](docs/architecture.md)). 문맥 뜻·번역·단어장·복습은 웹 앱과 함께 Phase 4에서 다시 설계한다.
 
 [nhkeasier.com](https://nhkeasier.com)에서 출발했지만 콘텐츠를 재게시하지 않는다. 기사는 원래 사이트에 그대로 두고, 확장이 그 위에서 동작한다.
 
@@ -68,5 +68,5 @@ infra/migrations   dbmate SQL 마이그레이션
 - [PRD](docs/PRD.md): 목표, 사용자, 기능 명세(F1~F6), 리스크
 - [Architecture](docs/architecture.md): 구성 요소, 저장소 구조, ADR
 - [System Design](docs/system_design.md): 분석 흐름, 오프셋 모델, API 계약, DB 스키마
-- [Tech Doc](docs/tech_doc.md): nhkeasier 분석 결과, NHK 어댑터, 스택·라이선스, LLM 비용, 테스트 전략
+- [Tech Doc](docs/tech_doc.md): nhkeasier 분석 결과, NHK Easy DOM 메모, 스택·라이선스, LLM 비용, 테스트 전략
 - [Task List](docs/task_list.md): 단계별 작업과 완료 기준

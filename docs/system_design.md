@@ -4,6 +4,8 @@
 
 ## 1. 기사 분석 흐름
 
+> 2026-10-22: 확장 쪽 호출(어댑터 매칭·기사 분석 요청·풀이 폴링)은 ADR-10에서 걷어냈다. 아래는 서버 분석(웹 앱·워커)의 설계 기록이며, Phase 4에서 문단 단위 요청으로 다시 설계한다. 지금 확장은 가리킨 문단만 로컬 사전으로 분석한다(ADR-9).
+
 ```mermaid
 sequenceDiagram
   participant CS as content script

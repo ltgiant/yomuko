@@ -17,7 +17,9 @@
 
 ## 2. NHK Easy 어댑터 메모
 
-2026-10-14 실측(task 0.2). 사용자가 내장 브라우저에서 이용 의향 확인을 직접 통과한 뒤 기사 1건을 열어 DOM을 읽었다. 구조는 합성 fixture로 옮겼다: `apps/extension/src/adapters/__fixtures__/nhk-easy-article.html`, `nhk-easy-gate.html`.
+> 2026-10-22: 사이트 어댑터를 걷어냈다(ADR-10). 아래는 당시 기록이다. 지금은 NHK 페이지도 다른 페이지와 같은 범용 경로로 조회하고, 후리가나 「항상」은 페이지를 건드리지 않아 NHK 자체 버튼이 그대로 동작한다. 기사 픽스처는 hit-test·텍스트 맵 테스트 데이터로 `apps/extension/src/__fixtures__/`에 남겼다.
+
+2026-10-14 실측(task 0.2). 사용자가 내장 브라우저에서 이용 의향 확인을 직접 통과한 뒤 기사 1건을 열어 DOM을 읽었다. 구조는 합성 fixture로 옮겼다: `apps/extension/src/__fixtures__/nhk-easy-article.html`(당시 `src/adapters/__fixtures__/`, 게이트 화면 fixture `nhk-easy-gate.html`은 ADR-10에서 지웠다).
 
 | 항목 | 값 |
 |---|---|
@@ -37,9 +39,9 @@
 
 구현 규칙:
 
-- 게이트 화면(`.article-body` 없음)에서는 아무것도 하지 않는다. 본문 루트에 글자가 생길 때까지 `MutationObserver`로 최대 10초 기다린다(`apps/extension/src/adapters/wait.ts`). 기사 URL이 아니면 기다리지 않는다.
+- 게이트 화면(`.article-body` 없음)에서는 아무것도 하지 않는다. 본문 루트에 글자가 생길 때까지 `MutationObserver`로 최대 10초 기다린다(당시 `apps/extension/src/adapters/wait.ts`, ADR-10에서 지움). 기사 URL이 아니면 기다리지 않는다.
 - 본문 준비 판정은 실제로 보낼 텍스트(후리가나·숨김 제외)가 있는지로 한다. 제목은 선택이다. **실측 필요(3.4a)**: 실제 NHK 페이지에서 제목·본문이 나중에 채워지는지(그러면 같은 기사에 본문 해시가 둘 생긴다). 그렇다면 제목을 필수로 하거나 마지막 변경 뒤 짧게 안정을 기다린다.
-- 기사 URL 규칙은 워커 요청 검증과 같아야 한다. 공유 케이스 `packages/contracts/fixtures/article-urls.json`을 확장(vitest)과 워커(pytest)가 함께 읽어 확인한다.
+- 기사 URL 규칙은 워커 요청 검증과 같아야 한다. 공유 케이스 `packages/contracts/fixtures/article-urls.json`을 확장(vitest)과 워커(pytest)가 함께 읽어 확인했다(ADR-10 뒤로는 워커만 읽는다).
 - 분석 대상은 제목(`h1.article-title`)과 본문(`.article-body`) 두 블록이다. 제목을 첫 블록으로 둔다.
 - 셀렉터는 어댑터 한 곳에만 두고, 위 fixture로 계약 테스트를 만든다.
 - 고유명사 색 span(`colorN`·`colorL`·`colorC`)은 토큰 품사 보정 힌트로 쓸 수 있다(Post-MVP).
@@ -208,7 +210,7 @@ ADR-8 참고. 2026-10-14 기준으로 확인한 내용이다.
 | 스키마 | `infra/tests/schema_test.sql` (psql, 트랜잭션 후 ROLLBACK) | 유일성·CHECK·FK 삭제 동작(사전 재적재, 단어 삭제 시 로그 보존 등) |
 | 웹 단위 | vitest | SRS 상태 전이, `clientReviewId` 중복 방지, 단어 중복 병합, 토큰 해시·만료 |
 | 웹 통합 | vitest + 테스트 Postgres | API 봉투 형식, 401·403·429, 입력 검증 거부 |
-| 확장 단위 | vitest + happy-dom | 오프셋 맵(ruby 포함 fixture), 어댑터 셀렉터 계약, 후리가나 모드 순환 |
+| 확장 단위 | vitest + happy-dom | 오프셋 맵(ruby 포함 fixture), 문단 조회, 후리가나 모드 적용 |
 | E2E | Playwright (unpacked 확장 로드) | fixture 페이지에서 호버 → 팝업, 번역 토글, 단어 저장 → 복습 화면 반영 (API는 모의 서버) |
 
 CI에서 NHK에 실제로 접속하지 않는다.

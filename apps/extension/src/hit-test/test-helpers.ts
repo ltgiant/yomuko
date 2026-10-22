@@ -1,12 +1,7 @@
 import type { Analysis, Token } from '@yomuko/contracts';
-import analysisJson from '../adapters/__fixtures__/nhk-easy-analysis.json';
-import articleHtml from '../adapters/__fixtures__/nhk-easy-article.html?raw';
-import { nhkEasy } from '../adapters/nhk-easy';
+import { articleBlocks, articleHtml } from '../__fixtures__/article';
+import analysisJson from '../__fixtures__/nhk-easy-analysis.json';
 import { type TextMap, buildTextMap } from '../text/text-map';
-
-const ARTICLE_URL = new URL(
-  'https://news.web.nhk/news/easy/20990101de00001/20990101de00001.html',
-);
 
 export const fixtureAnalysis = analysisJson.analysis as unknown as Analysis;
 
@@ -16,9 +11,7 @@ const REGENERATE = '`pnpm fixtures:extension`으로 분석 픽스처를 다시 �
 export function renderFixture(): TextMap {
   const parsed = new DOMParser().parseFromString(articleHtml, 'text/html');
   document.body.replaceWith(document.importNode(parsed.body, true));
-  const target = nhkEasy.findArticle(document, ARTICLE_URL);
-  if (target === null) throw new Error('fixture has no article');
-  const map = buildTextMap(target.blocks);
+  const map = buildTextMap(articleBlocks(document));
   if (map.text !== analysisJson.text) {
     throw new Error(`분석 픽스처의 본문이 텍스트 맵과 다릅니다. ${REGENERATE}\n${map.text}`);
   }

@@ -23,7 +23,7 @@ const isIndex = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
 const ANALYZE_FIELDS = ['source', 'externalId', 'url', 'text', 'contentHash'] as const;
-/** 본문 길이 상한 (analysis/session.ts MAX_TEXT_LENGTH, 워커와 같다) */
+/** 본문 길이 상한 (워커 tokenize.MAX_TEXT_LENGTH와 같다) */
 const MAX_LOCAL_TEXT = 20_000;
 
 function isVocabItem(item: unknown): item is VocabSaveRequest {

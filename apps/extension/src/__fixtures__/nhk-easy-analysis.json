@@ -1,5 +1,5 @@
 {
- "$comment": "apps/extension/src/adapters/__fixtures__/nhk-easy-article.html 본문을 워커로 분석한 응답. 다시 만들기: pnpm fixtures:extension (services/worker/scripts/extension_fixture.py). 사전 뜻은 JMdict(EDRDG, CC BY-SA 4.0)와 JMdict-ko.",
+ "$comment": "apps/extension/src/__fixtures__/nhk-easy-article.html 본문을 워커로 분석한 응답. 다시 만들기: pnpm fixtures:extension (services/worker/scripts/extension_fixture.py). 사전 뜻은 JMdict(EDRDG, CC BY-SA 4.0)와 JMdict-ko.",
  "text": "町の図書館で新しいサービスが始まる\n東京の町の図書館で、新しいサービスが始まりました。\n本を借りる人は、スマートフォンで予約することができます。\n図書館の山田花子さんは「たくさんの人に来てほしいです」と話しています。",
  "contentHash": "sha256:778c3ac5ad6b64c1e84a8a5bd897f23b2b991d508208d7bec8b89615117dd652",
  "analysis": {
