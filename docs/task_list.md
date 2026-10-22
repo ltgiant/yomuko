@@ -107,6 +107,7 @@ LLM 기능(문맥 뜻·번역·문법, 로그인 4.1)은 이 단계 뒤로 미�
 - [x] **L6 모든 일본어 페이지**: 사전 팝업을 모든 사이트에 적용(사이트 권한 안내), 후리가나는 원문 ruby가 있는 매체만.
   - 2026-10-16: 기사가 아닌 페이지는 미리 분석하지 않고, 탭(터치)하거나 마우스를 잠시 올린 문단만 그때 로컬 사전으로 분석해 문단별로 기억한다(긴 문단은 주변 1,200자). 링크 안의 일본어는 첫 탭에 뜻, 같은 링크를 다시 탭하면 이동. 버튼·입력란은 페이지 동작 그대로. 일본어 위키백과에서 확인. 사이트 접근은 Safari가 사이트마다 묻는다.
 - [x] **L8 로컬 빌드 런타임 정리** (2026-10-17, 스토어 출시 준비): 기본(로컬) 빌드의 manifest에서 웹 앱 출처 host 권한(`localhost`)과 `alarms`를 빼고(`manifest-permissions.ts`), 서비스 워커의 API 클라이언트·단어 저장 큐·5분 재전송 알람·토큰 접근 수준 설정은 `WXT_ANALYSIS_SOURCE=server` 빌드에서만 만든다(`api/server-runtime.ts`, 빌드 상수로 접혀 로컬 번들에서 빠짐). 로컬 빌드의 서비스 워커는 서버 메시지에 `server_disabled`로 답한다(App Store 심사 지침의 숨은·휴면 기능 조항, 2026-10-16 개정판 2.5.19 — store_release.md 참고). CI가 `apps/extension/scripts/check-build.mjs`로 로컬·서버 빌드의 manifest·번들을 검사한다. 확장 버전 `1.0.0`(Xcode `MARKETING_VERSION 1.0`과 맞춤). Safari 로컬 빌드 권한: `storage`·`nativeMessaging`, 모든 사이트(OCR).
+  - 2026-10-22 Chrome 155.0.8059.85 실기 확인(임시 프로필에 압축 해제 로드, 권한 `storage`뿐·check-build 통과): 일본어 위키백과 호버 팝업(읽기·한자음·뜻, 説明しています 같은 활용형), 툴바 팝업(후리가나 3모드·사전 토글이 열린 페이지에 바로 반영·storage.sync 저장, 「사전 판: JMdict 2026-10-14」, 이미지 토글 없음), NHK Easy 후리가나 항상·누를 때·숨김과 `f` 키, 이미지 위 무반응(서비스 워커 외부 요청 없음), 서비스 워커 콘솔 `[YomuKo]` 오류 없음. 고침: 루비 글자 오버레이 박스가 `all:initial`로 컨테이너의 `pointer-events:none`을 잃어 포인터를 받았고, 그래서 NHK 기사 루비 단어 팝업이 마우스를 1px만 움직여도 닫혔다(`hit-test/highlight.ts`). 툴바 아이콘 직접 클릭은 `chrome.action.openPopup()`으로 대신했다.
 
 ## Phase 4 — 웹앱 (1.5주)
 
