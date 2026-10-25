@@ -80,7 +80,7 @@ export interface MessageDeps {
 const NO_PERMISSION = failure(
   'permission',
   'host_permission',
-  '확장 설정에서 YomuKo 웹 앱 접근을 허용해 주세요',
+  '확장 설정에서 까치 웹 앱 접근을 허용해 주세요',
   { retryable: true },
 );
 /** 로컬 분석 빌드에는 서버 연동이 없다. 이 빌드의 content script는 서버 메시지를 보내지 않는다 */

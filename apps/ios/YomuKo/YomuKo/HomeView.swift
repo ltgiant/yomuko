@@ -23,16 +23,16 @@ struct HomeView: View {
                 Section("백탭·동작 버튼으로 바로 열기") {
                     Step(1, "단축어 앱에서 새 단축어를 만듭니다.")
                     Step(2, "「스크린샷 찍기」 동작을 넣습니다.")
-                    Step(3, "그 아래에 YomuKo의 「YomuKo에서 보기」를 넣습니다.")
+                    Step(3, "그 아래에 까치의 「까치에서 보기」를 넣습니다.")
                     Step(4, "설정 → 손쉬운 사용 → 터치 → 뒷면 탭에서 이 단축어를 고릅니다. 동작 버튼이 있으면 설정 → 동작 버튼 → 단축어에서도 고를 수 있습니다.")
                 }
 
                 Section("Safari에서 쓰기") {
-                    Step(1, "설정 → 앱 → Safari → 확장 프로그램 → YomuKo를 켜고, 웹사이트 접근을 「허용」으로 둡니다.")
+                    Step(1, "설정 → 앱 → Safari → 확장 프로그램 → 까치를 켜고, 웹사이트 접근을 「허용」으로 둡니다.")
                     Step(2, "일본어가 있는 웹페이지에서 단어를 누릅니다. 링크 안의 단어는 한 번 누르면 뜻, 다시 누르면 이동합니다.")
                 }
             }
-            .navigationTitle("YomuKo")
+            .navigationTitle("까치")
         }
         .onChange(of: picked) { _, item in
             guard let item else { return }

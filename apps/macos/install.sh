@@ -15,4 +15,4 @@ pluginkit -r "$BUILT/Contents/PlugIns/YomuKo Extension.appex" 2>/dev/null || tru
 "$LSREGISTER" -u "$BUILT" 2>/dev/null || true
 rm -rf "$BUILT"
 "$LSREGISTER" -f "$TARGET"
-printf '\n✓ Mac 앱 설치 완료 (~/Applications/YomuKo.app). Safari를 다시 열고 설정 → 확장 프로그램에서 YomuKo를 켜세요\n'
+printf '\n✓ Mac 앱 설치 완료 (~/Applications/YomuKo.app). Safari를 다시 열고 설정 → 확장 프로그램에서 까치를 켜세요\n'

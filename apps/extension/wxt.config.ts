@@ -13,7 +13,7 @@ export default defineConfig({
   // .env 파일은 설정을 읽은 뒤에 로드되므로, 빌드 모드·웹 출처는 manifest를 만들 때 읽는다.
   // src/config.ts와 같은 값이어야 서비스 워커의 코드와 manifest 권한이 맞는다
   manifest: ({ browser }) => ({
-    name: 'YomuKo',
+    name: '까치',
     // Chrome Web Store 요약(132자 이하)으로 그대로 쓰인다
     description: '일본어 웹페이지에서 단어에 마우스를 올리면 읽기·한자음·한국어 뜻을 보여 주고, 후리가나 표시를 조절합니다.',
     // 로컬 분석(기본) 빌드는 storage(+Safari OCR)만. 웹 앱 출처·alarms는 서버 분석 빌드에만 (manifest-permissions.ts)
