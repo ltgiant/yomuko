@@ -75,7 +75,6 @@ YomuKo(현직 이름)는 20/55, G2 실패(같은 장르 yomu 어근 앱 11개), 
 - 상표: KIPRIS(9·41류: 까치, KKACHI, 가치, 카치 + 새 도형), J-PlatPat(カチ), USPTO(KKACHI).
 - 원어민 점검(한국어·일본어·영어 각 2명 이상)과 대상 사용자 5~10명 사람 테스트(받아쓰기, 연상, 5초 아이콘 테스트, 기억해서 그리기).
 - 기기 확인: iPhone 홈 화면(밝게·어둡게·틴트), Mac Dock(macOS 26), Safari·Chrome 툴바.
-- Chrome Web Store 스크린샷 3번을 새 이름으로 다시 찍기(`docs/store/chrome-web-store.md`).
 - App Store Connect의 앱 이름·부제(사용자가 직접): 목업은 `research/name-decision.md`.
 - (선택) iOS·macOS에 `.icon` 연결: iOS 26·macOS 26의 다크·틴트·유리 외형을 직접 정한다.
 
