@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <title>덧말 Deotmal — 워드마크 (초안: 글꼴 의존, 배포 전 윤곽선화 필요)</title>
+  <desc>왼쪽에 심벌, 오른쪽에 한글 '덧말'과 라틴 'Deotmal'. 글꼴은 시스템 산세리프(Apple SD Gothic Neo·Pretendard 등) 폴백이므로, 로고로 배포할 때는 텍스트를 패스로 변환해야 한다.</desc>
+  <g fill="#223A5E">
+    <rect x="24" y="40" width="80" height="16" rx="8" fill="#5FB7A1"/>
+    <rect x="16" y="72" width="40" height="40" rx="9"/>
+    <rect x="72" y="72" width="40" height="40" rx="9"/>
+  </g>
+  <text x="152" y="108" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif" font-weight="700" font-size="84" fill="#223A5E" letter-spacing="-2">덧말</text>
+  <text x="340" y="108" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif" font-weight="500" font-size="54" fill="#5B6B80" letter-spacing="0">Deotmal</text>
+</svg>

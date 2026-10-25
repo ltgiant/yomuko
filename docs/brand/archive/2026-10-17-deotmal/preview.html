@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>덧말 브랜드 미리보기</title>
+<meta name="description" content="덧말(Deotmal) 앱 아이콘·툴바 글리프를 크기별, 밝은/어두운 배경, 홈 화면·Safari 툴바 목업에서 본다. 외부 의존 없음.">
+<style>
+  :root {
+    --bg: #FAFAF7; --fg: #1B2430; --muted: #5B6B80; --line: #E3E6EA; --card: #FFFFFF;
+    --indigo: #223A5E; --paper: #F6F1E7; --celadon: #9ED8C6;
+    --ios-light: #F2F2F7; --ios-dark: #1C1C1E; --mac-light: #ECECEC; --mac-dark: #2B2B2B;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #121417; --fg: #E8EAED; --muted: #9AA4B2; --line: #2A2F36; --card: #1A1D22; }
+  }
+  :root[data-theme="dark"] { --bg: #121417; --fg: #E8EAED; --muted: #9AA4B2; --line: #2A2F36; --card: #1A1D22; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 -apple-system, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", system-ui, sans-serif; padding: 24px 16px 64px; }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; margin: 40px 0 12px; }
+  p.lead { color: var(--muted); margin: 0 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .panel { border-radius: 12px; padding: 18px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; min-width: 0; }
+  .panel.light { background: #FFFFFF; border: 1px solid var(--line); }
+  .panel.dark { background: #0B0F14; }
+  .tile { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+  .tile small { font-size: 11px; color: var(--muted); }
+  .panel.dark .tile small { color: #9AA4B2; }
+  svg.icon { display: block; }
+  .masked { border-radius: 22.37%; overflow: hidden; }
+  .scroll { overflow: auto; max-height: 560px; border-radius: 12px; border: 1px solid var(--line); }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 1px 5px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+
+  /* iPhone 홈 화면 목업 */
+  .phone { width: 300px; height: 600px; border-radius: 44px; background: #0A0A0A; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .screen { width: 100%; height: 100%; border-radius: 34px; overflow: hidden; position: relative;
+    background: radial-gradient(120% 80% at 20% 0%, #3E5A86 0%, #223A5E 45%, #0F1B2E 100%); }
+  .screen .time { position: absolute; top: 16px; left: 0; right: 0; text-align: center; color: #fff; font-weight: 600; font-size: 12px; opacity: .9; }
+  .grid { position: absolute; top: 64px; left: 18px; right: 18px; display: grid; grid-template-columns: repeat(4, 60px); justify-content: space-between; row-gap: 22px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .app .ic { width: 60px; height: 60px; border-radius: 13.5px; background: rgba(255,255,255,.14); }
+  .app .ic.ours { background: none; overflow: hidden; }
+  .app span { color: #fff; font-size: 11px; letter-spacing: -0.01em; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .app span.ph { display: block; width: 36px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.35); }
+  .dock { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 84px; border-radius: 28px; background: rgba(255,255,255,.18); backdrop-filter: blur(8px); display: flex; justify-content: space-around; align-items: center; }
+  .dock .ic { width: 60px; height: 60px; border-radius: 13.5px; background: rgba(255,255,255,.22); }
+
+  /* Safari 툴바 목업 (macOS) */
+  .mactb { border-radius: 10px 10px 0 0; padding: 10px 12px; display: flex; align-items: center; gap: 10px; width: 100%; max-width: 640px; }
+  .mactb.light { background: var(--mac-light); color: #333; }
+  .mactb.dark { background: var(--mac-dark); color: #DDD; }
+  .lights span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; }
+  .nav { opacity: .55; font-size: 14px; letter-spacing: 4px; }
+  .url { flex: 1; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; opacity: .85; }
+  .mactb.light .url { background: #FFFFFF; }
+  .mactb.dark .url { background: #3A3A3A; }
+  .tbbtn { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; }
+  .tbbtn.active { background: rgba(0,0,0,.08); }
+  .mactb.dark .tbbtn.active { background: rgba(255,255,255,.12); }
+  .puzzle { width: 16px; height: 16px; border-radius: 3px; background: currentColor; opacity: .35; }
+  .webrow { max-width: 640px; height: 70px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; padding: 12px 16px; font-size: 16px; line-height: 1.9; display: flex; align-items: center; gap: 0; }
+  .webrow.light { background: #FFF; color: #222; }
+  .webrow.dark { background: #1E1E1E; color: #DDD; border-color: #333; }
+  ruby { ruby-position: over; }
+  .hl { background: rgba(158,216,198,.55); border-radius: 3px; padding: 0 2px; }
+
+  /* iOS Safari 하단 바 목업 */
+  .iosbar { width: 300px; border-radius: 14px; padding: 10px 12px 14px; }
+  .iosbar.light { background: var(--ios-light); color: #111; }
+  .iosbar.dark { background: var(--ios-dark); color: #EEE; }
+  .iosurl { height: 40px; border-radius: 12px; display: flex; align-items: center; padding: 0 10px; gap: 8px; font-size: 13px; }
+  .iosbar.light .iosurl { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .iosbar.dark .iosurl { background: #2C2C2E; }
+  .iosurl .aa { font-weight: 600; font-size: 14px; opacity: .8; }
+  .iosurl .host { flex: 1; text-align: center; }
+  .iosicons { display: flex; justify-content: space-between; padding: 12px 18px 0; opacity: .9; }
+</style>
+</head>
+<body>
+<main>
+  <h1>덧말 <span style="color:var(--muted);font-weight:500">Deotmal</span> — 아이콘 미리보기</h1>
+  <p class="lead">원문 두 글자(종이) 위에 한국어 덧말(청자)을 얹는다. 바탕은 쪽빛. 글자·마스코트·그라데이션 없음. 모든 그림은 이 파일 안의 인라인 SVG다.</p>
+
+  <!-- 심벌 정의 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="master" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#223A5E"/>
+      <rect x="184" y="450" width="292" height="292" rx="64" fill="#F6F1E7"/>
+      <rect x="548" y="450" width="292" height="292" rx="64" fill="#F6F1E7"/>
+      <rect x="252" y="282" width="520" height="112" rx="56" fill="#9ED8C6"/>
+    </symbol>
+    <symbol id="master-dark" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#1B3050"/>
+      <rect x="184" y="450" width="292" height="292" rx="64" fill="#E6E0D4"/>
+      <rect x="548" y="450" width="292" height="292" rx="64" fill="#E6E0D4"/>
+      <rect x="252" y="282" width="520" height="112" rx="56" fill="#8ACDB8"/>
+    </symbol>
+    <symbol id="small" viewBox="0 0 16 16">
+      <rect width="16" height="16" fill="#223A5E"/>
+      <rect x="4" y="4" width="8" height="2" rx="1" fill="#9ED8C6"/>
+      <rect x="2" y="8" width="5" height="5" rx="1.25" fill="#F6F1E7"/>
+      <rect x="9" y="8" width="5" height="5" rx="1.25" fill="#F6F1E7"/>
+    </symbol>
+    <symbol id="glyph" viewBox="0 0 16 16">
+      <rect x="3" y="3" width="10" height="2" rx="1" fill="currentColor"/>
+      <rect x="1" y="7" width="6" height="6" rx="1.5" fill="currentColor"/>
+      <rect x="9" y="7" width="6" height="6" rx="1.5" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <h2>1. 앱 아이콘 — 1024 / 128 / 48 / 16</h2>
+  <p class="lead">1024는 실제 크기(스크롤). 128·48은 마스터, 16은 32px 이하용 단순화판(<code>deotmal-small.svg</code>). 둥근 모서리는 시스템 마스크를 CSS로 흉내 낸 것(22.37%)이다.</p>
+  <div class="card">
+    <div class="scroll"><svg class="icon" width="1024" height="1024"><use href="#master"/></svg></div>
+    <div class="row" style="margin-top:16px">
+      <div class="panel light">
+        <div class="tile"><svg class="icon masked" width="128" height="128"><use href="#master"/></svg><small>128 · 밝은 배경</small></div>
+        <div class="tile"><svg class="icon masked" width="48" height="48"><use href="#master"/></svg><small>48</small></div>
+        <div class="tile"><svg class="icon masked" width="16" height="16"><use href="#small"/></svg><small>16 (small)</small></div>
+        <div class="tile"><svg class="icon masked" width="128" height="128"><use href="#master-dark"/></svg><small>128 · dark 변형</small></div>
+      </div>
+      <div class="panel dark">
+        <div class="tile"><svg class="icon masked" width="128" height="128"><use href="#master"/></svg><small>128 · 어두운 배경</small></div>
+        <div class="tile"><svg class="icon masked" width="48" height="48"><use href="#master"/></svg><small>48</small></div>
+        <div class="tile"><svg class="icon masked" width="16" height="16"><use href="#small"/></svg><small>16 (small)</small></div>
+        <div class="tile"><svg class="icon masked" width="128" height="128"><use href="#master-dark"/></svg><small>128 · dark 변형</small></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2. 툴바 글리프 — 16 / 32, 밝은·어두운 툴바</h2>
+  <p class="lead"><code>deotmal-glyph.svg</code>, <code>currentColor</code>. Safari는 템플릿 이미지로 다시 칠하고, Chrome에서는 색 아이콘(<code>ext-*.png</code>)을 쓴다.</p>
+  <div class="row">
+    <div class="panel light" style="color:#000">
+      <div class="tile"><svg class="icon" width="16" height="16"><use href="#glyph"/></svg><small>16</small></div>
+      <div class="tile"><svg class="icon" width="32" height="32"><use href="#glyph"/></svg><small>32</small></div>
+      <div class="tile" style="color:#007AFF"><svg class="icon" width="32" height="32"><use href="#glyph"/></svg><small>32 · 틴트(활성)</small></div>
+    </div>
+    <div class="panel dark" style="color:#fff">
+      <div class="tile"><svg class="icon" width="16" height="16"><use href="#glyph"/></svg><small>16</small></div>
+      <div class="tile"><svg class="icon" width="32" height="32"><use href="#glyph"/></svg><small>32</small></div>
+      <div class="tile" style="color:#0A84FF"><svg class="icon" width="32" height="32"><use href="#glyph"/></svg><small>32 · 틴트(활성)</small></div>
+    </div>
+  </div>
+
+  <h2>3. iPhone 홈 화면 목업</h2>
+  <p class="lead">60pt 타일, 라벨 "덧말". 다른 타일은 자리 표시다.</p>
+  <div class="row">
+    <div class="phone"><div class="screen">
+      <div class="time">9:41</div>
+      <div class="grid">
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic ours"><svg class="icon masked" width="60" height="60"><use href="#master"/></svg></div><span>덧말</span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+        <div class="app"><div class="ic"></div><span class="ph"></span></div>
+      </div>
+      <div class="dock"><div class="ic"></div><div class="ic"></div><div class="ic"></div><div class="ic"></div></div>
+    </div></div>
+    <div class="card" style="flex:1;min-width:260px">
+      <table>
+        <tr><th>역할</th><th>색</th><th>대비</th></tr>
+        <tr><td>바탕 · 쪽빛</td><td><span class="swatch" style="background:#223A5E"></span><code>#223A5E</code></td><td>흰색과 11.4:1</td></tr>
+        <tr><td>원문 블록 · 종이</td><td><span class="swatch" style="background:#F6F1E7"></span><code>#F6F1E7</code></td><td>바탕과 10.2:1</td></tr>
+        <tr><td>덧말 알약 · 청자</td><td><span class="swatch" style="background:#9ED8C6"></span><code>#9ED8C6</code></td><td>바탕과 7.1:1</td></tr>
+        <tr><td>dark 변형 바탕</td><td><span class="swatch" style="background:#1B3050"></span><code>#1B3050</code></td><td>블록과 12.1:1</td></tr>
+      </table>
+      <p class="lead" style="margin-top:12px">라벨은 <code>CFBundleDisplayName</code> 지역화로 ko=덧말, en=Deotmal.</p>
+    </div>
+  </div>
+
+  <h2>4. Safari 툴바 목업 (macOS)</h2>
+  <p class="lead">오른쪽 끝이 덧말 글리프(활성 상태). 그 옆은 다른 확장 자리. 아래 글줄은 확장이 켜진 페이지의 모습(루비 + 하이라이트).</p>
+  <div class="row" style="flex-direction:column;align-items:stretch">
+    <div>
+      <div class="mactb light">
+        <div class="lights"><span style="background:#FF5F57"></span><span style="background:#FEBC2E"></span><span style="background:#28C840"></span></div>
+        <div class="nav">‹ ›</div>
+        <div class="url">www3.nhk.or.jp/news/easy/</div>
+        <div class="tbbtn"><div class="puzzle"></div></div>
+        <div class="tbbtn active" style="color:#1d1d1f"><svg class="icon" width="16" height="16"><use href="#glyph"/></svg></div>
+      </div>
+      <div class="webrow light">政府は<ruby><span class="hl">地区</span><rt style="color:#223A5E;font-size:10px">지구</rt></ruby>の<ruby>住民<rt style="font-size:10px">じゅうみん</rt></ruby>に避難を呼びかけました。</div>
+    </div>
+    <div>
+      <div class="mactb dark">
+        <div class="lights"><span style="background:#FF5F57"></span><span style="background:#FEBC2E"></span><span style="background:#28C840"></span></div>
+        <div class="nav">‹ ›</div>
+        <div class="url">www3.nhk.or.jp/news/easy/</div>
+        <div class="tbbtn"><div class="puzzle"></div></div>
+        <div class="tbbtn active" style="color:#f5f5f7"><svg class="icon" width="16" height="16"><use href="#glyph"/></svg></div>
+      </div>
+      <div class="webrow dark">政府は<ruby><span class="hl" style="color:#111">地区</span><rt style="color:#9ED8C6;font-size:10px">지구</rt></ruby>の<ruby>住民<rt style="font-size:10px">じゅうみん</rt></ruby>に避難を呼びかけました。</div>
+    </div>
+  </div>
+
+  <h2>5. iOS Safari 주소 막대 목업</h2>
+  <p class="lead">iOS에서는 확장이 주소 막대의 확장 메뉴 안에 들어간다. 메뉴 항목 아이콘 자리에 글리프를 두었다.</p>
+  <div class="row">
+    <div class="iosbar light">
+      <div class="iosurl"><span class="aa">aA</span><span class="host">www3.nhk.or.jp</span><span style="color:#007AFF"><svg class="icon" width="20" height="20"><use href="#glyph"/></svg></span></div>
+      <div class="iosicons"><span>‹</span><span>›</span><span>⇪</span><span>▢</span><span>⧉</span></div>
+    </div>
+    <div class="iosbar dark">
+      <div class="iosurl"><span class="aa">aA</span><span class="host">www3.nhk.or.jp</span><span style="color:#0A84FF"><svg class="icon" width="20" height="20"><use href="#glyph"/></svg></span></div>
+      <div class="iosicons"><span>‹</span><span>›</span><span>⇪</span><span>▢</span><span>⧉</span></div>
+    </div>
+  </div>
+
+  <h2>6. 경쟁 아이콘과의 거리</h2>
+  <div class="card">
+    <table>
+      <tr><th>경쟁</th><th>모티프</th><th>덧말</th></tr>
+      <tr><td>Yomu Yomu · Yomu · Yomoyo</td><td>흰 「読」</td><td>글자 없음</td></tr>
+      <tr><td>Takoboto · Tadoku</td><td>문어·흰 덩어리 마스코트</td><td>마스코트 없음</td></tr>
+      <tr><td>Yomiwa</td><td>돋보기</td><td>돋보기 없음</td></tr>
+      <tr><td>Yomitan</td><td>파랑→보라 그라데이션 + 가나</td><td>단색 바탕, 가나 없음</td></tr>
+      <tr><td>10ten</td><td>검정 + 빨간 JA 탭 + 글자</td><td>쪽빛, 글자 없음</td></tr>
+      <tr><td>Yomi</td><td>검정 바탕 흰 글줄</td><td>유채색 바탕, 글자 블록 + 다른 색 알약</td></tr>
+    </table>
+  </div>
+</main>
+</body>
+</html>
