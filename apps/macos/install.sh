@@ -9,10 +9,12 @@ TARGET="$HOME/Applications/YomuKo.app"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 mkdir -p "$HOME/Applications"
+# 메뉴 막대에 남아 있는 설치본을 끈다 (새 앱과 함께 돌면 단축키가 두 번 잡힌다)
+pkill -f "$TARGET/Contents/MacOS/YomuKo" 2>/dev/null && sleep 1 || true
 rm -rf "$TARGET"
 ditto "$BUILT" "$TARGET"
 pluginkit -r "$BUILT/Contents/PlugIns/YomuKo Extension.appex" 2>/dev/null || true
 "$LSREGISTER" -u "$BUILT" 2>/dev/null || true
 rm -rf "$BUILT"
 "$LSREGISTER" -f "$TARGET"
-printf '\n✓ Mac 앱 설치 완료 (~/Applications/YomuKo.app). Safari를 다시 열고 설정 → 확장 프로그램에서 까치를 켜세요\n'
+printf '\n✓ Mac 앱 설치 완료 (~/Applications/YomuKo.app). Safari를 다시 열고 설정 → 확장 프로그램에서 까치를 켜고, 까치 앱을 다시 여세요\n'

@@ -34,6 +34,8 @@
 		E95E39F730820F78009B6EEA /* icon in Resources */ = {isa = PBXBuildFile; fileRef = E95E39EE30820F78009B6EEA /* icon */; };
 		E95E39F830820F78009B6EEA /* assets in Resources */ = {isa = PBXBuildFile; fileRef = E95E39EF30820F78009B6EEA /* assets */; };
 		E95E39F930820F78009B6EEA /* dict in Resources */ = {isa = PBXBuildFile; fileRef = E95E39F030820F78009B6EEA /* dict */; };
+		823DE21E50561E7B624DE9B1 /* BundleSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A35D14A88AEE93647A7A3126 /* BundleSchemeHandler.swift */; };
+		F323CAB4BEE1CC49C50CD631 /* SnapshotPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6F2F48BA688DA0AD7F3D7D0 /* SnapshotPage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,7 +67,7 @@
 		0553EF772D29BD8617E07D57 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TextRecognizer.swift; path = ../../apple/Shared/TextRecognizer.swift; sourceTree = SOURCE_ROOT; };
 		5F3D721B9388ACC5C154477D /* OpenSnapshotIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSnapshotIntent.swift; sourceTree = "<group>"; };
-		AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotStore.swift; sourceTree = "<group>"; };
+		AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SnapshotStore.swift; path = ../../apple/Shared/SnapshotStore.swift; sourceTree = SOURCE_ROOT; };
 		B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotWebView.swift; sourceTree = "<group>"; };
 		E95E39B830820F76009B6EEA /* YomuKo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YomuKo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E95E39BB30820F76009B6EEA /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -90,6 +92,8 @@
 		E95E39EE30820F78009B6EEA /* icon */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icon; path = "../../../extension/.output/safari-mv3/icon"; sourceTree = "<group>"; };
 		E95E39EF30820F78009B6EEA /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = "../../../extension/.output/safari-mv3/assets"; sourceTree = "<group>"; };
 		E95E39F030820F78009B6EEA /* dict */ = {isa = PBXFileReference; lastKnownFileType = folder; name = dict; path = "../../../extension/.output/safari-mv3/dict"; sourceTree = "<group>"; };
+		A35D14A88AEE93647A7A3126 /* BundleSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BundleSchemeHandler.swift; path = ../../apple/Shared/BundleSchemeHandler.swift; sourceTree = SOURCE_ROOT; };
+		A6F2F48BA688DA0AD7F3D7D0 /* SnapshotPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SnapshotPage.swift; path = ../../apple/Shared/SnapshotPage.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -139,6 +143,8 @@
 				B318559FB5AFCC0EA4BA5873 /* SnapshotWebView.swift */,
 				0B42A2D5D5D5F75BA32D72CF /* TextRecognizer.swift */,
 				AD6DD4E4138888AB040BE9C4 /* SnapshotStore.swift */,
+				A35D14A88AEE93647A7A3126 /* BundleSchemeHandler.swift */,
+				A6F2F48BA688DA0AD7F3D7D0 /* SnapshotPage.swift */,
 				E95E39C930820F76009B6EEA /* LaunchScreen.storyboard */,
 				E95E39CC30820F76009B6EEA /* Main.storyboard */,
 				E95E39CF30820F77009B6EEA /* Assets.xcassets */,
@@ -310,6 +316,8 @@
 				67BDC86CDD6D485BCB1562A9 /* SnapshotWebView.swift in Sources */,
 				828D91EDE2277C5B6032FD3B /* TextRecognizer.swift in Sources */,
 				D6717EC38AD49DA15CDFEA2B /* SnapshotStore.swift in Sources */,
+				823DE21E50561E7B624DE9B1 /* BundleSchemeHandler.swift in Sources */,
+				F323CAB4BEE1CC49C50CD631 /* SnapshotPage.swift in Sources */,
 				E95E39BC30820F76009B6EEA /* AppDelegate.swift in Sources */,
 				E95E39C630820F76009B6EEA /* SceneDelegate.swift in Sources */,
 			);
