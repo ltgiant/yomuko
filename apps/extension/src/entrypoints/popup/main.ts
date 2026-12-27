@@ -4,7 +4,7 @@ import { loadImageTextEnabled, saveImageTextEnabled } from '../../image-text/set
 import { loadDictionaryEnabled, saveDictionaryEnabled } from '../../popup/settings';
 import { renderSettings } from '../../settings/settings-page';
 
-// 정보 화면 (Safari 메뉴의 YomuKo). EDRDG 라이선스: 앱은 메뉴에서 여는 별도 화면에 출처를 밝힌다
+// 정보 화면 (Safari 메뉴의 까치). EDRDG 라이선스: 앱은 메뉴에서 여는 별도 화면에 출처를 밝힌다
 const SOURCES: readonly { name: string; detail: string; href: string }[] = [
   {
     name: 'JMdict',
@@ -44,7 +44,7 @@ const version = element('p');
 version.className = 'version';
 const settings = element('section');
 app.append(
-  element('h1', 'YomuKo'),
+  element('h1', '까치'),
   element('p', '일본어가 있는 웹페이지에서 단어를 누르거나(휴대폰) 마우스를 올리면(컴퓨터) 뜻을 보여 줍니다. 링크 안의 단어는 한 번 누르면 뜻, 다시 누르면 이동합니다.'),
   settings,
   element('h2', '출처'),

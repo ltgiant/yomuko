@@ -1,5 +1,5 @@
 {
-  "$comment": "확장 어댑터와 워커 요청 검증이 같은 기사 URL 규칙을 쓰는지 확인하는 공유 케이스. 기사 주소는 {id}/{id}.html이다(특집 페이지 제외). accept는 어댑터가 보내는 정규화된 URL과 기사 ID, reject는 둘 다 거부해야 하는 URL이다. 확장(vitest)과 워커(pytest)가 함께 읽는다.",
+  "$comment": "워커 요청 검증의 기사 URL 규칙 케이스. 기사 주소는 {id}/{id}.html이다(특집 페이지 제외). accept는 받아야 하는 정규화된 URL과 기사 ID, reject는 거부해야 하는 URL이다. 워커(pytest)가 읽는다. 확장의 NHK 어댑터는 ADR-10에서 걷어냈다.",
   "nhk-easy": {
     "accept": [
       {

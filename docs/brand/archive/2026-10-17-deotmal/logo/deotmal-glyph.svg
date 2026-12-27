@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+  <title>덧말 Deotmal — 툴바 글리프 (단색, currentColor, 16단위 격자)</title>
+  <desc>Safari 템플릿 이미지·Chrome 단색 상태용. 블록 6×6 둘, 그 위에 덧말 알약 10×2.</desc>
+  <rect x="3" y="3" width="10" height="2" rx="1"/>
+  <rect x="1" y="7" width="6" height="6" rx="1.5"/>
+  <rect x="9" y="7" width="6" height="6" rx="1.5"/>
+</svg>

@@ -1,0 +1,202 @@
+name,root,territory,hangul,latin,katakana,story,tier1,tier1_reason
+Oneum,oneum,한자음 다리(건너기·디딤),온음,Oneum,オヌム,"音을 일본어로 on, 한국어로 eum이라 읽는다. 같은 글자 두 읽기, 음악의 온음",keep,
+Haneum,haneum,한자음 다리(건너기·디딤),한음,Haneum,ハヌム,"漢音·韓音, 한국 한자음. 오성과 한음의 그 한음",keep,
+Eumgil,eum,한자음 다리(건너기·디딤),음길,Eumgil,ウムギル,한자음이 놓아 주는 길,keep,
+Eumdari,eum,한자음 다리(건너기·디딤),음다리,Eumdari,ウムダリ,한자음 다리,cut,"""Dari""(언어명) 포함, 4음절"
+Dari,dari,한자음 다리(건너기·디딤),다리,Dari,ダリ,다리(橋),cut,다리(Dari)는 아프가니스탄 공용어 이름. 어학 범주에서 언어명과 혼동
+Doldari,dari,한자음 다리(건너기·디딤),돌다리,Doldari,ドルダリ,돌다리도 두들겨 보고 건너라: 단어를 톡 두드리고 건넌다,cut,"""Dari""(언어명)를 포함. 속담의 뜻이 ""조심""이라 흐름과 어긋남"
+Jinggeom,jinggeom,한자음 다리(건너기·디딤),징검,Jinggeom,ジンゴム,징검다리: 아는 한자가 디딤돌,keep,
+Jinggeomdari,jinggeom,한자음 다리(건너기·디딤),징검다리,Jinggeomdari,ジンゴムダリ,징검다리 전체,cut,"라틴 12자 초과(G5), 4음절"
+Didim,didim,한자음 다리(건너기·디딤),디딤,Didim,ディディム,디딤: 발을 디디는 곳,keep,
+Didimdol,didim,한자음 다리(건너기·디딤),디딤돌,Didimdol,ディディムドル,디딤돌,cut,"디딤돌대출(정부 주택 대출 상품)이 검색을 차지(추론, 3단계에서 확인 안 함)"
+Tobi,tobi,위장 브리프: 정원 징검돌 이름,토비,Tobi,トビ,飛び石(징검돌)의 飛び. 한 단어씩 건너뛴다,keep,
+Tobiishi,tobi,위장 브리프: 정원 징검돌 이름,토비이시,Tobiishi,トビイシ,飛び石 전체,cut,"라틴 8자지만 일본어 보통명사 그대로(J 유형 53% 붐빔), 토비 쪽으로 대표"
+Ishi,ishi,위장 브리프: 정원 징검돌 이름,이시,Ishi,イシ,"石, 디딤돌",keep,
+Dol,dol,위장 브리프: 정원 징검돌 이름,돌,Dol,ドル,"돌, 디딤돌",keep,
+Naru,naru,위장 브리프: 강 건너는 나룻배 이름,나루,Naru,ナル,나루: 강을 건너는 배가 닿는 곳,cut,경쟁 고유 이름 maru와 같거나 한 글자 차이
+Hannaru,naru,위장 브리프: 강 건너는 나룻배 이름,한나루,Hannaru,ハンナル,한(韓·漢)+나루: 한자음으로 건너는 나루,keep,
+Narut,naru,위장 브리프: 강 건너는 나룻배 이름,나룻,Narut,ナルッ,나룻배의 나룻,cut,"받침 ㅅ 단독 표기 어색, 나루 쪽으로 대표"
+Ieum,ieum,한자음 다리(건너기·디딤),이음,Ieum,イウム,이음: 두 말을 잇는다,keep,
+Sai,sai,한자음 다리(건너기·디딤),사이,Sai,サイ,두 언어 사이,keep,
+Hashi,hashi,한자음 다리(건너기·디딤),하시,Hashi,ハシ,橋,keep,
+Kakehashi,hashi,한자음 다리(건너기·디딤),가케하시,Kakehashi,カケハシ,架け橋,cut,Kakehashi Project(일본 정부 교류 사업)가 이름을 씀(추론)
+Banban,banban,한자음 다리(건너기·디딤),반반,Banban,バンバン,반은 이미 아는 말,cut,Garten of Banban(유명 인디 공포 게임)과 반반치킨이 검색을 차지(추론)
+Imi,imi,한자음 다리(건너기·디딤),이미,Imi,イミ,"한국어 ""이미""(already) = 일본어 意味(뜻): 이미 아는 뜻",cut,경쟁 고유 이름 emi와 같거나 한 글자 차이; 경쟁 고유 이름 imiwa?와 한 음절 차이(G2 이웃 규칙)
+Imido,imi,한자음 다리(건너기·디딤),이미도,Imido,イミド,이미 + 도,cut,"""이미도""는 한국어로 어색한 조각, imiwa? 이웃"
+Ihae,ihae,한·일 같은 소리 한자어,이해,Ihae,イヘ,理解를 한국어로 읽으면 이해,cut,理解 = rikai(금지 어근 #11)의 한국어 읽기이자 흔한 보통명사(기술적)
+Eumhun,eumhun,한자음 다리(건너기·디딤),음훈,Eumhun,オンクン,"音訓, 한자의 음과 훈",keep,
+Ojak,ojak,위장 브리프: 반가운 소식 새 이름,오작,Ojak,オジャク,오작교(까치 다리)의 오작,cut,"""오작""은 오작동을 떠올림, 단독 뜻 없음"
+Ojakgyo,ojak,위장 브리프: 반가운 소식 새 이름,오작교,Ojakgyo,オジャッキョ,오작교: 까치·까마귀가 놓는 다리. 일본 칠석에도 鵲の橋가 있다,cut,"라틴 표기 Ojakgyo 7자이나 발음·철자 설명 비용이 큼, 까치 쪽으로 대표"
+Kkachi,kkachi,위장 브리프: 반가운 소식 새 이름,까치,Kkachi,カチ,"까치: 반가운 소식을 물어 오는 새, 칠석에 다리를 놓는 새(한·일 공통)",keep,
+Kasasagi,kasasagi,위장 브리프: 반가운 소식 새 이름,카사사기,Kasasagi,カササギ,"鵲, 일본어로 까치",cut,"일본어 보통명사(J 유형), 한국어 화자에게 낯섦, 까치 쪽으로 대표"
+Magpie,magpie,위장 브리프: 반가운 소식 새 이름,맥파이,Magpie,マグパイ,"까치, 반짝이는 것을 모으는 새",cut,"Magpie Brewing(서울의 유명 크래프트 맥주) 등 한국 검색을 차지(추론), 한국어 화자에게 까치보다 낯섦"
+Horong,horong,위장 브리프: 독서등 이름,호롱,Horong,ホロン,호롱불: 밤에 책을 비추던 작은 등,keep,
+Chorong,chorong,위장 브리프: 독서등 이름,초롱,Chorong,チョロン,"청사초롱, 초롱초롱한 눈",cut,"박초롱(Apink)이 검색을 차지, 일본어 ちょろい(쉬운·만만한) 속어와 가까움"
+Bandi,bandi,위장 브리프: 독서등 이름,반디,Bandi,バンディ,반딧불이,cut,"반디집(Bandizip, 한국 압축 프로그램)·반디앤루니스가 검색을 차지"
+Deungbul,deungbul,위장 브리프: 독서등 이름,등불,Deungbul,ドゥンブル,등불,cut,"라틴 표기 Deungbul이 영어 화자에게 읽기 어려움(eu), 등불은 흔한 상호"
+Malgeum,malgeum,빛·밝아짐,맑음,Malgeum,マルグム,맑음: 흐리던 페이지가 갠다,keep,
+Gaem,gaem,빛·밝아짐,갬,Gaem,ゲム,날이 갬,cut,라틴 Gaem이 game으로 읽힘
+Haetsal,haetsal,빛·밝아짐,햇살,Haetsal,ヘッサル,햇살,cut,"라틴 표기 거침(ts 연속), 흔한 상호"
+Byeot,byeot,빛·밝아짐,볕,Byeot,ビョッ,볕,cut,라틴 표기 Byeot 읽기 어려움
+Banjjak,banjjak,빛·밝아짐,반짝,Banjjak,パンチャク,반짝 알아본다,cut,"라틴 표기 jj 읽기 어려움, 흔한 상호"
+Yunseul,yunseul,빛·밝아짐,윤슬,Yunseul,ユンスル,윤슬: 물비늘 위 햇빛,keep,
+Saebyeok,saebyeok,빛·밝아짐,새벽,Saebyeok,セビョク,새벽,cut,"흔한 상호, 라틴 거침"
+Dongteum,dongteum,빛·밝아짐,동틈,Dongteum,ドントゥム,동이 트다,cut,"라틴 거침, 뜻이 일상어가 아님"
+Wick,wick,위장 브리프: 독서등 이름,윅,Wick,ウィック,심지,keep,
+Glint,glint,빛·밝아짐,글린트,Glint,グリント,반짝임,keep,
+Lume,lume,빛·밝아짐,룸,Lume,ルーム,빛,cut,"Lume(데오드란트 브랜드)·흔한 앱 이름(추론), 한국어 화자에게 room으로 읽힘"
+Akari,akari,빛·밝아짐,아카리,Akari,アカリ,明かり,cut,AKARI(이사무 노구치의 등 브랜드) 상표
+Hikari,hikari,빛·밝아짐,히카리,Hikari,ヒカリ,光,cut,"일본어 보통명사, 흔한 이름(JR 신칸센 히카리 등)"
+Hotaru,hotaru,위장 브리프: 독서등 이름,호타루,Hotaru,ホタル,"蛍, 반딧불이",keep,
+Lantern,lantern,위장 브리프: 독서등 이름,랜턴,Lantern,ランタン,등,cut,Lantern(검열 우회 VPN)이 앱 검색을 차지
+Hoya,hoya,위장 브리프: 독서등 이름,호야,Hoya,ホヤ,남포등의 유리 갓,cut,HOYA(일본 광학 기업) 상표
+Teuim,teuim,열림(창·문·틈),트임,Teuim,トゥイム,말문이 트이듯 글눈이 트인다,keep,
+Yeolsoe,yeolsoe,열림(창·문·틈),열쇠,Yeolsoe,ヨルセ,열쇠,cut,"라틴 표기 거침(eo, oe), 흔한 보통명사"
+Mado,mado,열림(창·문·틈),마도,Mado,マド,"窓, 창",keep,
+Hiraku,hiraku,열림(창·문·틈),히라쿠,Hiraku,ヒラク,"開く, 연다",cut,일본어 동사 그대로(J 유형 붐빔)
+Pyeolchim,pyeolchim,열림(창·문·틈),펼침,Pyeolchim,ピョルチム,펼침,cut,라틴 표기 거침
+Changmun,changmun,열림(창·문·틈),창문,Changmun,チャンムン,창문,cut,"흔한 보통명사(기술적), 라틴 거침"
+Deulchang,deulchang,열림(창·문·틈),들창,Deulchang,トゥルチャン,들어 올리는 창,cut,"낯선 말, 라틴 거침"
+Mulkko,mulkko,열림(창·문·틈),물꼬,Mulkko,ムルコ,물꼬를 트다,cut,"라틴 kk, 낯선 관용구"
+Teum,teum,열림(창·문·틈),틈,Teum,トゥム,틈,cut,"틈은 ""틈새""·""틈틈이"" 흔한 상호, 라틴 짧고 무의미"
+Kkaechim,kkaechim,열림(창·문·틈),깨침,Kkaechim,ケチム,글을 깨치다,cut,"라틴 kk, 4음절 표기 어려움"
+Mieru,mieru,열림(창·문·틈),미에루,Mieru,ミエル,"見える, 보인다",keep,
+Boyeo,boyeo,열림(창·문·틈),보여,Boyeo,ボヨ,보여,cut,"흔한 활용형, 라틴 Boyeo 어색"
+Geulnun,geulnun,열림(창·문·틈),글눈,Geulnun,グルヌン,글눈: 글을 볼 줄 아는 눈,keep,
+Tobira,tobira,열림(창·문·틈),토비라,Tobira,トビラ,扉,cut,TOBIRA(유명 일본어 중상급 교재) 상표
+Sulsul,sulsul,읽은 뒤의 흐름(술술·막힘 없음),술술,Sulsul,スルスル,술술 읽힌다(ko) / すらすら·スルスル(ja): 막힘 없이,keep,
+Surasura,surasura,읽은 뒤의 흐름(술술·막힘 없음),스라스라,Surasura,スラスラ,すらすら読める,cut,"일본어 의태어 그대로(J 유형), 한국어 화자에게 뜻 없음, 일본 아동 학습 앱 다수(추론)"
+Solsol,solsol,읽은 뒤의 흐름(술술·막힘 없음),솔솔,Solsol,ソルソル,솔솔,cut,"뜻이 읽기와 멀다(재미가 솔솔), 라틴 Solsol은 sol(태양) 반복"
+Cheokcheok,cheok,읽은 뒤의 흐름(술술·막힘 없음),척척,Cheokcheok,チョクチョク,척척 알아본다,cut,라틴 12자에 가깝고 읽기 어려움
+Ssokssok,ssok,읽은 뒤의 흐름(술술·막힘 없음),쏙쏙,Ssokssok,ッソクッソク,머리에 쏙쏙,cut,라틴 ss·kss 읽기 어려움
+Sseuk,sseuk,읽은 뒤의 흐름(술술·막힘 없음),쓱,Sseuk,スッ,쓱 훑으면,cut,"SSG닷컴의 ""쓱"" 광고 슬로건이 차지"
+Majung,majung,곁·마중(조력자),마중,Majung,マジュン,모르는 단어를 마중 나간다,keep,
+Majungmul,majung,곁·마중(조력자),마중물,Majungmul,マジュンムル,마중물: 펌프에 붓는 첫 물. 아는 한자음이 마중물,keep,
+Silmari,silmari,읽은 뒤의 흐름(술술·막힘 없음),실마리,Silmari,シルマリ,실마리: 엉킨 문장을 푸는 첫 실 끝,keep,
+Yeoul,yeoul,읽은 뒤의 흐름(술술·막힘 없음),여울,Yeoul,ヨウル,여울,keep,
+Ieo,ieo,읽은 뒤의 흐름(술술·막힘 없음),이어,Ieo,イオ,이어 읽기,cut,"라틴 3자 모음뿐, 검색 소유 불가"
+Ttak,ttak,읽은 뒤의 흐름(술술·막힘 없음),딱,Ttak,タッ,딱 알아본다,cut,"라틴 tt, 흔한 부사"
+Saida,saida,읽은 뒤의 흐름(술술·막힘 없음),사이다,Saida,サイダ,답답함을 뚫는 사이다,cut,"칠성사이다 등 음료가 검색 차지, 인터넷 속어 톤"
+Aha,aha,읽은 뒤의 흐름(술술·막힘 없음),아하,Aha,アハ,아하,cut,"흔한 감탄사, 영어 a-ha·밴드 a-ha, 소유 불가"
+Wakaru,wakaru,읽은 뒤의 흐름(술술·막힘 없음),와카루,Wakaru,ワカル,分かる,cut,"일본어 동사 그대로(J 유형 붐빔), 일본어 학습 앱 다수(추론)"
+Naruhodo,naru,읽은 뒤의 흐름(술술·막힘 없음),나루호도,Naruhodo,ナルホド,なるほど,cut,경쟁 고유 이름 naruhodo와 같거나 한 글자 차이; CWS Naruhodo(같은 범주 확장)와 동일 이름
+Kkeut,kkeut,읽은 뒤의 흐름(술술·막힘 없음),끝,Kkeut,クッ,끝까지 읽는다,cut,"""끝""은 종료를 뜻해 앱 이름으로 부정적"
+Gyeot,gyeot,곁·마중(조력자),곁,Gyeot,キョッ,곁,cut,라틴 표기 Gyeot 읽기 어려움
+Jjak,jjak,곁·마중(조력자),짝,Jjak,チャク,짝,cut,"라틴 jj, 흔한 말"
+Beot,beot,곁·마중(조력자),벗,Beot,ボッ,벗,cut,라틴 Beot 읽기 어려움(beet)
+Gilbeot,gilbeot,곁·마중(조력자),길벗,Gilbeot,キルボッ,길벗,cut,"길벗(일본어 교재 ""길벗이지톡""을 내는 출판사)이 같은 범주에서 이름을 씀"
+Giljabi,giljabi,곁·마중(조력자),길잡이,Giljabi,キルジャビ,길잡이,cut,"흔한 보통명사(내비 앱 다수, 추론), 4음절 느낌"
+Tomo,tomo,곁·마중(조력자),토모,Tomo,トモ,友,cut,"일본어 보통명사, 흔한 앱·상호(추론)"
+Saem,saem,곁·마중(조력자),샘,Saem,セム,샘(물이 솟는 곳)과 쌤(선생님),keep,
+Nabi,nabi,한국어 고유어 임의 사용,나비,Nabi,ナビ,"나비(ko) = ナビ(ja, 길 안내). 단어에 내려앉는 나비",keep,
+Gaon,gaon,한국어 고유어 임의 사용,가온,Gaon,ガオン,가운데,cut,가온차트(음악 차트)가 검색 차지
+Nuri,nuri,한국어 고유어 임의 사용,누리,Nuri,ヌリ,세상,cut,"흔한 이름(누리호, 누리꿈 등)"
+Haru,haru,한국어 고유어 임의 사용,하루,Haru,ハル,하루(ko)·春(ja),cut,"경쟁 고유 이름 maru와 같거나 한 글자 차이; 흔한 이름(하루 앱 다수, 추론)"
+Sori,sori,한국어 고유어 임의 사용,소리,Sori,ソリ,소리,cut,"흔한 보통명사(소리 앱 다수, 추론)"
+Baro,baro,한국어 고유어 임의 사용,바로,Baro,バロ,바로 보인다,cut,바로고(배달 대행) 등 흔한 상호
+Machim,machim,한국어 고유어 임의 사용,마침,Machim,マチム,마침 필요할 때,cut,라틴 Machim이 machine처럼 읽힘
+Mundeuk,mundeuk,한국어 고유어 임의 사용,문득,Mundeuk,ムンドゥク,문득 보인다,cut,라틴 eu 읽기 어려움
+Narae,narae,한국어 고유어 임의 사용,나래,Narae,ナレ,날개,cut,박나래(방송인)가 검색 차지
+Garam,garam,한국어 고유어 임의 사용,가람,Garam,ガラム,강,cut,garam masala가 영어 검색을 차지
+Ara,ara,한국어 고유어 임의 사용,아라,Ara,アラ,"바다, 알아",cut,"흔한 이름(아라 앱 다수, 추론)"
+Dalbit,dalbit,한국어 고유어 임의 사용,달빛,Dalbit,ダルビッ,달빛,cut,"라틴 표기 bit 연상, 흔한 상호"
+Dure,dure,한국어 고유어 임의 사용,두레,Dure,ドゥレ,두레,cut,"두레생협 등 흔한 상호, 라틴 dure(프랑스어 단단한)"
+Ttobak,ttobak,한국어 고유어 임의 사용,또박,Ttobak,トバク,또박또박,cut,"라틴 tt, 일본어 トバク(賭博 도박!)로 읽힘"
+Neomeo,neomeo,한국어 고유어 임의 사용,너머,Neomeo,ノモ,페이지 너머,keep,
+Moa,moa,한국어 고유어 임의 사용,모아,Moa,モア,모아,cut,"흔한 이름(모아 앱 다수, 추론)"
+Sum,sum,한국어 고유어 임의 사용,숨,Sum,スム,숨,cut,영어 sum(합계)
+Gil,gil,한국어 고유어 임의 사용,길,Gil,ギル,길,cut,"영어 gill(아가미), 흔한 말"
+Bom,bom,한국어 고유어 임의 사용,봄,Bom,ボム,"봄, 본다",cut,영어 bomb와 같은 발음
+Nunchi,nunchi,한국어 고유어 임의 사용,눈치,Nunchi,ヌンチ,눈치로 읽는다,cut,"영어권 책 ""The Power of Nunchi"", 사람 눈치를 뜻해 읽기와 다른 일"
+Gyeol,gyeol,한국어 고유어 임의 사용,결,Gyeol,キョル,글결,cut,라틴 표기 Gyeol 읽기 어려움
+Kkum,kkum,한국어 고유어 임의 사용,꿈,Kkum,クム,꿈,cut,"라틴 kk, 흔한 말"
+Sappun,sappun,한국어 고유어 임의 사용,사뿐,Sappun,サップン,사뿐히 건넌다,cut,라틴 Sappun 어색(sap)
+Dodam,dodam,한국어 고유어 임의 사용,도담,Dodam,ドダム,도담도담 자라다,cut,"아기·아이 성장을 뜻해 ""유치하다 아님""과 충돌"
+Garak,garak,한국어 고유어 임의 사용,가락,Garak,ガラク,가락,cut,가락시장이 검색 차지
+Nadeul,nadeul,위장 브리프: 강 건너는 나룻배 이름,나들,Nadeul,ナドゥル,나들목: 건너가는 목,keep,
+Geonneo,geonneo,위장 브리프: 강 건너는 나룻배 이름,건너,Geonneo,コンノ,건너,cut,라틴 표기 거침
+Sinae,sinae,한국어 고유어 임의 사용,시내,Sinae,シネ,시내(작은 냇물),cut,시내(downtown)로 먼저 읽힘
+Gaeul,gaeul,한국어 고유어 임의 사용,개울,Gaeul,ケウル,개울: 징검돌을 놓는 작은 물,keep,
+Dogu,dogu,한·일 같은 소리 한자어,도구,Dogu,ドウグ,道具 = 도구 = どうぐ,cut,"土偶(도구, 토우)와 일본어 동음, 道具는 흔한 보통명사(기술적: 도구)"
+Kibun,kibun,한·일 같은 소리 한자어,기분,Kibun,キブン,気分 = 기분,cut,뜻이 제품과 무관(기분)
+Muri,muri,한·일 같은 소리 한자어,무리,Muri,ムリ,無理 = 무리,cut,"경쟁 고유 이름 mugi와 같거나 한 글자 차이; 무리(無理, 불가능) 부정적"
+Annae,annae,한·일 같은 소리 한자어,안내,Annae,アンナイ,案内 = 안내 = あんない,cut,"안내는 보통명사(기술적), 라틴 annae/annai 표기 갈림"
+Junbi,junbi,한·일 같은 소리 한자어,준비,Junbi,ジュンビ,準備,cut,뜻이 제품과 무관
+Gandan,gandan,한·일 같은 소리 한자어,간단,Gandan,カンタン,簡単,cut,"Easy와 같은 뜻(금지 어근 #16 의미 중복), 기술적"
+Sinmun,sinmun,한·일 같은 소리 한자어,신문,Sinmun,シンブン,新聞,cut,신문(newspaper)은 기술적이고 NHK·뉴스에 묶임
+Uimi,uimi,한·일 같은 소리 한자어,의미,Uimi,イミ,意味 = 의미 = いみ,cut,"意味(imi) = imiwa? 이웃, 보통명사"
+Munjang,munjang,한·일 같은 소리 한자어,문장,Munjang,ブンショウ,文章,cut,보통명사(기술적)
+Hanmun,hanmun,한·일 같은 소리 한자어,한문,Hanmun,カンブン,漢文,cut,한문은 고전 한문 과목(다른 범주)
+Ferry,ferry,위장 브리프: 강 건너는 나룻배 이름,페리,Ferry,フェリー,나룻배,cut,"보통명사, 페리 운항사·예약 앱 다수(추론)"
+Ripple,ripple,영어 실제 단어 임의 사용,리플,Ripple,リップル,물결,cut,Ripple(XRP 암호화폐)이 검색 차지
+Cairn,cairn,영어 실제 단어 임의 사용,케언,Cairn,ケルン,길을 알려 주는 돌무더기,cut,"한국어 화자에게 낯선 단어, Cairn(테리어 견종, 여러 기업)"
+Inkling,inkling,영어 실제 단어 임의 사용,잉클링,Inkling,インクリング,어렴풋이 안다,cut,"Splatoon의 Inkling(닌텐도 캐릭터) 상표, 한국어 화자에게 낯섦"
+Gist,gist,영어 실제 단어 임의 사용,지스트,Gist,ジスト,요지,cut,GitHub Gist가 검색 차지
+Gloss,gloss,영어 실제 단어 임의 사용,글로스,Gloss,グロス,낱말 풀이(주석),cut,"립글로스로 먼저 읽힘, 기술적(주석)"
+Margin,margin,영어 실제 단어 임의 사용,마진,Margin,マージン,여백 주석,cut,증권 마진으로 먼저 읽힘
+Sidenote,sidenote,영어 실제 단어 임의 사용,사이드노트,Sidenote,サイドノート,곁주석,cut,"라틴 8자이나 기술적, 메모 앱 다수(추론)"
+Kite,kite,영어 실제 단어 임의 사용,카이트,Kite,カイト,연,cut,"흔한 단어, 앱 다수(추론)"
+Wren,wren,영어 실제 단어 임의 사용,렌,Wren,レン,굴뚝새,cut,"한국어 화자에게 낯선 새 이름, 발음 렌"
+Hop,hop,영어 실제 단어 임의 사용,홉,Hop,ホップ,건너뛰기,cut,흔한 단어
+Nudge,nudge,영어 실제 단어 임의 사용,넛지,Nudge,ナッジ,살짝 거들기,cut,"행동경제학 용어, 흔한 앱"
+Cue,cue,영어 실제 단어 임의 사용,큐,Cue,キュー,실마리,cut,"흔한 단어, 검색 소유 불가"
+Stepstone,stepstone,영어 실제 단어 임의 사용,스텝스톤,Stepstone,ステップストーン,디딤돌,cut,StepStone(독일 채용 플랫폼) 상표
+Pebble,pebble,영어 실제 단어 임의 사용,페블,Pebble,ペブル,조약돌,cut,"Pebble(스마트워치, 2025 부활) 상표"
+Ember,ember,영어 실제 단어 임의 사용,엠버,Ember,エンバー,잉걸불,cut,"경쟁 고유 이름 ember와 같거나 한 글자 차이; 같은 범주 Ember(Read & Learn Languages, Mac)와 동일"
+Onmi,onmi,세 표기 가벼운 조어,온미,Onmi,オンミ,音 + 味(뜻),keep,
+Hanmi,hanmi,세 표기 가벼운 조어,한미,Hanmi,ハンミ,韓 + 味,cut,"한미(韓美, 한국-미국)·한미약품이 검색 차지"
+Sumi,sumi,세 표기 가벼운 조어,수미,Sumi,スミ,"墨, 먹",cut,"흔한 여성 이름(수미), 墨 sumi는 서예·화방 상호 다수"
+Meok,meok,세 표기 가벼운 조어,먹,Meok,モク,먹(먹물),cut,먹다(eat)·먹방을 떠올림
+Hanji,hanji,세 표기 가벼운 조어,한지,Hanji,ハンジ,한지(韓紙). hanja와 kanji 사이 소리,cut,"Kanji와 한 글자 차이(금지 어근 #4의 이웃), 한지 공예 상호 다수"
+Mokdok,mokdok,세 표기 가벼운 조어,묵독,Mokdok,モクドク,黙読,cut,"묵독은 무거운 어감, -dok(読) 끝은 주의 목록(청독·Tadoku)"
+Hanaru,hanaru,세 표기 가벼운 조어,하나루,Hanaru,ハナル,한 + 나루,cut,"하나루로 쓰면 ""하나+루""로 읽혀 나루가 안 보임, 일본어 はなる(離る) 고어"
+Eumpyo,eumpyo,세 표기 가벼운 조어,음표,Eumpyo,オンピョウ,音標: 소리 표시,cut,음표(music note)로 읽혀 음악 앱처럼 보임
+Onda,onda,세 표기 가벼운 조어,온다,Onda,オンダ,온다(이해가 온다) / 音だ,cut,"스페인어·포르투갈어 onda(파도) 흔한 상호, 라디오 앱 다수(추론)"
+Gachi,gachi,세 표기 가벼운 조어,가치,Gachi,ガチ,같이 [가치],cut,일본어 ガチ(진심·하드코어) 속어
+Kachi,kachi,세 표기 가벼운 조어,카치,Kachi,カチ,까치의 다른 로마자,variant,까치의 라틴 표기 비교용(별도 이름 아님). 일본어 勝ち·価値와 소리 같음
+Sulmal,sulsul,세 표기 가벼운 조어,술말,Sulmal,スルマル,술술 + 말,cut,"""술 말""로 읽혀 술(알코올)이 더 보임"
+Ttatta,ttatta,세 표기 가벼운 조어,따따,Ttatta,タッタ,톡톡,cut,"라틴 tt, 뜻 약함"
+Ondal,ondal,세 표기 가벼운 조어,온달,Ondal,オンダル,온달,cut,바보 온달(설화 인물)
+Yeoni,yeoni,세 표기 가벼운 조어,연이,Yeoni,ヨニ,연(鳶),cut,"라틴 표기 어색, 여성 이름처럼 들림"
+Dami,dami,세 표기 가벼운 조어,다미,Dami,ダミ,담다,cut,흔한 여성 이름
+Narami,naru,세 표기 가벼운 조어,나라미,Narami,ナラミ,나란히,cut,"뜻이 약한 조어, 나란히 연상 약함"
+Ttuim,teuim,세 표기 가벼운 조어,뜨임,Ttuim,トゥイム,눈이 뜨이다,cut,"""뜨임""은 ""눈에 뜨이다"" 뜻이 약하고 라틴 tt"
+Nunttim,nun,세 표기 가벼운 조어,눈뜸,Nunttim,ヌントゥム,눈뜸,cut,라틴 표기 어려움
+Gameun,gam,세 표기 가벼운 조어,감은,Gameun,カムン,감,cut,"뜻 없음, 감은(눈을 감은) 부정적"
+Onum,onum,세 표기 공통 라틴 조어(3라운드),오눔,Onum,オヌム,"音을 일본어로 on, 한국어로 eum이라 읽는 두 소리를 한 단어로",keep,
+Pica,pica,세 표기 공통 라틴 조어(3라운드),피카,Pica,ピカ,"까치의 학명 Pica pica, 활자 단위 pica(12pt), 일본어 ピカッ(번뜩 알아챔)",keep,
+Hanon,hanon,세 표기 공통 라틴 조어(3라운드),하논,Hanon,ハノン,漢 + 音(on),cut,"Hanon(하논, 피아노 교본의 대명사)이 한국 검색을 차지(음악 범주로 읽힘)"
+Hankyo,hankyo,세 표기 공통 라틴 조어(3라운드),한쿄,Hankyo,ハンキョウ,"韓·漢 + 橋(교), 일본어 反響(울림)",cut,"라틴 Hankyo가 일본어 反響·阪急(Hankyu)으로 먼저 읽히고 한국어 한교(韓僑)는 낯섦, 설명 비용 큼"
+Onji,onji,세 표기 공통 라틴 조어(3라운드),온지,Onji,オンジ,音字: 소리를 적는 글자,cut,"일본어 音痴(おんち, 음치)와 소리 가까움, 한국어 뜻 없음"
+Sae,sae,세 표기 공통 라틴 조어(3라운드),새,Sae,サエ,새(bird·new) + 冴え(머리가 맑게 트임),keep,
+Onbit,onbit,세 표기 공통 라틴 조어(3라운드),온빛,Onbit,オンビッ,音 + 빛,keep,
+Hanbit,hanbit,세 표기 공통 라틴 조어(3라운드),한빛,Hanbit,ハンビッ,한(韓·漢) + 빛,cut,한빛미디어(IT 출판사)·한빛원전이 검색 차지
+Kanon,kanon,세 표기 공통 라틴 조어(3라운드),카논,Kanon,カノン,漢音(かんおん) 줄임,cut,Canon(카메라)·Kanon(애니메이션) 소리와 같음
+Ruri,ruri,세 표기 공통 라틴 조어(3라운드),루리,Ruri,ルリ,瑠璃: 까치 날개의 청록 광택,cut,"이야기가 약함(설명해야 까치와 이어짐), 흔한 일본 여성 이름"
+Mimi,mimi,세 표기 공통 라틴 조어(3라운드),미미,Mimi,ミミ,意味의 味 + 耳(귀),cut,"흔한 이름·브랜드, 아기 말투(유치함), 이야기가 약함"
+Oto,oto,세 표기 공통 라틴 조어(3라운드),오토,Oto,オト,音(おと),cut,"한국어 오토(auto, 자동차)로 먼저 읽힘"
+Kasa,kasa,세 표기 공통 라틴 조어(3라운드),카사,Kasa,カサ,kasasagi(까치) 앞부분,cut,"일본어 傘(우산), 한국어 뜻 없음"
+Porong,porong,친근한 의성·의태어(3라운드),포롱,Porong,ポロン,포롱포롱: 작은 새가 가볍게 날아오르는 소리. 단어에서 단어로 포롱,keep,
+Tongtong,tongtong,친근한 의성·의태어(3라운드),통통,Tongtong,トントン,통통(ko)·トントン(ja) 둘 다 톡톡 두드리는 소리. 단어를 통통 두드리면 뜻이 나온다,keep,
+Kok,kok,친근한 의성·의태어(3라운드),콕,Kok,コク,콕 찍어 알려 준다,cut,"라틴 Kok이 영어 cock과 같은 소리(G3 위험), 네덜란드어 요리사"
+Ttokttok,ttok,친근한 의성·의태어(3라운드),똑똑,Ttokttok,トクトク,"똑똑(노크 소리, 똑똑하다)",cut,"라틴 tt 연속, 12자 근접, 표기 어려움"
+Banga,banga,친근한 의성·의태어(3라운드),반가,Banga,バンガ,반가운 소식(까치가 물어 오는) + 반가워,keep,
+Malang,malang,친근한 의성·의태어(3라운드),말랑,Malang,マラン,말랑말랑: 굳은 문장이 말랑해진다,cut,"금지 어근 lang; 이야기가 읽기와 멀다(말랑함), 인도네시아 도시 Malang이 라틴 검색 차지"
+Pong,pong,친근한 의성·의태어(3라운드),퐁,Pong,ポン,"단어가 퐁 하고 풀린다, ポン(가볍게 누르는 소리)",cut,"Pong(아타리 게임) 상표, 흔한 의성어"
+Tok,tok,친근한 의성·의태어(3라운드),톡,Tok,トク,톡 건드리면,cut,"카카오톡의 ""톡""이 한국 검색과 연상을 차지"
+Sasak,sasak,친근한 의성·의태어(3라운드),사삭,Sasak,ササッ,사삭(빠르게 스치는 소리) / ささっと(일본어: 재빨리),keep,
+Soksok,soksok,친근한 의성·의태어(3라운드),속속,Soksok,ソクソク,"속속(續續, 차례차례) / 쏙쏙",cut,"뜻이 약하고 쏙쏙과 헷갈림, 일본어 続々(ぞくぞく)와 소리 다름"
+Dotori,dotori,"마스코트가 될 수 있는 동물, 이야기 있음(3라운드)",도토리,Dotori,ドトリ,다람쥐가 도토리를 모으듯 단어를 모은다,cut,싸이월드 도토리(다른 회사 서비스의 화폐 이름) 연상이 강함
+Daram,daram,"마스코트가 될 수 있는 동물, 이야기 있음(3라운드)",다람,Daram,ダラム,다람쥐: 단어를 모아 둔다,keep,
+Chamsae,chamsae,"마스코트가 될 수 있는 동물, 이야기 있음(3라운드)",참새,Chamsae,チャムセ,참새가 방앗간을 못 지나치듯 모르는 단어를 그냥 지나치지 않는다,cut,"라틴 Chamsae 표기 어려움, 참새 = 수다쟁이 어감"
+Jebi,jebi,"마스코트가 될 수 있는 동물, 이야기 있음(3라운드)",제비,Jebi,ジェビ,흥부전의 박씨를 물어 오는 제비,cut,제비족(속어)·제비뽑기 연상(G3 위험)
+Suri,suri,"마스코트가 될 수 있는 동물, 이야기 있음(3라운드)",수리,Suri,スリ,독수리의 수리,cut,일본어 スリ(소매치기) — 일본어 화자에게 나쁜 뜻
+Malsae,malsae,위장 브리프: 단어를 물어다 주는 작은 새 이름(3라운드),말새,Malsae,マルセ,말을 물어 오는 새,cut,"""말새""는 없는 말이고 라틴 Malsae가 마르세유처럼 읽힘"
+Sosik,sosik,위장 브리프: 단어를 물어다 주는 작은 새 이름(3라운드),소식,Sosik,ソシク,까치가 물어 오는 반가운 소식,cut,"보통명사(소식 앱·뉴스 다수), 이야기를 설명해야 함"
+Ggachi,kkachi,위장 브리프: 반가운 소식 새 이름,까치,Ggachi,カチ,Kkachi의 다른 라틴 표기(G2·도메인 비교용),variant,까치의 라틴 표기 비교용(별도 이름 아님)
+Hyeongseol,hyeongseol,위장 브리프: 밤에 책 읽는 반딧불 등 이름(3라운드),형설,Hyeongseol,ケイセツ,"형설지공(螢雪之功)/蛍雪の功: 반딧불과 눈빛으로 공부한 고사, 한·일 공통. 같은 한자를 두 언어가 다르게 읽는다",cut,"라틴 10자·표기 어려움(eo), 고사성어라 딱딱함(톤 ""차분"" 넘어 ""엄숙"")"
+Perch,perch,영어 실제 단어 임의 사용,퍼치,Perch,パーチ,새가 앉는 횃대: 단어 위에 내려앉는다,cut,"한국어 화자에게 낯선 단어(퍼치), Perch(물고기·전자상거래 기업)"
+Pip,pip,영어 실제 단어 임의 사용,핍,Pip,ピップ,"작은 새 소리, 작은 점",cut,pip(파이썬 패키지 관리자)·Pip-Boy가 검색 차지
+Twig,twig,영어 실제 단어 임의 사용,트윅,Twig,トゥイッグ,새가 앉는 잔가지,cut,"Twig(PHP 템플릿 엔진), 한국어 화자에게 낯섦"
+Hint,hint,영어 실제 단어 임의 사용,힌트,Hint,ヒント,힌트,cut,"보통명사, 검색 소유 불가"
+YomuKo,yomu,한자음 다리(건너기·디딤),요무코,YomuKo,ヨムコ,読む(읽다) + Ko(Korea) — 현직 이름,compare,"금지 어근 yomu(G2 실패, landscape §4.4) — 비교 기준 행으로 유지"

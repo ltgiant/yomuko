@@ -34,6 +34,12 @@ jobs:
       - run: pnpm test:coverage
       - run: pnpm build
       - run: pnpm --filter @yomuko/extension build:safari
+      # 기본(로컬) 빌드에 서버 연동 권한·코드가 섞이지 않았는지, 서버 빌드에는 있는지 확인한다
+      - run: pnpm --filter @yomuko/extension check-build local .output/safari-mv3
+      - run: pnpm --filter @yomuko/extension build:safari
+        env:
+          WXT_ANALYSIS_SOURCE: server
+      - run: pnpm --filter @yomuko/extension check-build server .output/safari-mv3
 
   worker:
     name: Python worker

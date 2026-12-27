@@ -140,9 +140,10 @@ export function createBoxHighlighter(doc: Document, color: string = COLOR): BoxH
       if (rects === null) return;
       const origin = container.getBoundingClientRect();
       for (const rect of rects) {
-        // 페이지의 div 규칙이 닿지 않도록 이름 없는 요소를 쓴다
+        // 페이지의 div 규칙이 닿지 않도록 이름 없는 요소를 쓴다. all:initial은 컨테이너의
+        // pointer-events:none을 물려받지 않으므로 다시 적는다 (박스가 포인터를 받으면 hover가 단어를 놓친다)
         const box = doc.createElement('yomuko-box');
-        box.style.cssText = `all:initial;position:absolute;background:${color};border-radius:2px`;
+        box.style.cssText = `all:initial;position:absolute;pointer-events:none;background:${color};border-radius:2px`;
         box.style.left = `${rect.left - origin.left}px`;
         box.style.top = `${rect.top - origin.top}px`;
         box.style.width = `${rect.width}px`;

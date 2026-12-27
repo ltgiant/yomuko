@@ -1,4 +1,4 @@
-import type { Messenger } from '../analysis/session';
+import type { Messenger } from '../analysis/messenger';
 import { type OcrResult, isOcrResult } from '../snapshot/payload';
 import { OCR_APP_FAILED } from './native-ocr';
 
