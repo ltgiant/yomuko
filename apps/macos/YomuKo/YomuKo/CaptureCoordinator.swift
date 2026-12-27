@@ -12,7 +12,7 @@ enum CaptureSource {
 /// 화면에서 읽기: 권한 확인(묻지 않음) → 모든 화면 멈추기 → 영역 고르기 → 스냅샷 창
 final class CaptureCoordinator {
     /// 권한은 켜져 있는데 찍지 못했을 때 (권한을 막 켰는데 앱을 다시 열지 않았거나, 화면 구성이 바뀌던 중)
-    static let captureFailedMessage = "화면을 찍지 못했습니다. 권한을 막 켰다면 YomuKo를 다시 열어야 합니다."
+    static let captureFailedMessage = "화면을 찍지 못했습니다. 권한을 막 켰다면 까치를 다시 열어야 합니다."
 
     private let freezer: ScreenFreezing
     private let access: ScreenAccess

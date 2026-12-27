@@ -73,8 +73,8 @@ final class SnapshotWindowController: NSObject, NSWindowDelegate {
             contentRect: CGRect(origin: .zero, size: SelectionGeometry.minimumContentSize),
             styleMask: Self.style, backing: .buffered, defer: false
         )
-        // 홈 창(「YomuKo」)과 윈도우 메뉴·Mission Control에서 구별한다 (snapshot.html의 제목과 같다)
-        window.title = "YomuKo 스냅샷"
+        // 홈 창(「까치」)과 윈도우 메뉴·Mission Control에서 구별한다 (snapshot.html의 제목과 같다)
+        window.title = "까치 스냅샷"
         window.contentMinSize = SelectionGeometry.minimumContentSize
         window.backgroundColor = .black
         window.isRestorable = false

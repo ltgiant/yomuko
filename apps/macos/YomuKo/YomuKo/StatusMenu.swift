@@ -13,10 +13,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         super.init()
 
         if let button = item.button {
-            let image = NSImage(systemSymbolName: "text.viewfinder", accessibilityDescription: "YomuKo")
+            let image = NSImage(systemSymbolName: "text.viewfinder", accessibilityDescription: "까치")
             image?.isTemplate = true
             button.image = image
-            button.setAccessibilityLabel("YomuKo")
+            button.setAccessibilityLabel("까치")
         }
 
         let menu = NSMenu()
@@ -25,10 +25,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             captureItem,
             NSMenuItem(title: "이미지 열기…", action: #selector(AppDelegate.openDocument(_:)), keyEquivalent: ""),
             .separator(),
-            NSMenuItem(title: "YomuKo 창 열기", action: #selector(AppDelegate.showHomeWindow(_:)), keyEquivalent: ""),
+            NSMenuItem(title: "까치 창 열기", action: #selector(AppDelegate.showHomeWindow(_:)), keyEquivalent: ""),
             loginItem,
             .separator(),
-            NSMenuItem(title: "YomuKo 종료", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""),
+            NSMenuItem(title: "까치 종료", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""),
         ]
         for entry in entries {
             if entry.action != #selector(NSApplication.terminate(_:)) { entry.target = target }
@@ -41,7 +41,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// 단축키를 바꾸면 메뉴와 아이콘 설명에도 보인다
     func updateCaptureItem(hotKey: HotKey?) {
         MainMenu.show(hotKey, on: captureItem)
-        item.button?.toolTip = "YomuKo · 화면에서 읽기" + (hotKey.map { " (\($0.display))" } ?? "")
+        item.button?.toolTip = "까치 · 화면에서 읽기" + (hotKey.map { " (\($0.display))" } ?? "")
     }
 
     func menuWillOpen(_ menu: NSMenu) {

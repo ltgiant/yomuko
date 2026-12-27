@@ -17,11 +17,11 @@ enum MainMenu {
     }
 
     private static let appItems = [
-        Item("YomuKo 가리기", #selector(NSApplication.hide(_:)), "h"),
+        Item("까치 가리기", #selector(NSApplication.hide(_:)), "h"),
         Item("기타 가리기", #selector(NSApplication.hideOtherApplications(_:)), "h", [.option, .command]),
         Item("모두 보기", #selector(NSApplication.unhideAllApplications(_:))),
     ]
-    private static let quitItem = Item("YomuKo 종료", #selector(NSApplication.terminate(_:)), "q")
+    private static let quitItem = Item("까치 종료", #selector(NSApplication.terminate(_:)), "q")
     private static let openItem = Item("이미지 열기…", #selector(AppDelegate.openDocument(_:)), "o")
     private static let closeItem = Item("닫기", #selector(NSWindow.performClose(_:)), "w")
     private static let editItems = [
@@ -48,8 +48,8 @@ enum MainMenu {
     static func make(hotKey: HotKey) -> NSMenu {
         let main = NSMenu()
 
-        let app = submenu(in: main, title: "YomuKo")
-        app.addItem(withTitle: "YomuKo에 관하여", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let app = submenu(in: main, title: "까치")
+        app.addItem(withTitle: "까치에 관하여", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         app.addItem(.separator())
         let services = NSMenu(title: "서비스")
         app.addItem(withTitle: "서비스", action: nil, keyEquivalent: "").submenu = services
@@ -76,7 +76,7 @@ enum MainMenu {
         NSApp.windowsMenu = window
 
         let help = submenu(in: main, title: "도움말")
-        help.addItem(withTitle: "YomuKo 사용법", action: #selector(AppDelegate.showUsage(_:)), keyEquivalent: "")
+        help.addItem(withTitle: "까치 사용법", action: #selector(AppDelegate.showUsage(_:)), keyEquivalent: "")
         NSApp.helpMenu = help
 
         updateCaptureItem(hotKey: hotKey)

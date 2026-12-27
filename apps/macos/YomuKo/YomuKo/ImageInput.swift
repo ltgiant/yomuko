@@ -171,7 +171,7 @@ enum ImageInput {
         }
     }
 
-    /// 단축어 「YomuKo에서 보기」: 크기를 확인하고 연다. 오류는 단축어에도 보인다
+    /// 단축어 「까치에서 보기」: 크기를 확인하고 연다. 오류는 단축어에도 보인다
     static func open(data: Data) async throws {
         let input: ImageInputData
         do throws(ImageInputError) {

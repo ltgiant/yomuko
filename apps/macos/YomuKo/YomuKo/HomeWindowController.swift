@@ -11,7 +11,7 @@ final class HomeWindowController: NSWindowController, NSWindowDelegate {
             contentRect: CGRect(x: 0, y: 0, width: 560, height: 660),
             styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false
         )
-        window.title = "YomuKo"
+        window.title = "까치"
         window.isRestorable = false
         window.tabbingMode = .disallowed
         window.isReleasedWhenClosed = false

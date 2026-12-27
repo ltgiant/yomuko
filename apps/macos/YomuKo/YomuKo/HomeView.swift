@@ -9,7 +9,7 @@ enum HomeEmphasis {
     case none
     /// 단축키를 눌렀는데 권한이 없다 (안내 띠)
     case permission
-    /// 권한은 켜져 있는데 찍지 못했다 (화면에서 읽기 칸에 까닭과 「YomuKo 다시 열기」)
+    /// 권한은 켜져 있는데 찍지 못했다 (화면에서 읽기 칸에 까닭과 「까치 다시 열기」)
     case captureFailed
 }
 
@@ -31,7 +31,7 @@ final class HomeModel: ObservableObject {
     @Published private(set) var loginStatus: SMAppService.Status = .notRegistered
     @Published var loginMessage: String?
     @Published var showingPermissionSheet = false
-    /// 「YomuKo 다시 열기」가 새 앱을 열지 못했을 때
+    /// 「까치 다시 열기」가 새 앱을 열지 못했을 때
     @Published var relaunchMessage: String?
 
     let access: ScreenAccess
@@ -108,7 +108,7 @@ final class HomeModel: ObservableObject {
                 _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
                 NSApp.terminate(nil)
             } catch {
-                relaunchMessage = "YomuKo를 다시 열지 못했습니다. 메뉴 막대의 YomuKo에서 「YomuKo 종료」를 고른 뒤 직접 다시 여세요."
+                relaunchMessage = "까치를 다시 열지 못했습니다. 메뉴 막대의 까치에서 「까치 종료」를 고른 뒤 직접 다시 여세요."
             }
         }
     }
@@ -284,7 +284,7 @@ struct HomeView: View {
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     }
-                    Button("YomuKo 다시 열기") { model.relaunch() }
+                    Button("까치 다시 열기") { model.relaunch() }
                 }
             }
             permissionRow
@@ -295,11 +295,11 @@ struct HomeView: View {
             Text("화면에서 읽기")
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("단축키를 누르면 화면이 잠시 멈춥니다. ⇧⌘4처럼 읽을 곳을 끌어서 고르면 그 자리에 YomuKo 창이 열립니다. Return을 누르면 화면 전체를 고르고, esc를 누르면 취소합니다. 창을 닫아도 단축키는 계속 작동합니다 (메뉴 막대에 YomuKo 아이콘).")
+                Text("단축키를 누르면 화면이 잠시 멈춥니다. ⇧⌘4처럼 읽을 곳을 끌어서 고르면 그 자리에 까치 창이 열립니다. Return을 누르면 화면 전체를 고르고, esc를 누르면 취소합니다. 창을 닫아도 단축키는 계속 작동합니다 (메뉴 막대에 까치 아이콘).")
                 if access.state == .granted {
                     Text("macOS가 가끔(한 달에 한 번쯤) 화면 기록을 계속 허용할지 다시 물을 수 있습니다.")
                 }
-                Text("다른 앱이 같은 단축키를 쓰면 YomuKo가 알 수 없습니다. 눌러도 반응이 없으면 다른 단축키로 바꾸세요.")
+                Text("다른 앱이 같은 단축키를 쓰면 까치가 알 수 없습니다. 눌러도 반응이 없으면 다른 단축키로 바꾸세요.")
             }
             .footerStyle()
         }
@@ -324,20 +324,20 @@ struct HomeView: View {
             }
         case .requested:
             VStack(alignment: .leading, spacing: 8) {
-                Text("macOS가 묻는 창에서 화면 기록을 허용한 뒤 「YomuKo 다시 열기」를 누르세요. 묻는 창이 보이지 않으면 시스템 설정 → 개인정보 보호 및 보안 → \(screenRecordingPane)에서 YomuKo를 켜세요.")
+                Text("macOS가 묻는 창에서 화면 기록을 허용한 뒤 「까치 다시 열기」를 누르세요. 묻는 창이 보이지 않으면 시스템 설정 → 개인정보 보호 및 보안 → \(screenRecordingPane)에서 까치를 켜세요.")
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button("시스템 설정 열기") { model.openPrivacySettings() }
-                    Button("YomuKo 다시 열기") { model.relaunch() }
+                    Button("까치 다시 열기") { model.relaunch() }
                 }
             }
         case .denied:
             VStack(alignment: .leading, spacing: 8) {
-                Text("화면 기록 권한이 꺼져 있습니다. 시스템 설정 → 개인정보 보호 및 보안 → \(screenRecordingPane)에서 YomuKo를 켠 뒤 「YomuKo 다시 열기」를 누르세요.")
+                Text("화면 기록 권한이 꺼져 있습니다. 시스템 설정 → 개인정보 보호 및 보안 → \(screenRecordingPane)에서 까치를 켠 뒤 「까치 다시 열기」를 누르세요.")
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button("시스템 설정 열기") { model.openPrivacySettings() }
-                    Button("YomuKo 다시 열기") { model.relaunch() }
+                    Button("까치 다시 열기") { model.relaunch() }
                 }
             }
         }
@@ -358,12 +358,12 @@ struct HomeView: View {
         Section {
             Step(1, "단축어 앱에서 새 단축어를 만듭니다.")
             Step(2, "「스크린샷 찍기」 동작을 넣고, 찍을 영역을 직접 고르도록 설정합니다(대화형).")
-            Step(3, "그 아래에 YomuKo의 「YomuKo에서 보기」를 넣습니다.")
+            Step(3, "그 아래에 까치의 「까치에서 보기」를 넣습니다.")
             Step(4, "단축어 정보에서 「키보드 단축키 추가」로 누를 키를 정합니다.")
         } header: {
             Text("단축어로 열기")
         } footer: {
-            Text("처음 실행할 때 macOS가 단축어 앱의 화면 기록 권한을 물을 수 있습니다. YomuKo의 권한은 아닙니다.")
+            Text("처음 실행할 때 macOS가 단축어 앱의 화면 기록 권한을 물을 수 있습니다. 까치의 권한은 아닙니다.")
                 .footerStyle()
         }
     }
@@ -372,8 +372,8 @@ struct HomeView: View {
         Section("Safari에서 쓰기") {
             switch model.extensionState {
             case .on: Text("Safari 확장이 켜져 있습니다.")
-            case .off: Text("Safari 확장이 꺼져 있습니다. Safari 설정 → 확장 프로그램에서 YomuKo를 켜세요.")
-            case .unknown, .checking: Text("Safari 설정 → 확장 프로그램에서 YomuKo를 켤 수 있습니다.")
+            case .off: Text("Safari 확장이 꺼져 있습니다. Safari 설정 → 확장 프로그램에서 까치를 켜세요.")
+            case .unknown, .checking: Text("Safari 설정 → 확장 프로그램에서 까치를 켤 수 있습니다.")
             }
             Button("Safari 확장 설정 열기…") { model.openSafariSettings() }
             Text("일본어가 있는 웹페이지에서 단어에 마우스를 올리면 뜻·읽기·한자음이 보입니다.")
@@ -383,12 +383,12 @@ struct HomeView: View {
     private var appSection: some View {
         Section {
             Toggle(
-                "로그인할 때 YomuKo 열기",
+                "로그인할 때 까치 열기",
                 isOn: Binding(get: { model.loginEnabled }, set: { model.setLoginEnabled($0) })
             )
             if model.loginStatus == .requiresApproval {
                 HStack {
-                    Text("시스템 설정 → 일반 → 로그인 항목에서 YomuKo를 허용해 주세요.")
+                    Text("시스템 설정 → 일반 → 로그인 항목에서 까치를 허용해 주세요.")
                     Spacer()
                     Button("로그인 항목 설정 열기") { LoginItem.openSystemSettings() }
                 }
@@ -399,7 +399,7 @@ struct HomeView: View {
         } header: {
             Text("앱")
         } footer: {
-            Text("창을 닫아도 YomuKo는 메뉴 막대에 남아 단축키를 기다립니다. 완전히 끄려면 메뉴 막대의 YomuKo에서 「YomuKo 종료」를 고르세요. 메뉴 막대에 아이콘이 안 보이면(노치 뒤에 가려질 수 있습니다) Finder나 Launchpad에서 YomuKo를 다시 열면 이 창이 나옵니다.")
+            Text("창을 닫아도 까치는 메뉴 막대에 남아 단축키를 기다립니다. 완전히 끄려면 메뉴 막대의 까치에서 「까치 종료」를 고르세요. 메뉴 막대에 아이콘이 안 보이면(노치 뒤에 가려질 수 있습니다) Finder나 Launchpad에서 까치(YomuKo.app)를 다시 열면 이 창이 나옵니다.")
                 .footerStyle()
         }
     }
@@ -413,7 +413,7 @@ private struct PermissionSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("화면 기록 권한").font(.headline)
-            Text("화면에서 고른 부분을 읽으려면 macOS의 화면 기록 권한이 필요합니다. YomuKo는 단축키를 누른 순간의 화면을 한 번 찍어 고른 부분만 이 Mac 안에서 읽고, 저장하거나 보내지 않습니다. 「계속」을 누르면 macOS가 권한을 묻습니다. 켠 뒤에는 YomuKo를 다시 열어야 합니다.")
+            Text("화면에서 고른 부분을 읽으려면 macOS의 화면 기록 권한이 필요합니다. 까치는 단축키를 누른 순간의 화면을 한 번 찍어 고른 부분만 이 Mac 안에서 읽고, 저장하거나 보내지 않습니다. 「계속」을 누르면 macOS가 권한을 묻습니다. 켠 뒤에는 까치를 다시 열어야 합니다.")
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()

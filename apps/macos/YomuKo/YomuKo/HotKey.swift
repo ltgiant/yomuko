@@ -190,7 +190,7 @@ nonisolated enum HotKeyProblem: Error, Equatable, Sendable {
         case .reservedBySystem:
             "macOS가 쓰는 단축키라 쓸 수 없습니다"
         case .usedByYomuKoMenu:
-            "YomuKo 메뉴 단축키와 겹칩니다"
+            "까치 메뉴 단축키와 겹칩니다"
         case .registrationFailed(let status) where status == OSStatus(eventHotKeyExistsErr):
             "이 단축키를 등록하지 못했습니다. 다른 앱이 쓰고 있을 수 있습니다."
         case .registrationFailed(let status):

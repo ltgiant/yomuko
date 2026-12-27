@@ -114,7 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    /// 「YomuKo 다시 열기」로 열렸으면 앞의 앱이 끝날 때까지 3초까지 기다린다
+    /// 「까치 다시 열기」로 열렸으면 앞의 앱이 끝날 때까지 3초까지 기다린다
     private func waitForPreviousCopyToExit() async {
         for _ in 0..<30 where !otherRunningCopies().isEmpty {
             try? await Task.sleep(for: .milliseconds(100))

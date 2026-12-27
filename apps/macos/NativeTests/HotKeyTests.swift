@@ -40,7 +40,7 @@ func runHotKeyTests() {
     Harness.equal(problem(kVK_ANSI_5, shift | command), .reservedBySystem, "⇧⌘5: macOS 스크린샷")
     Harness.equal(problem(kVK_Space, option | command), .reservedBySystem, "⌥⌘Space: Finder 검색")
     Harness.equal(problem(kVK_ANSI_Q, control | command), .reservedBySystem, "⌃⌘Q: 화면 잠금")
-    Harness.equal(problem(kVK_ANSI_H, option | command), .usedByYomuKoMenu, "⌥⌘H: YomuKo 메뉴")
+    Harness.equal(problem(kVK_ANSI_H, option | command), .usedByYomuKoMenu, "⌥⌘H: 까치 메뉴")
     Harness.equal(problem(kVK_ANSI_4, option | shift | command), nil, "⌥⇧⌘4는 쓸 수 있다")
     Harness.equal(problem(kVK_ANSI_J, control | shift | command), nil, "⌃⇧⌘J는 쓸 수 있다")
     Harness.check(HotKeyProblem.registrationFailed(OSStatus(eventHotKeyExistsErr)).message.contains("다른 앱"), "등록 실패 문구")

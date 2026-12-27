@@ -103,7 +103,7 @@ enum SelfTest {
 
     /// 홈 창 내용을 PNG로 (문구·배치를 눈으로 확인한다)
     static func renderHome() -> String? {
-        guard let window = NSApp.windows.first(where: { $0.title == "YomuKo" && $0.isVisible }),
+        guard let window = NSApp.windows.first(where: { $0.title == "까치" && $0.isVisible }),
               let view = window.contentView, let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)
         else { return nil }
         view.cacheDisplay(in: view.bounds, to: bitmap)
