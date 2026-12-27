@@ -58,6 +58,7 @@ The reasoning, including decisions that were later reversed, is recorded in [doc
 |---|---|
 | `apps/extension` | Browser extension for Chrome and Safari (TypeScript, WXT, Manifest V3) |
 | `apps/ios`, `apps/macos` | Native apps that contain the Safari extension and snapshot mode (Swift) |
+| `apps/apple` | Swift code shared by the iOS and macOS apps |
 | `apps/web` | Web app and API proxy (Next.js) |
 | `services/worker` | Dictionary pipeline and text analysis service (Python, FastAPI, SudachiPy) |
 | `packages/contracts` | Types shared by the extension, web app and worker |
