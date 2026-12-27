@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <title>덧말 Deotmal — 32px 이하용 단순화 아이콘 (불투명 정사각, 16단위 격자)</title>
+  <desc>마스터와 같은 세 도형을 픽셀 격자에 맞춰 다시 그린 것. 블록 5×5, 간격 2, 알약 8×2.</desc>
+  <rect width="16" height="16" fill="#223A5E"/>
+  <rect x="4" y="4" width="8" height="2" rx="1" fill="#9ED8C6"/>
+  <rect x="2" y="8" width="5" height="5" rx="1.25" fill="#F6F1E7"/>
+  <rect x="9" y="8" width="5" height="5" rx="1.25" fill="#F6F1E7"/>
+</svg>

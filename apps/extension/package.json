@@ -2,7 +2,7 @@
   "name": "@yomuko/extension",
   "description": "일본어 매체 학습 오버레이 (YomuKo)",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -16,6 +16,7 @@
     "test:coverage": "vitest run --coverage",
     "lint": "tsc --noEmit",
     "build:safari": "wxt build -b safari --mv3",
+    "check-build": "node scripts/check-build.mjs",
     "build:safari-ios": "YOMUKO_REQUIRE_DICT=1 wxt build -b safari --mv3 && xcodebuild -quiet -project ../ios/YomuKo/YomuKo.xcodeproj -scheme YomuKo -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ../ios/build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build && echo '\\n✓ iOS 빌드 완료 (시뮬레이터용: ../ios/build). 실기기는 Xcode에서 apps/ios/YomuKo/YomuKo.xcodeproj를 열고 Run'",
     "build:safari-app": "YOMUKO_REQUIRE_DICT=1 wxt build -b safari --mv3 && xcodebuild -quiet -project ../macos/YomuKo/YomuKo.xcodeproj -scheme YomuKo -configuration Debug -derivedDataPath ../macos/build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build && sh ../macos/install.sh"
   },

@@ -1,6 +1,5 @@
 import type { Token } from '@yomuko/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFuriganaToolbar } from '../furigana/toolbar';
 import { OVERLAY_ATTRIBUTE } from '../text/text-map';
 import type { Highlighter } from './highlight';
 import type { Hit } from './hit';
@@ -283,15 +282,19 @@ describe('startHoverTracking', () => {
     expect(changes).toEqual(['本']);
   });
 
-  it('clears the word over other UI such as the toolbar inside its closed shadow root', () => {
-    const toolbar = createFuriganaToolbar(document, { mode: 'always', onSelect: () => {} });
+  it('clears the word over other UI of ours inside its closed shadow root', () => {
+    const host = document.createElement('yomuko-panel');
+    host.setAttribute(OVERLAY_ATTRIBUTE, '');
+    const button = document.createElement('button');
+    host.attachShadow({ mode: 'closed' }).append(button);
+    document.body.append(host);
     const { changes } = track();
 
     move(document.body);
-    move(toolbar.root.querySelector('button')!);
+    move(button);
 
     expect(changes).toEqual(['本', null]);
-    toolbar.destroy();
+    host.remove();
   });
 
   it('clears the word when the pointer leaves the window', () => {

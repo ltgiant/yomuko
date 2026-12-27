@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '출처 | YomuKo',
-  description: 'YomuKo가 사용하는 사전·문자 데이터의 출처와 라이선스',
+  title: '출처 | 까치',
+  description: '까치가 사용하는 사전·문자 데이터의 출처와 라이선스',
 };
 
 const sources = [
@@ -16,7 +16,7 @@ const sources = [
   },
   {
     name: 'JMdict-ko (한국어 뜻)',
-    owner: 'YomuKo — JMdict를 바탕으로 Claude(Anthropic)로 생성하고 일부를 사람이 검수',
+    owner: '까치 — JMdict를 바탕으로 Claude(Anthropic)로 생성하고 일부를 사람이 검수',
     href: 'https://www.edrdg.org/edrdg/licence.html',
     license: 'CC BY-SA 4.0',
     licenseHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
@@ -45,7 +45,7 @@ export default function CreditsPage() {
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-16">
       <h1 className="text-3xl font-semibold">출처</h1>
       <p className="text-zinc-600 dark:text-zinc-400">
-        YomuKo는 아래 데이터를 사용합니다. 기사 본문은 원래 사이트(NHK)에 있으며 YomuKo가 다시 게시하지 않습니다.
+        까치는 아래 데이터를 사용합니다. 기사 본문은 원래 사이트(NHK)에 있으며 까치가 다시 게시하지 않습니다.
       </p>
       <ul className="flex flex-col gap-5">
         {sources.map((source) => (

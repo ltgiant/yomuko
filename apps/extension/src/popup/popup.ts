@@ -237,6 +237,7 @@ export function createPopup(
   }: PopupOptions,
 ): Popup {
   const safeCreditsUrl = creditsUrl === null ? null : checkedCreditsUrl(creditsUrl);
+  // Mac 스냅샷 창의 esc 처리(apps/macos/YomuKo/YomuKo/SnapshotWindowController.swift)가 이 태그와 hidden을 읽는다
   const host = doc.createElement('yomuko-popup');
   // 포인터가 팝업으로 옮겨 가는 동안 hover 추적이 단어를 유지하도록 표시한다
   host.setAttribute(OVERLAY_ATTRIBUTE, POPUP_UI);

@@ -17,7 +17,9 @@
 
 ## 2. NHK Easy 어댑터 메모
 
-2026-10-14 실측(task 0.2). 사용자가 내장 브라우저에서 이용 의향 확인을 직접 통과한 뒤 기사 1건을 열어 DOM을 읽었다. 구조는 합성 fixture로 옮겼다: `apps/extension/src/adapters/__fixtures__/nhk-easy-article.html`, `nhk-easy-gate.html`.
+> 2026-10-22: 사이트 어댑터를 걷어냈다(ADR-10). 아래는 당시 기록이다. 지금은 NHK 페이지도 다른 페이지와 같은 범용 경로로 조회하고, 후리가나 「항상」은 페이지를 건드리지 않아 NHK 자체 버튼이 그대로 동작한다. 기사 픽스처는 hit-test·텍스트 맵 테스트 데이터로 `apps/extension/src/__fixtures__/`에 남겼다.
+
+2026-10-14 실측(task 0.2). 사용자가 내장 브라우저에서 이용 의향 확인을 직접 통과한 뒤 기사 1건을 열어 DOM을 읽었다. 구조는 합성 fixture로 옮겼다: `apps/extension/src/__fixtures__/nhk-easy-article.html`(당시 `src/adapters/__fixtures__/`, 게이트 화면 fixture `nhk-easy-gate.html`은 ADR-10에서 지웠다).
 
 | 항목 | 값 |
 |---|---|
@@ -37,9 +39,9 @@
 
 구현 규칙:
 
-- 게이트 화면(`.article-body` 없음)에서는 아무것도 하지 않는다. 본문 루트에 글자가 생길 때까지 `MutationObserver`로 최대 10초 기다린다(`apps/extension/src/adapters/wait.ts`). 기사 URL이 아니면 기다리지 않는다.
+- 게이트 화면(`.article-body` 없음)에서는 아무것도 하지 않는다. 본문 루트에 글자가 생길 때까지 `MutationObserver`로 최대 10초 기다린다(당시 `apps/extension/src/adapters/wait.ts`, ADR-10에서 지움). 기사 URL이 아니면 기다리지 않는다.
 - 본문 준비 판정은 실제로 보낼 텍스트(후리가나·숨김 제외)가 있는지로 한다. 제목은 선택이다. **실측 필요(3.4a)**: 실제 NHK 페이지에서 제목·본문이 나중에 채워지는지(그러면 같은 기사에 본문 해시가 둘 생긴다). 그렇다면 제목을 필수로 하거나 마지막 변경 뒤 짧게 안정을 기다린다.
-- 기사 URL 규칙은 워커 요청 검증과 같아야 한다. 공유 케이스 `packages/contracts/fixtures/article-urls.json`을 확장(vitest)과 워커(pytest)가 함께 읽어 확인한다.
+- 기사 URL 규칙은 워커 요청 검증과 같아야 한다. 공유 케이스 `packages/contracts/fixtures/article-urls.json`을 확장(vitest)과 워커(pytest)가 함께 읽어 확인했다(ADR-10 뒤로는 워커만 읽는다).
 - 분석 대상은 제목(`h1.article-title`)과 본문(`.article-body`) 두 블록이다. 제목을 첫 블록으로 둔다.
 - 셀렉터는 어댑터 한 곳에만 두고, 위 fixture로 계약 테스트를 만든다.
 - 고유명사 색 span(`colorN`·`colorL`·`colorC`)은 토큰 품사 보정 힌트로 쓸 수 있다(Post-MVP).
@@ -184,7 +186,8 @@ ADR-8 참고. 2026-10-14 기준으로 확인한 내용이다.
 | 빌드 | `pnpm --filter @yomuko/extension build:safari` → `.output/safari-mv3` (현재 스캐폴드로 빌드 확인) |
 | 패키징 | `xcrun safari-web-extension-packager .output/safari-mv3` → Xcode 프로젝트(macOS·iOS 앱 래퍼). 소스 폴더가 아니라 빌드 결과물을 넘긴다 |
 | 로컬 앱 한 번에 | `pnpm --filter @yomuko/extension build:safari-app` → `.output/safari-build/Build/Products/Debug/YomuKo.app` (Xcode 26.2 확인, 서명 없이 로컬 실행용). 번들 ID는 `dev.yomuko.YomuKo`로 준다. 다른 값을 주면 패키저가 앱과 확장 번들 ID를 어긋나게 만들어 빌드가 실패한다("Embedded binary's bundle identifier is not prefixed…"). 프로젝트는 빌드 결과물을 참조하므로 확장을 다시 빌드하면 앱만 다시 빌드하면 된다. 빌드한 앱은 `~/Applications/YomuKo.app`으로 복사하고 거기서 연다(`open ~/Applications/YomuKo.app`). **숨김 폴더(`.output`) 안의 앱은 pluginkit에는 등록돼도 Safari 확장 목록에 나오지 않았다**(macOS 26.6.2, Safari 26.6.2, 2026-10-16 확인) |
-| 웹 앱 접근 | 확장은 백그라운드에서 `localhost:3000`(웹 앱)에 요청하므로 Safari가 자동으로 묻지 않는다. Safari에서 웹 앱 주소를 한 번 열고 확장 아이콘에서 "이 웹사이트에서 항상 허용"을 고른다. 허용하지 않으면 툴바에 "웹 앱 접근을 허용해 주세요"가 뜬다 |
+| Mac 스냅샷 모드 (L9) | 앱이 메뉴 막대에 남아 Carbon `RegisterEventHotKey` 전역 단축키(권한 불필요, 기본 ⌥⇧⌘4)를 받는다. 캡처 전에 `CGPreflightScreenCaptureAccess`로 확인만 하고(묻지 않음) 켜져 있을 때만 `SCScreenshotManager.captureImage`(macOS 14 API)로 화면마다 한 번 찍는다. 권한 요청은 홈 창 버튼에서만 하고, 켠 뒤 앱을 다시 열어야 한다. ad-hoc 서명(로컬 빌드·install.sh)은 다시 설치할 때마다 화면 기록 허용이 풀리므로 시스템 설정에서 다시 켠다. App Intent는 Mac 최소 버전 14 때문에 `supportedTypeIdentifiers`를 쓰는 Mac 전용 파일을 따로 둔다(공유 파일에 `#if`를 두면 iOS App Intents 메타데이터 추출이 실패한다). **`xcodebuild build`만 해도 빌드한 appex가 pluginkit에 등록된다**: 빌드·실행할 때마다 `pluginkit -r "<app>/Contents/PlugIns/YomuKo Extension.appex"`·`lsregister -u "<app>"`로 푼다. 자기 점검은 `YOMUKO_BUNDLE_ID=dev.yomuko.YomuKo.selftest`로 따로 빌드해 `<app>/Contents/MacOS/YomuKo -YomuKoSelfTest snapshot`(결과는 표준 출력 한 줄, 앱 컨테이너를 읽지 않는다) |
+| 웹 앱 접근 | **서버 분석 빌드(`WXT_ANALYSIS_SOURCE=server`)만.** 기본(로컬) 빌드는 웹 앱 출처 권한·API 코드가 없다(2026-10-17). 서버 빌드의 확장은 백그라운드에서 `localhost:3000`(웹 앱)에 요청하므로 Safari가 자동으로 묻지 않는다. Safari에서 웹 앱 주소를 한 번 열고 확장 아이콘에서 "이 웹사이트에서 항상 허용"을 고른다. 허용하지 않으면 툴바에 "웹 앱 접근을 허용해 주세요"가 뜬다 |
 | Xcode 없이 패키징 | App Store Connect 웹 패키저가 생겼지만, 업로드 메뉴가 보이지 않는다는 개발자 보고가 있다. 기본 경로로 삼지 않는다 |
 | 개인 사용 | 로컬 빌드를 무료로 실행할 수 있다. 서명 없는 확장은 Safari 재시작 때마다 개발자 설정에서 "서명되지 않은 확장 허용"을 다시 켜야 한다 |
 | 배포·iOS | Apple Developer Program(연 $99) + App Store 심사. 무료 계정으로 iPhone에 설치한 개발 빌드는 7일 뒤 만료된다 |
@@ -208,7 +211,8 @@ ADR-8 참고. 2026-10-14 기준으로 확인한 내용이다.
 | 스키마 | `infra/tests/schema_test.sql` (psql, 트랜잭션 후 ROLLBACK) | 유일성·CHECK·FK 삭제 동작(사전 재적재, 단어 삭제 시 로그 보존 등) |
 | 웹 단위 | vitest | SRS 상태 전이, `clientReviewId` 중복 방지, 단어 중복 병합, 토큰 해시·만료 |
 | 웹 통합 | vitest + 테스트 Postgres | API 봉투 형식, 401·403·429, 입력 검증 거부 |
-| 확장 단위 | vitest + happy-dom | 오프셋 맵(ruby 포함 fixture), 어댑터 셀렉터 계약, 후리가나 모드 순환 |
+| 확장 단위 | vitest + happy-dom | 오프셋 맵(ruby 포함 fixture), 문단 조회, 후리가나 모드 적용 |
 | E2E | Playwright (unpacked 확장 로드) | fixture 페이지에서 호버 → 팝업, 번역 토글, 단어 저장 → 복습 화면 반영 (API는 모의 서버) |
+| Mac 네이티브 | swiftc CLI (`apps/macos/test-native.sh`) + DEBUG 자기 점검 | 선택 영역 픽셀 좌표(Retina·1x·배율 해상도·보조 모니터)·작은 선택 넓히기, 단축키 규칙, 권한 상태 전이, 붙여넣기 순서(Finder의 파일 아이콘 무시)·크기 제한, 일본어 OCR. 자기 점검은 권한 없이 선택 → OCR → 팝업 → esc 닫기 → 페이지·웹 뷰 해제, 찍기 실패 안내 경로를 확인. 팝업은 웹 쪽 PointerEvent로 띄운다(합성 NSEvent 마우스 이동은 실제 커서가 창 안에 있을 때만 웹 화면에 닿는다): 진짜 마우스 hover는 손으로 확인 |
 
 CI에서 NHK에 실제로 접속하지 않는다.

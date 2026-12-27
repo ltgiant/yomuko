@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>덧말 Deotmal — 앱 아이콘 다크 변형 (iOS dark appearance)</title>
+  <desc>HIG 권고대로 밝은 아이콘을 바탕으로 색만 가라앉힌다. 바탕은 검정이 아니라 더 짙은 쪽빛(색 바탕이 다크 아이콘에서 대비가 더 좋다).</desc>
+  <rect width="1024" height="1024" fill="#1B3050"/>
+  <rect x="184" y="450" width="292" height="292" rx="64" fill="#E6E0D4"/>
+  <rect x="548" y="450" width="292" height="292" rx="64" fill="#E6E0D4"/>
+  <rect x="252" y="282" width="520" height="112" rx="56" fill="#8ACDB8"/>
+</svg>

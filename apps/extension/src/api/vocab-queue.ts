@@ -33,7 +33,8 @@ export interface VocabQueue {
 }
 
 // 브라우저를 닫아도 남도록 storage.local에 둔다 (단어 저장은 사용자의 작업이다)
-const queueItem = storage.defineItem<unknown>('local:vocabQueue', { fallback: [] });
+// 서버 분석 빌드에서만 쓴다. 번들러가 쓰지 않는 빌드에서 뺄 수 있게 순수 표시
+const queueItem = /*#__PURE__*/ storage.defineItem<unknown>('local:vocabQueue', { fallback: [] });
 
 function isQueued(value: unknown): value is QueuedVocab {
   const entry = value as Partial<QueuedVocab> | null;

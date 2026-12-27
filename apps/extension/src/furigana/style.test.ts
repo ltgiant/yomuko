@@ -22,14 +22,25 @@ describe('applyFuriganaMode', () => {
     expect(styles[0]!.textContent).toContain(`[${FURIGANA_ATTRIBUTE}='never'] rt`);
   });
 
-  it('overrides the page own ruby toggle in every mode', () => {
+  it('overrides the page when hiding furigana', () => {
     const doc = freshDocument();
-    applyFuriganaMode(doc, 'always');
+    applyFuriganaMode(doc, 'hover');
 
     const css = doc.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)!.textContent ?? '';
-    for (const mode of ['always', 'hover', 'never']) {
+    for (const mode of ['hover', 'never']) {
       expect(css).toMatch(new RegExp(`\\[${FURIGANA_ATTRIBUTE}='${mode}'\\][^{]*\\{[^}]*!important`));
     }
+  });
+
+  it('leaves the page as it is when furigana are always shown', () => {
+    const doc = freshDocument();
+    applyFuriganaMode(doc, 'never');
+
+    // 사이트 자체 후리가나 토글(예: 「漢字の読み方を消す」)을 덮지 않는다
+    applyFuriganaMode(doc, 'always');
+
+    expect(doc.documentElement.hasAttribute(FURIGANA_ATTRIBUTE)).toBe(false);
+    expect(doc.querySelector(`style[${OVERLAY_ATTRIBUTE}]`)).toBeNull();
   });
 
   it('works on documents without a head', () => {

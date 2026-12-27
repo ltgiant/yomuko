@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "YomuKo",
+  title: "까치",
   description: "일본어 매체로 배우는 일본어",
 };
 

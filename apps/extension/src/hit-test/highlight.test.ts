@@ -171,6 +171,23 @@ describe('createHighlighter with overlay boxes', () => {
     expect(document.querySelector('yomuko-highlight')).toBeNull();
   });
 
+  it('lets the pointer through its boxes so hover still finds the word underneath', () => {
+    const ranges = sampleRanges();
+    const highlighter = createHighlighter(document, {
+      customHighlight: false,
+      measure: () => [rect(0, 0, 20, 16)],
+    });
+
+    highlighter.show(ranges);
+
+    // all:initial은 컨테이너의 pointer-events:none을 물려받지 않는다. 박스가 포인터를 받으면
+    // 다음 pointermove가 우리 UI 위로 잡혀 단어가 지워진다 (NHK 루비 단어 팝업이 바로 닫힘)
+    const boxes = [...document.querySelectorAll('yomuko-box')] as HTMLElement[];
+    expect(boxes).toHaveLength(2);
+    expect(boxes.map((box) => box.style.pointerEvents)).toEqual(['none', 'none']);
+    highlighter.destroy();
+  });
+
   it('measures with the real layout by default', () => {
     const ranges = sampleRanges();
     const highlighter = createHighlighter(document, { customHighlight: false });

@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_FURIGANA_MODE, nextFuriganaMode, parseFuriganaMode } from './mode';
-
-describe('nextFuriganaMode', () => {
-  it('cycles always → hover → never → always', () => {
-    expect(nextFuriganaMode('always')).toBe('hover');
-    expect(nextFuriganaMode('hover')).toBe('never');
-    expect(nextFuriganaMode('never')).toBe('always');
-  });
-});
+import { DEFAULT_FURIGANA_MODE, parseFuriganaMode } from './mode';
 
 describe('parseFuriganaMode', () => {
   it('accepts every known mode', () => {

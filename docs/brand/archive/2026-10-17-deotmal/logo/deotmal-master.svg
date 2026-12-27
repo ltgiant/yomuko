@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>덧말 Deotmal — 앱 아이콘 마스터 (1024×1024, 불투명, 모서리 마스크 없음)</title>
+  <desc>원문 한자어 두 글자(종이색 블록 둘)는 손대지 않고, 그 위에 한국어 덧말(청자색 알약)만 얹는다. 바탕은 쪽빛.</desc>
+  <!-- 바탕: 쪽빛 (indigo) -->
+  <rect width="1024" height="1024" fill="#223A5E"/>
+  <!-- 원문: 한자어 두 글자 (종이색) -->
+  <rect x="184" y="450" width="292" height="292" rx="64" fill="#F6F1E7"/>
+  <rect x="548" y="450" width="292" height="292" rx="64" fill="#F6F1E7"/>
+  <!-- 덧말: 원문 위에 얹는 한국어 읽기 (청자색) -->
+  <rect x="252" y="282" width="520" height="112" rx="56" fill="#9ED8C6"/>
+</svg>

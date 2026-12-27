@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import articleHtml from '../adapters/__fixtures__/nhk-easy-article.html?raw';
-import { nhkEasy } from '../adapters/nhk-easy';
+import { articleBlocks, articleHtml } from '../__fixtures__/article';
 import {
   OVERLAY_ATTRIBUTE,
   type TextMap,
@@ -9,10 +8,6 @@ import {
   toDomPosition,
   toTextOffset,
 } from './text-map';
-
-const ARTICLE_URL = new URL(
-  'https://news.web.nhk/news/easy/20990101de00001/20990101de00001.html',
-);
 
 function parse(html: string): Document {
   return new DOMParser().parseFromString(html, 'text/html');
@@ -28,10 +23,7 @@ function textOf(html: string): string {
 }
 
 function fixtureMap(): TextMap {
-  const doc = parse(articleHtml);
-  const target = nhkEasy.findArticle(doc, ARTICLE_URL);
-  if (target === null) throw new Error('fixture has no article');
-  return buildTextMap(target.blocks);
+  return buildTextMap(articleBlocks(parse(articleHtml)));
 }
 
 /** 모든 글자 위치를 DOM으로 보냈다가 되돌려 본다. DOM 위치가 없는 글자는 넣은 줄바꿈뿐이다 */
@@ -251,8 +243,7 @@ describe('toDomPosition / toTextOffset', () => {
 
   it('returns null for nodes outside the map', () => {
     const doc = parse(articleHtml);
-    const target = nhkEasy.findArticle(doc, ARTICLE_URL)!;
-    const map = buildTextMap(target.blocks);
+    const map = buildTextMap(articleBlocks(doc));
     const furigana = doc.querySelector('#js-article-body rt')!.firstChild!;
 
     expect(toTextOffset(map, furigana, 0)).toBeNull();
